@@ -25,6 +25,12 @@ A missing lease blocks. The detector is v0.1.0, loaded from the
 repo copy at skills/handover/detector/detector.py unless a path is
 given. That file was read in full before any test ran it.
 
+Version 0.2.0 (Job 4): lease expiry is enforced, a missing or
+unusable PR client blocks instead of crashing, and a failed PR call
+fails closed by rewriting the receipt to BLOCK. The real GitHub PR
+client lives in pr_client.py and is only ever reached with a
+ClearedForPR object.
+
 Stdlib only. No network calls, no GitHub token, no subprocess.
 The only subprocess use in this package is f7.py, which invokes the
 lean binary for the opaque-target test.
@@ -34,12 +40,12 @@ import hashlib
 import importlib.util
 import json
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-SUBMITTER_VERSION = "0.1.0"
-RECEIPT_VERSION = "1.0"
+SUBMITTER_VERSION = "0.2.0"
+RECEIPT_VERSION = "1.1"
 AXIOM_ALLOWLIST = {"propext", "Classical.choice", "Quot.sound"}
 PROBLEM_CLASSES = {"QuestionValue", "ProofOnly", "Definition"}
 STATE_LADDER = ["verified_locally", "submitted", "accepted_by_platform",
@@ -116,6 +122,7 @@ class SubmissionReceipt:
     submitter_version: str = SUBMITTER_VERSION
     detector_version: str = ""
     completion_state: str = "verified_locally"
+    pr_attempt: object = None
 
     def __post_init__(self):
         if self.problem_class not in PROBLEM_CLASSES:
@@ -146,6 +153,7 @@ class SubmissionReceipt:
             "bundle_digest": self.bundle_digest,
             "timestamp": self.timestamp,
             "completion_state": self.completion_state,
+            "pr_attempt": self.pr_attempt,
         }
 
 
@@ -270,6 +278,22 @@ def _validate_bundle(bundle):
     return errors
 
 
+def _parse_expires(value):
+    """Parse an ISO 8601 timestamp. Returns (datetime, True) or (None, False)."""
+    if not isinstance(value, str):
+        return None, False
+    text = value.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None, False
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed, True
+
+
 def _check_lease(bundle):
     """Return (status, reason or None, lease_id)."""
     lease = bundle.get("lease")
@@ -286,6 +310,12 @@ def _check_lease(bundle):
         return "block", "lease_id_malformed", lease_id
     if lease.get("active") is not True:
         return "block", "lease_inactive", lease_id
+    if "expires_at" in lease and lease.get("expires_at") is not None:
+        expires, ok = _parse_expires(lease.get("expires_at"))
+        if not ok:
+            return "block", "lease_expires_malformed", lease_id
+        if expires <= datetime.now(timezone.utc):
+            return "block", "lease_expired", lease_id
     return "pass", None, lease_id
 
 
@@ -359,6 +389,24 @@ def submit(bundle, pr_client, receipt_dir, detector_path=None,
                                    "reason": "bundle_invalid"},
                        mapping={"status": "not_applicable",
                                 "reason": "bundle_invalid"},
+                       decision="BLOCK")
+
+    # PR client guard. A missing or unusable PR client blocks with a
+    # receipt instead of crashing after a receipt is written. Missing
+    # infrastructure never becomes a submission.
+    if pr_client is None or not callable(
+            getattr(pr_client, "create_pr", None)):
+        checks["pr_client"] = {"status": "block",
+                               "detail": "pr_client_unavailable"}
+        reasons.append("pr_client_unavailable")
+        return _finish(bundle, pr_client, receipt_dir, timestamp, checks,
+                       reasons, detector_version="", lease_id=None,
+                       formal=bundle.get("formal_check") or {},
+                       detector={}, substance={},
+                       f7_dynamic={"status": "not_applicable",
+                                   "reason": "pr_client_unavailable"},
+                       mapping={"status": "not_applicable",
+                                "reason": "pr_client_unavailable"},
                        decision="BLOCK")
 
     # State machine: a bundle already past verified_locally is not
@@ -522,14 +570,63 @@ def submit(bundle, pr_client, receipt_dir, detector_path=None,
         decision=decision)
     record["mapping_fidelity"] = mapping_fidelity
     if decision == "SUBMIT":
-        cleared = ClearedForPR(record, bundle)
-        pr_call = pr_client.create_pr(bundle, cleared)
+        try:
+            cleared = ClearedForPR(record, bundle)
+        except (ValueError, TypeError) as exc:
+            return _block_after_submit(
+                record, receipt_path, "clearance_failed", str(exc))
+        try:
+            pr_call = pr_client.create_pr(bundle, cleared)
+        except (ValueError, TypeError) as exc:
+            return _block_after_submit(
+                record, receipt_path, "pr_target_incomplete", str(exc))
+        except Exception as exc:  # noqa: BLE001 - any PR failure fails closed
+            return _block_after_submit(
+                record, receipt_path, "pr_call_failed",
+                type(exc).__name__)
         record["pr_call"] = pr_call
         machine.transition("submitted", {
             "receipt_decision": "SUBMIT", "pr_call": True})
         record["completion_state"] = machine.state
         _rewrite_receipt_pr_call(receipt_path, pr_call, machine.state)
     return record, receipt_path
+
+
+def _block_after_submit(record, receipt_path, reason, detail):
+    """Rewrite a SUBMIT receipt to BLOCK after a failed PR step.
+
+    The receipt on disk is updated first, then the returned record,
+    so the file and the record agree: BLOCK, the new reason, no PR
+    call, completion_state verified_locally. The state machine never
+    transitions. A failed PR call never leaves a SUBMIT receipt
+    behind. The file is also renamed from _SUBMIT_ to _BLOCK_ so the
+    filename never claims a submission the content denies.
+    """
+    path = Path(receipt_path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    reasons = list(data.get("reasons") or [])
+    if reason not in reasons:
+        reasons.append(reason)
+    data["decision"] = "BLOCK"
+    data["reasons"] = reasons
+    data["pr_call"] = None
+    data["completion_state"] = "verified_locally"
+    data["pr_attempt"] = {"status": "failed", "reason": reason,
+                          "detail": detail}
+    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    new_path = path.with_name(path.name.replace("_SUBMIT_", "_BLOCK_"))
+    if new_path != path:
+        path.rename(new_path)
+        path = new_path
+    record["decision"] = "BLOCK"
+    record["reasons"] = reasons
+    record["pr_call"] = None
+    record["completion_state"] = "verified_locally"
+    record["receipt"] = data
+    record["receipt_path"] = str(path)
+    record.setdefault("checks", {})["pr_call"] = {
+        "status": "block", "detail": detail}
+    return record, path
 
 
 def _finish(bundle, pr_client, receipt_dir, timestamp, checks, reasons,

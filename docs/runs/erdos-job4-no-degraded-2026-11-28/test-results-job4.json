@@ -1,0 +1,213 @@
+{
+  "detector_version": "0.1.0",
+  "submitter_version": "0.2.0",
+  "results": [
+    {
+      "name": "refuses-raw-dict",
+      "passed": true,
+      "detail": "raised TypeError"
+    },
+    {
+      "name": "refuses-raw-bundle",
+      "passed": true,
+      "detail": "raised TypeError"
+    },
+    {
+      "name": "refuses-fabricated-no-receipt",
+      "passed": true,
+      "detail": "raised ValueError"
+    },
+    {
+      "name": "refuses-fabricated-bad-digest",
+      "passed": true,
+      "detail": "raised ValueError"
+    },
+    {
+      "name": "refuses-fabricated-used-receipt",
+      "passed": true,
+      "detail": "raised ValueError"
+    },
+    {
+      "name": "boundary-zero-calls",
+      "passed": true,
+      "detail": "transport calls=0"
+    },
+    {
+      "name": "boundary-genuine-record",
+      "passed": true,
+      "detail": "transport calls=1"
+    },
+    {
+      "name": "genuine-real-path",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "lease-missing",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "lease-malformed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "lease-inactive",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "lease-expired",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "lease-expires-malformed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "lease-future-expires",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "reviewer-null",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "reviewer-verdict-null",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "reviewer-missing-id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "reviewer-is-solver",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "substance-rejected",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "substance-unclear",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "formal-fail",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sorry-present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "admit-present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "axiom-outside-allowlist",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "mapping-incomplete",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "erdos-142-replay",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "erdos-500-replay",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "f7-suspicious",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "detector-unavailable",
+      "passed": true,
+      "detail": "['detector_unavailable']"
+    },
+    {
+      "name": "pr-client-none",
+      "passed": true,
+      "detail": "['pr_client_unavailable']"
+    },
+    {
+      "name": "bundle-invalid",
+      "passed": true,
+      "detail": "['invalid_bundle', 'invalid_bundle', 'invalid_bundle', 'invalid_bundle']"
+    },
+    {
+      "name": "already-submitted",
+      "passed": true,
+      "detail": "['already_submitted']"
+    },
+    {
+      "name": "pr-failure-raise",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pr-failure-500",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "payload-missing-head",
+      "passed": true,
+      "detail": "['pr_target_incomplete']"
+    },
+    {
+      "name": "payload-missing-title",
+      "passed": true,
+      "detail": "['pr_target_incomplete']"
+    },
+    {
+      "name": "payload-malformed-repo",
+      "passed": true,
+      "detail": "['pr_target_incomplete']"
+    },
+    {
+      "name": "token-hygiene-receipts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "import-hygiene",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "cleared-compat",
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "name": "job3-regression-30-30",
+      "passed": true,
+      "detail": "total: 30/30 tests pass"
+    }
+  ],
+  "total_passed": 41,
+  "total": 41
+}
