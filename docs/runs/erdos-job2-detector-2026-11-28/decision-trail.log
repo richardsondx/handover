@@ -1,0 +1,9 @@
+2026-11-28T13:36:00-05:00	stage1	claim job in ACTIVE-WORK.md	one-project-one-working-dir rule	ACTIVE-WORK.md line erdos-job2-detector	done
+2026-11-28T13:37:00-05:00	stage1	write stage1 package and stage2 manifest	Job 2 is its own Handover run with its own predicate	stage1-package.md, stage2-manifest.md	done
+2026-11-28T13:37:00-05:00	stage1	test set written before detector code	hold-out must not be used while tuning	test-cases.json	done
+2026-11-28T13:41:00-05:00	stage1	test set fixed: 20 cases, 13 reject, 7 accept, 9 hold-out	one JSON brace missing in K-500 defs, fixed before any run; count corrected 12 to 13 Nov 28 13:45 EST per judge gap 4	test-cases.json	done
+2026-11-28T13:42:00-05:00	stage2	detector written from the three principles	detector decides by structure only, no names, no length	detector.py	done
+2026-11-28T13:42:00-05:00	stage2	suite run: 20 of 20 pass, hold-out 9 of 9, rename probe pass	no fix cycle needed, no signal added after any run	run_tests.py, test-results.json	done
+2026-11-28T13:43:00-05:00	stage2	verifier spawned, independent re-run	read-only, checks 1 to 8	verifier subagent	done
+2026-11-28T13:44:00-05:00	stage2	verifier passed checks 1 to 8, all evidence re-run	manifest count corrected 19 to 20 cases	verification-report.md	done
+2026-11-28T13:44:00-05:00	stage2	judge spawned, fresh context, verdict from artifact and predicate only	judge-verdict.md	judge subagent	pending

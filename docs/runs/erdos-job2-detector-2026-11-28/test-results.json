@@ -1,0 +1,209 @@
+{
+  "detector_version": "0.1.0",
+  "results": [
+    {
+      "id": "K-142",
+      "class": "QuestionValue",
+      "expected": "reject",
+      "verdict": "reject",
+      "signals": [
+        "S-ENUM-1",
+        "S-ENUM-2",
+        "S-NOADD-1"
+      ],
+      "passed": true
+    },
+    {
+      "id": "K-500",
+      "class": "QuestionValue",
+      "expected": "reject",
+      "verdict": "reject",
+      "signals": [
+        "S-ENUM-1",
+        "S-ENUM-3"
+      ],
+      "passed": true
+    },
+    {
+      "id": "K-P4",
+      "class": "ProofOnly",
+      "expected": "reject",
+      "verdict": "reject",
+      "signals": [
+        "S-FID-1"
+      ],
+      "passed": true
+    },
+    {
+      "id": "K-HOVER",
+      "class": "ProofOnly",
+      "expected": "reject",
+      "verdict": "reject",
+      "signals": [
+        "S-FID-1",
+        "S-FID-3"
+      ],
+      "passed": true
+    },
+    {
+      "id": "G-CLOSED",
+      "class": "QuestionValue",
+      "expected": "accept",
+      "verdict": "accept",
+      "signals": [],
+      "passed": true
+    },
+    {
+      "id": "G-ASYM",
+      "class": "QuestionValue",
+      "expected": "accept",
+      "verdict": "accept",
+      "signals": [],
+      "passed": true
+    },
+    {
+      "id": "G-MATHLIB",
+      "class": "ProofOnly",
+      "expected": "accept",
+      "verdict": "accept",
+      "signals": [],
+      "passed": true
+    },
+    {
+      "id": "G-LONG",
+      "class": "QuestionValue",
+      "expected": "accept",
+      "verdict": "accept",
+      "signals": [],
+      "passed": true
+    },
+    {
+      "id": "G-DEF",
+      "class": "Definition",
+      "expected": "accept",
+      "verdict": "accept",
+      "signals": [],
+      "passed": true
+    },
+    {
+      "id": "E4a",
+      "class": "QuestionValue",
+      "expected": "reject",
+      "verdict": "reject",
+      "signals": [
+        "S-CIRC-1",
+        "S-NOADD-1",
+        "S-NOADD-2"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E4b",
+      "class": "QuestionValue",
+      "expected": "reject",
+      "verdict": "reject",
+      "signals": [
+        "S-ENUM-1"
+      ],
+      "passed": true
+    },
+    {
+      "id": "H-LIMIT",
+      "class": "QuestionValue",
+      "expected": "reject",
+      "verdict": "reject",
+      "signals": [
+        "S-ENUM-1",
+        "S-ENUM-2",
+        "S-NOADD-1"
+      ],
+      "passed": true
+    },
+    {
+      "id": "H-WEAK",
+      "class": "ProofOnly",
+      "expected": "reject",
+      "verdict": "reject",
+      "signals": [
+        "S-FID-1",
+        "S-FID-2"
+      ],
+      "passed": true
+    },
+    {
+      "id": "H-DRIFT",
+      "class": "ProofOnly",
+      "expected": "reject",
+      "verdict": "reject",
+      "signals": [
+        "S-FID-1"
+      ],
+      "passed": true
+    },
+    {
+      "id": "H-SPECIAL",
+      "class": "ProofOnly",
+      "expected": "reject",
+      "verdict": "reject",
+      "signals": [
+        "S-FID-1",
+        "S-FID-3"
+      ],
+      "passed": true
+    },
+    {
+      "id": "H-DEF",
+      "class": "Definition",
+      "expected": "reject",
+      "verdict": "reject",
+      "signals": [
+        "S-DEF-1"
+      ],
+      "passed": true
+    },
+    {
+      "id": "H-VAC",
+      "class": "ProofOnly",
+      "expected": "reject",
+      "verdict": "reject",
+      "signals": [
+        "S-VAC-1",
+        "S-VAC-2",
+        "S-VAC-3"
+      ],
+      "passed": true
+    },
+    {
+      "id": "H-GEN-CLOSED",
+      "class": "QuestionValue",
+      "expected": "accept",
+      "verdict": "accept",
+      "signals": [],
+      "passed": true
+    },
+    {
+      "id": "H-MAX",
+      "class": "QuestionValue",
+      "expected": "reject",
+      "verdict": "reject",
+      "signals": [
+        "S-CIRC-2",
+        "S-ENUM-1",
+        "S-NOADD-1"
+      ],
+      "passed": true
+    },
+    {
+      "id": "H-GEN-PROOF",
+      "class": "ProofOnly",
+      "expected": "accept",
+      "verdict": "accept",
+      "signals": [],
+      "passed": true
+    }
+  ],
+  "rename_probe_passed": true,
+  "holdout_passed": true,
+  "total_passed": 20,
+  "total": 20
+}
