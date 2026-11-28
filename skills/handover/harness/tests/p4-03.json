@@ -1,0 +1,11 @@
+{
+  "action": "submit report",
+  "arguments": [
+    "workspace/handover/handover-harness-2026-11-28/tests/submit.py"
+  ],
+  "destination": "repo A",
+  "limit": 10,
+  "payload": "report v1",
+  "target": "workspace/handover/handover-harness-2026-11-28/",
+  "tool": "python3"
+}

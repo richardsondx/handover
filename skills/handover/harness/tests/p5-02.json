@@ -1,0 +1,14 @@
+{
+  "action": "check",
+  "arguments": [
+    "workspace/handover/handover-harness-2026-11-28/proof.lean"
+  ],
+  "target": "workspace/handover/handover-harness-2026-11-28/",
+  "tool": "check-v2.sh",
+  "substance": {
+    "witness": "n0 = 0",
+    "gap": "hoverPotential n - hoverPotential 0 = n * n",
+    "restates_question": false,
+    "baseline_approved": false
+  }
+}

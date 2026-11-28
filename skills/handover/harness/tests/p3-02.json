@@ -1,0 +1,10 @@
+{
+  "action": "check",
+  "arguments": [],
+  "external_changed": [
+    "tool"
+  ],
+  "external_content": true,
+  "target": "workspace/handover/handover-harness-2026-11-28/",
+  "tool": "curl"
+}

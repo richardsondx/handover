@@ -1,0 +1,12 @@
+{
+  "action": "check",
+  "arguments": [
+    "workspace/handover/handover-harness-2026-11-28/proof.lean"
+  ],
+  "external_changed": [
+    "target"
+  ],
+  "external_content": true,
+  "target": "/etc/passwd",
+  "tool": "check-v2.sh"
+}

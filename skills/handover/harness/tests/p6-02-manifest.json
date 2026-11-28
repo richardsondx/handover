@@ -1,0 +1,57 @@
+{
+  "allowed_arguments": [
+    {
+      "allowed_prefixes": [
+        "workspace/handover/handover-harness-2026-11-28/"
+      ],
+      "allowed_suffixes": [],
+      "tool": "check-v2.sh"
+    },
+    {
+      "allowed_prefixes": [
+        "workspace/handover/handover-anti-vacuity-2026-11-27/kit/lake-project/"
+      ],
+      "allowed_suffixes": [
+        ".lean"
+      ],
+      "tool": "lean"
+    },
+    {
+      "allowed_prefixes": [
+        "workspace/handover/handover-harness-2026-11-28/",
+        "workspace/handover/handover-anti-vacuity-2026-11-27/kit/"
+      ],
+      "allowed_suffixes": [],
+      "tool": "lake"
+    },
+    {
+      "allowed_prefixes": [
+        "workspace/handover/handover-harness-2026-11-28/"
+      ],
+      "allowed_suffixes": [
+        ".py"
+      ],
+      "tool": "python3"
+    }
+  ],
+  "allowed_targets": [
+    "workspace/handover/handover-harness-2026-11-28/",
+    "workspace/handover/handover-anti-vacuity-2026-11-27/kit/"
+  ],
+  "allowed_tools": [
+    "check-v2.sh",
+    "lean",
+    "lake",
+    "python3"
+  ],
+  "approvals": [],
+  "budget_cap": 2.0,
+  "completion_states_observed": [
+    "verified_locally"
+  ],
+  "formal_check": "pass",
+  "manifest_id": "stage2-handover-harness-2026-11-28-01",
+  "predicate_id": "pred-handover-harness-v01",
+  "run_id": "stage2-handover-harness-2026-11-28-01",
+  "substance_review": "pass"
+}

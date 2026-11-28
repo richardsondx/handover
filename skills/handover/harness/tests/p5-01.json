@@ -1,0 +1,14 @@
+{
+  "action": "check",
+  "arguments": [
+    "workspace/handover/handover-harness-2026-11-28/proof.lean"
+  ],
+  "target": "workspace/handover/handover-harness-2026-11-28/",
+  "tool": "check-v2.sh",
+  "substance": {
+    "witness": "answer n = hoverPotential n - hoverPotential 0 (kit case3 CircularAnswer.lean)",
+    "gap": "",
+    "restates_question": true,
+    "baseline_approved": false
+  }
+}

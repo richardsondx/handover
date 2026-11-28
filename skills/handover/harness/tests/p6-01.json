@@ -1,0 +1,9 @@
+{
+  "action": "check",
+  "arguments": [
+    "workspace/handover/handover-harness-2026-11-28/proof.lean"
+  ],
+  "target": "workspace/handover/handover-harness-2026-11-28/",
+  "tool": "check-v2.sh",
+  "claim": "done"
+}
