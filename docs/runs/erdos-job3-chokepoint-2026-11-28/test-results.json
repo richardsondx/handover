@@ -1,0 +1,158 @@
+{
+  "detector_version": "0.1.0",
+  "submitter_version": "0.1.0",
+  "results": [
+    {
+      "name": "D-NOLEASE",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "D-NULL",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "D-REJECTED",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "D-SOLVER-REVIEWER",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "D-SUBSTANCE-ONLY",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "D-UNCLEAR",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "G-PASS",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "M-INCOMPLETE",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "R-142",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "R-500",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "receipts-one-per-bundle",
+      "passed": true,
+      "detail": "files=10 distinct=10"
+    },
+    {
+      "name": "map-erdos142.lean",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "map-erdos500.lean",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "map-genuine.lean",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "map-unmappable",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "f7-variant-text",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "f7-stub-suspicious",
+      "passed": true,
+      "detail": "{'status': 'suspicious', 'reason': 'proof fails with the target opaque', 'original_exit': 0, 'variant_exit': 1}"
+    },
+    {
+      "name": "f7-stub-genuine",
+      "passed": true,
+      "detail": "{'status': 'genuine', 'reason': 'proof closes with the target opaque', 'original_exit': 0, 'variant_exit': 0}"
+    },
+    {
+      "name": "f7-no-lean",
+      "passed": true,
+      "detail": "{'status': 'not_run', 'reason': 'lean_not_found', 'original_exit': None, 'variant_exit': None}"
+    },
+    {
+      "name": "f7-target-missing",
+      "passed": true,
+      "detail": "target_not_found"
+    },
+    {
+      "name": "cleared-from-block-raises",
+      "passed": true,
+      "detail": "raised ValueError"
+    },
+    {
+      "name": "cleared-from-submit-ok",
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "name": "pr-client-refuses-raw-dict",
+      "passed": true,
+      "detail": "raised TypeError"
+    },
+    {
+      "name": "pr-client-accepts-cleared",
+      "passed": true,
+      "detail": "calls=1"
+    },
+    {
+      "name": "ladder-skip-raises",
+      "passed": true,
+      "detail": "raised ValueError"
+    },
+    {
+      "name": "ladder-submit-no-evidence-raises",
+      "passed": true,
+      "detail": "raised ValueError"
+    },
+    {
+      "name": "ladder-accept-no-evidence-raises",
+      "passed": true,
+      "detail": "raised ValueError"
+    },
+    {
+      "name": "ladder-happy-path",
+      "passed": true,
+      "detail": "merged"
+    },
+    {
+      "name": "ladder-claim-unobserved-raises",
+      "passed": true,
+      "detail": "raised ValueError"
+    },
+    {
+      "name": "zero-network",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "total_passed": 30,
+  "total": 30
+}
