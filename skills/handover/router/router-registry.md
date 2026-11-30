@@ -1,6 +1,6 @@
 # Router Registry
 
-This file lists the 17 Discovery skills.
+This file lists the 19 Discovery skills.
 The coordinator reads this file before it routes a case.
 Each row holds one skill.
 Use the trigger to pick the skill.
@@ -24,4 +24,6 @@ Use the phase to pick the order.
 | Evolutionary Search | ../evolutionary-search/SKILL.md | Small changes, kept or dropped by test, can find a better form | Working design, measure with unit and starting value | Final design, rounds, improvement, dropped list | Design does not work yet | Search |
 | Serendipity + Prepared Mind | ../serendipity/SKILL.md | A chance find meets a mind ready to see its use | Unexpected observation, work in progress | Tested finding, judgement, rejected coincidences, rival | Observation matches what you expected | Search |
 | Consilience | ../consilience/SKILL.md | Separate lines of proof point to the same answer | Question, at least 3 independent lines of evidence | Converged answer, contrary lines weighed, score | Fewer than 3 lines are independent | Proof |
+| Structural Probe | ../structural-probe/SKILL.md | Current tools lump two distinct cases together, so you need an external rigid probe and its breakdown signal | Obstruction and two cases lumped together by current metrics | Separating probe, dictionary, breakdown signal, toy test, score | You already have a direct fix to transfer, or cannot name two indistinguishable cases | Stuck |
+| Executable Referee | ../executable-referee/SKILL.md | A conjecture, invariant, or formal claim needs a disproof-first executable counterexample search and independent machine check | Formalized claim with domain, quantifiers, and disproof condition | Verdict (disproven, proven, bounded-surviving, untested), witness or bound, referee artifact, gap | Claim is subjective or cannot be formalized into an executable check | Proof |
 | Discovery | ../discovery/SKILL.md | You need to route a discovery problem to the right engines in order | Problem, model, observations with source, goal | Route, engine handoffs, invention with test and limits | No problem to solve, or no model and no observations | Entry |

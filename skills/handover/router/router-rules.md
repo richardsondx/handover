@@ -1,6 +1,6 @@
 # Shared rules for all Discovery engines
 
-This file is the canonical source for the rules shared across the 17 Discovery skills. Each engine stays complete on its own: its Guard still states the choice, the criterion, the light-check steps, the three questions, and the no-decision rule, and its Stop rule still states its numeric limits. This file holds the full framework behind those short forms, so a change to the framework needs one edit here, not 17.
+This file is the canonical source for the rules shared across the 19 Discovery skills. Each engine stays complete on its own: its Guard still states the choice, the criterion, the light-check steps, the three questions, and the no-decision rule, and its Stop rule still states its numeric limits. This file holds the full framework behind those short forms, so a change to the framework needs one edit here, not 19.
 
 Companion files: router/router-registry.md holds every skill with its trigger, inputs, outputs, and phase. router/router-rules-v02.md holds the handoff field lists, the four traps, and the Anomaly Hunting and Abduction product rules.
 
@@ -39,6 +39,8 @@ First Principles Questions states the same standard in its own words: a claim pa
 ## Concrete case
 
 A concrete case counts as a case only if it names a real place, a real time, and a real action with a number that can be checked. A case with no place, no time, and no checkable number does not count. Do not score a result on a case that does not count.
+
+For formal, mathematical, or algorithmic claims tested by Structural Probe or Executable Referee, a concrete check also counts if it names exact reproducible inputs, a bounded search or toy script, and observed machine output (or a machine-checked proof artifact). Prose alone still never counts.
 
 Each engine that tests on a new concrete case keeps this definition in its Step 5, with its own scored item named, because scoring the case requires the definition in place. This file is the canonical source for the definition.
 
