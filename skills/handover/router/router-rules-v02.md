@@ -189,6 +189,26 @@ Do not carry a guessed cause forward as a fact.
 - Contrary lines with weight and decision
 - Score: fits out of total new cases checked, with new case
 
+### Structural Probe
+
+- Obstruction and pair
+- External probe
+- Dictionary
+- Breakdown signal
+- Toy separation test
+- Falsification risk
+- Score: separated pairs out of total pairs tested
+
+### Executable Referee
+
+- Claim and scope
+- Search bound and method
+- Counterexample witness
+- Referee tier and artifact
+- Verdict: disproven, proven, bounded-surviving, or untested
+- Verification gap
+- Next action
+
 ### Discovery
 
 - Route: phase, engines in order, reason for each
@@ -225,12 +245,14 @@ Record each move and its reason.
 - Falsification
 - Deduction
 - Consilience
+- Executable Referee
 
 ### Stuck
 
 - Inversion
 - Counterfactual Thinking
 - Thought Experiments
+- Structural Probe
 
 ### Search
 

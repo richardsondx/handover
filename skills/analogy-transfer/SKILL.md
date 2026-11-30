@@ -83,6 +83,8 @@ For each shared link that holds, state what carries over from the source to the 
 
 Do not carry over a part whose link failed in Step 3. A failed link means the part rests on a different structure. Using it anyway is a guess, not a transfer.
 
+Before dropping a failed link or broken transfer, write one line answering: "Does the exact way this link broke reveal a hidden structural constraint in the target?" If yes, hand that breakdown point to structural-probe instead of discarding it.
+
 ### Step 5: Test the transfer on a new concrete case
 
 Name a new concrete case you did not use in Steps 1 to 4. Predict what the carried-over fix will do in that case. Then check the prediction against what happens.
@@ -102,6 +104,8 @@ A concrete case counts as a case only if it names a real place, a real time, and
 Score the transfer as fits out of total new cases checked. Write the score as a count, for example 1 fit out of 1 new case checked. A transfer with no new case checked has no score. Do not hand on a transfer with no score.
 
 If the new case breaks the transfer, mark the transfer broken. Go back to Step 2 and find a new source case, or stop.
+
+Before dropping a failed link or broken transfer, write one line answering: "Does the exact way this link broke reveal a hidden structural constraint in the target?" If yes, hand that breakdown point to structural-probe instead of discarding it.
 
 ### Step 6: Hand the transfer on
 

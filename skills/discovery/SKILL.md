@@ -9,7 +9,7 @@ description: Route a discovery problem to the right engines in order, run them, 
 
 This skill routes a discovery problem to the right engines, runs them in order, and turns the result into an invention. You name the problem in plain words. You pick a phase. You pick the engines that fit that phase. You run each engine and record what it hands on. You end with an invention.
 
-This skill ties 16 engines together. Invention is the outcome step of this skill. Invention is not a separate engine. Invention is not a 17th skill.
+This skill ties 18 engines together. Invention is the outcome step of this skill. Invention is not a separate engine. Invention is not a 19th skill.
 
 The skill runs in 4 phases.
 
@@ -20,7 +20,7 @@ The skill runs in 4 phases.
 
 The Core 4 loop drives most work. The loop runs Anomaly to Abduction to Falsification, with First Principles underneath. Anomaly finds where reality breaks the model. Abduction offers the best cause for that break. Falsification tests that cause with a check that can fail. First Principles holds the loop to what must be true, not to what is merely usual.
 
-The 16 engines, each with its one-line trigger:
+The 18 engines, each with its one-line trigger:
 
 - Anomaly Hunting: use it when what you see breaks what you expected.
 - Abduction: use it when you need the best cause for a surprise.
@@ -38,6 +38,8 @@ The 16 engines, each with its one-line trigger:
 - Evolutionary Search: use it when small changes, kept or dropped by test, can find a better form.
 - Serendipity + Prepared Mind: use it when a chance find meets a mind ready to see its use.
 - Consilience: use it when separate lines of proof point to the same answer.
+- Structural Probe: use it when current tools lump two distinct cases together, so you need an external rigid probe and its breakdown signal.
+- Executable Referee: use it when a conjecture, invariant, or formal claim needs a disproof-first executable counterexample search and independent machine check.
 
 ## Input
 
@@ -93,6 +95,8 @@ Pick the engine or engines that fit the phase and the problem. Pick them in the 
 Start with the Core 4 loop when the problem fits it. Run Anomaly Hunting first. Run Abduction second. Run Falsification third. Hold First Principles underneath the whole loop. Use the other engines when the phase calls for them. Use Inversion first when you are in the Stuck phase. Use Search the Possibility Space when you are in the Search phase.
 
 Do not pick more than 3 engines for one pass. If the problem needs more, finish one pass first, then start a new pass.
+
+For deep research, invariant discovery, or formal proof/disproof work, run the Probe-and-Referee loop: Structural Probe, then Executable Referee, then Falsification (still within the 3-engine-per-pass cap).
 
 ### Step 4: Run each engine and record its handoff
 
@@ -171,7 +175,7 @@ Invention: a clip-on rain cover with a dry queue lane, built for small carts. It
 ## Commands
 
 - "show phases" lists the 4 phases with a one-line use for each.
-- "show engines" lists all 16 engines with a one-line trigger for each.
+- "show engines" lists all 18 engines with a one-line trigger for each.
 - "show route" emits the phase, the engines in order, and the reason for each.
 - "show handoffs" emits the handoff record from each engine run.
 - "show invention" emits the invention, its test, and its limits.
