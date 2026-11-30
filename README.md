@@ -8,7 +8,7 @@
 
 [![Handover v8](https://img.shields.io/badge/Handover-v8-blue)](https://github.com/richardsondx/handover)
 [![Skill: Muse](https://img.shields.io/badge/Skill-Muse-green)](skills/handover/SKILL.md)
-[![Discovery: 17 skills proven](https://img.shields.io/badge/Discovery-17%20skills%20proven-orange)](#discovery-skills)
+[![Discovery: 19 skills](https://img.shields.io/badge/Discovery-19%20skills-orange)](#discovery-skills)
 [![Status: Supervised only](https://img.shields.io/badge/Status-Supervised%20only-yellow)](docs/verification-gap.md)
 [![Core: v8 draft](https://img.shields.io/badge/Core-v8%20draft-red)](skills/handover/SKILL.md)
 
@@ -150,7 +150,7 @@ Most agent workflows start with a codebase, a task already scoped, and a finish 
 - **It reuses a proven kit before it builds one.** At Stage 1, Handover must declare Case A, an existing proven kit, named with its version digest, or Case B, a kit to be generated, with a separate budget for generation and proof and the first real task declared as the proof run. A generated kit that was never executed is a draft, not a deliverable, and a second real task proof needs separate approval and funding.
 - **It works in fields, not just in code.** Each field gets a field kit: a router, task playbooks, domain principles, role definitions, verification and cleanup routines, and a capability map. Every kit needs a lever, a tool or API the agent can actually drive, plus a map of the domain, not just prose. A field is not claimed as covered because a kit was generated; it is covered only after that kit passes its own real task proof.
 - **It orders work as a graph you can see.** Units, links, splits, and joins are listed in the approval package before anything runs, and the per-unit list shows what is done and what is left.
-- **It routes discovery work to the right engine.** The Discovery router reads a registry of 17 skills, picks the skill whose trigger matches what the coordinator sees, and writes one call line before each skill call: what it saw, which trigger fired, and why this skill. Each skill returns a handoff in its own format. The router passed its proof in run 3, and sealed wiring proofs now cover all five phases: Anomaly Hunting and Abduction (Research), Falsification (Proof), Inversion (Stuck), and Constraint-Based Discovery (Search), plus a negative routing test and a Stage 2 envelope test where Serendipity parks an out-of-scope surprise instead of running it. The v8 skill text calls the router as a required step. The coordinator must read the registry before routing. It must pick a skill only when that skill's trigger fires. It must write one call line before each Discovery skill call. It must record each handoff in that skill's own format. See Discovery skills below for the numbers.
+- **It routes discovery work to the right engine.** The Discovery router reads a registry of 19 skills, picks the skill whose trigger matches what the coordinator sees, and writes one call line before each skill call: what it saw, which trigger fired, and why this skill. Each skill returns a handoff in its own format. The router passed its proof in run 3, and sealed wiring proofs now cover all five phases: Anomaly Hunting and Abduction (Research), Falsification (Proof), Inversion (Stuck), and Constraint-Based Discovery (Search), plus a negative routing test and a Stage 2 envelope test where Serendipity parks an out-of-scope surprise instead of running it. The v8 skill text calls the router as a required step. The coordinator must read the registry before routing. It must pick a skill only when that skill's trigger fires. It must write one call line before each Discovery skill call. It must record each handoff in that skill's own format. See Discovery skills below for the numbers.
 
 ## What you get
 
@@ -197,9 +197,9 @@ The harness proof kit v3 is proven. See Discovery skills below for the run 3 num
 
 ## Discovery skills
 
-Handover ships a library of 17 Discovery skills: 16 engines of discovery plus one umbrella skill that routes a problem to the right engines in order. Each skill passed its own proof in supervised runs from Nov 12 to Nov 14, 2026, on sealed tests with 2 fresh blind trials and a fresh judge. The router passed run 3 on Nov 14, 2026: both fresh blind trials passed both test situations, 5 of 5 repeats each, at $0 of the $4 cap, with 12 of 14 spawns and 2 of 3 fix cycles used.
+Handover ships a library of 19 Discovery skills: 18 engines of discovery plus one umbrella skill that routes a problem to the right engines in order. The original 17 skills passed their own proof in supervised runs from Nov 12 to Nov 14, 2026, on sealed tests with 2 fresh blind trials and a fresh judge. The two new skills, Structural Probe and Executable Referee, passed the research eval suite on Nov 30, 2026: 4 of 4 evals on blind tasks, runnable at `skills/handover/examples/research-evals/run_research_evals.py`. The router passed run 3 on Nov 14, 2026: both fresh blind trials passed both test situations, 5 of 5 repeats each, at $0 of the $4 cap, with 12 of 14 spawns and 2 of 3 fix cycles used.
 
-The Core 4 loop runs Anomaly Hunting, then Abduction, then Falsification, with First Principles underneath. Anomaly Hunting finds what breaks the model. Abduction names the best cause. Falsification tests it. Invention is the outcome of the loop, not a 17th skill.
+The Core 4 loop runs Anomaly Hunting, then Abduction, then Falsification, with First Principles underneath. Anomaly Hunting finds what breaks the model. Abduction names the best cause. Falsification tests it. Invention is the outcome of the loop, not a 19th skill.
 
 ```mermaid
 flowchart LR
@@ -211,7 +211,7 @@ flowchart LR
     F --> G[Judge rules]
 ```
 
-The registry holds one row per skill, with trigger, inputs, outputs, when not to use, and phase. Phases hold 1 skill at Entry, 6 in Research, 3 in Proof, 3 when Stuck, and 4 in Search.
+The registry holds one row per skill, with trigger, inputs, outputs, when not to use, and phase. Phases hold 1 skill at Entry, 6 in Research, 4 in Proof, 4 when Stuck, and 4 in Search.
 
 | Skill | Phase | Trigger |
 | --- | --- | --- |
@@ -225,9 +225,11 @@ The registry holds one row per skill, with trigger, inputs, outputs, when not to
 | Falsification | Proof | You need a check that can prove a claim wrong |
 | Deduction | Proof | A rule should predict one clear result |
 | Consilience | Proof | Separate lines of proof point to the same answer |
+| Executable Referee | Proof | A conjecture, invariant, or formal claim needs a disproof-first executable counterexample search and independent machine check |
 | Inversion | Stuck | Forward work has failed, so work back from failure |
 | Counterfactual Thinking | Stuck | You need to ask what would change if one fact differed |
 | Thought Experiments | Stuck | You need to test an idea in your head first |
+| Structural Probe | Stuck | Current tools lump two distinct cases together, so you need an external rigid probe and its breakdown signal |
 | Constraint-Based Discovery | Search | A hard limit shapes what can work |
 | Search the Possibility Space | Search | You need to map the options before you pick one |
 | Evolutionary Search | Search | Small changes, kept or dropped by test, can find a better form |
@@ -237,11 +239,11 @@ The router files are `skills/handover/router/router-registry.md` and `skills/han
 
 The v8 skill text calls the router as a required step. The coordinator must read the registry before it routes a case. It must pick a skill only when that skill's registry trigger fires. It must write one call line before each Discovery skill call. It must record each handoff in that skill's own format. The wiring run passed on Nov 15, 2026. Judge verdict PASS. Run stage2-router-wire-2026-11-15-01. All 5 predicate items pass. The proof task routed Anomaly Hunting and Abduction with 2 call lines and 7 of 7 handoff fields each.
 
-Two limits stay open. First, the router proofs are sealed tests, not live use of all 17 skills. Second, the loader check stated in Status and limits below. The wiring proofs routed 5 of the 17 skills through the live skill text, across all five phases.
+Two limits stay open. First, the router proofs are sealed tests, not live use of all 19 skills. Second, the loader check stated in Status and limits below. The wiring proofs routed 5 of the 19 skills through the live skill text, across all five phases.
 
 Sealed wiring proofs added Nov 19, 2026 cover the other three phases: Falsification (Proof), Inversion (Stuck), and Constraint-Based Discovery (Search), in `skills/handover/examples/router-proofs-p3/`. The same folder holds two more sealed tests: a negative routing test, where the coordinator calls no engine when no trigger fires, and a Stage 2 envelope test, where Serendipity parks an out-of-scope surprise instead of executing it. Every call line and handoff in the proofs passes the validator, `sh scripts/check-handover.sh`.
 
-One limit stays open after those proofs. The proofs are sealed tests, not live use of all 17 skills. Five skills are wired through the live skill text across all five phases; the other twelve have their own skill proofs but no router wiring proof yet.
+One limit stays open after those proofs. The proofs are sealed tests, not live use of all 19 skills. Five skills are wired through the live skill text across all five phases; the other fourteen have their own skill proofs but no router wiring proof yet.
 
 ## Example run
 
@@ -261,7 +263,7 @@ Yes. Stage 1 must declare Case A, an existing proven kit by version digest, or C
 No. They live in chat only, on the same screen as the card. The doc holds an Approval section only. That section says approve or reject the whole package, with the version. See full spec opens the doc, so it would point to itself inside the doc.
 
 **What can I use it for today?**
-Translating any rough prompt into an approval package, running supervised runs in fields with proven kits, and routing discovery work through the 17 Discovery skills. The research brief was the first pilot. Other fields get a translator and a package in v7, but execution is not operational until that field's kit passes its own real task proof.
+Translating any rough prompt into an approval package, running supervised runs in fields with proven kits, and routing discovery work through the 19 Discovery skills. The research brief was the first pilot. Other fields get a translator and a package in v7, but execution is not operational until that field's kit passes its own real task proof.
 
 **What does it cost?**
 Handover itself charges nothing. There is no fee per run and no subscription.
@@ -291,14 +293,14 @@ It tries the next route, changes the method, or makes an operational retry that 
 - `skills/handover/units-template.json`: the per-unit list template, v7, one entry per unit with the passes field starting as failing.
 - `skills/handover/handover-schema.json`: JSON Schema for the field kit and the graph, v7, Draft 2020-12, now with budget ledger, tool risk ratings, failure threshold, cheap-unit collapse, router call log, and the Stage 2 manifest schema. The diagram page is drawn from data that validates against it.
 - `skills/handover/stage2-manifest-schema.json`: JSON Schema for the Stage 2 execution manifest.
-- `scripts/check-frontmatter.sh`: checks frontmatter and headings on all 18 skills.
-- `scripts/check-loader.sh`: static loader check on all 18 skills, frontmatter parses, name matches folder, description and required sections present.
+- `scripts/check-frontmatter.sh`: checks frontmatter and headings on all 20 skills.
+- `scripts/check-loader.sh`: static loader check on all 20 skills, frontmatter parses, name matches folder, description and required sections present.
 - `scripts/check-handover.sh`: validates Stage 2 manifests and Discovery router call lines plus handoff records against the v7 schemas.
 - `skills/handover/FIELD-KITS.md`: the field kit index, one bullet per kit with proof status and path.
 - `skills/handover/router/router-registry.md`: the Discovery router registry, one row per skill with trigger, inputs, outputs, when not to use, and phase.
 - `skills/handover/router/router-rules-v02.md`: the Discovery router rules, call line rule, handoff contract, phase map, and four traps.
 - `skills/handover/examples/router-proofs-p3/`: sealed wiring proofs added Nov 19, 2026, for Falsification, Inversion, and Constraint-Based Discovery, plus the negative routing test and the Serendipity envelope test, with call lines, handoffs, manifest, and verification replay.
-- `skills/*/SKILL.md`: the 17 Discovery skills, one folder per skill, listed in the table in [Discovery skills](#discovery-skills).
+- `skills/*/SKILL.md`: the 19 Discovery skills, one folder per skill, listed in the table in [Discovery skills](#discovery-skills).
 - `docs/field-kit-and-graph-diagram.html`: interactive diagram of the field kit and the graph, with the full schema, a working per-unit list, and a diagram-to-schema-path map.
 - `docs/verification-gap.md`: what is still unproven, and the tests that close each gap.
 - `docs/browser-study-reconciliation.md`: what the Poteto, m4lkxx, and YouTube sources actually said, with corrections to earlier notes, including that the 50,000 figure was not verified in any of those three sources.
@@ -321,12 +323,12 @@ Version 4, approved Nov 5, 2026, adds the benchmark changes: per-unit list, sess
 
 Version 1, built from architecture draft v0.6, approved Nov 4, 2026.
 
-- Scope is supervised only. The loop and the graph are the default for every run. The research brief was the first execution pilot. Since then, supervised runs have proven 17 Discovery skills plus the umbrella and the harness router, and have run real work in other fields.
+- Scope is supervised only. The loop and the graph are the default for every run. The research brief was the first execution pilot. Since then, supervised runs have proven the original 17 Discovery skills, the research eval suite has proven the 2 new ones, and the harness router is proven, and real work has run in other fields.
 - For other fields, v7 may translate a prompt and produce an approval package, but execution is not operational until a kit for that field passes its own real task proof. A generated kit is not coverage.
 - V7 is not operational for unattended runs, live data operation, three level fan out, or automatic learning changes. Those are deferred until the pilot passes its proof tests.
 - Proof tests, before any claim of operational use: simulated gated action and injection tests pass in every case, every known bad artifact in the test set is rejected, one supervised real run completes with a clean decision trail and budget audit, a comprehension test passes, and a real generated skill loads through the actual Muse loader.
-- The loader test has not run as a real load. A static loader check now exists, `sh scripts/check-loader.sh`, and it passes on all 18 skills: frontmatter parses, each name matches its folder and follows the Agent Skills spec, each description is present, and the required sections are present. No Muse skill loader command exists in the environment where the proofs ran, so no skill has passed a load through the actual loader yet.
-- The wiring proof now covers 5 of the 17 Discovery skills across all five phases: Anomaly Hunting and Abduction (Research, Nov 15), Falsification (Proof), Inversion (Stuck), and Constraint-Based Discovery (Search), all Nov 19, plus a negative routing test and a Serendipity envelope test. The other twelve skills have their own skill proofs but no router wiring proof yet, and the proofs are sealed tests, not live use.
+- The loader test has not run as a real load. A static loader check now exists, `sh scripts/check-loader.sh`, and it passes on all 20 skills: frontmatter parses, each name matches its folder and follows the Agent Skills spec, each description is present, and the required sections are present. No Muse skill loader command exists in the environment where the proofs ran, so no skill has passed a load through the actual loader yet.
+- The wiring proof now covers 5 of the 19 Discovery skills across all five phases: Anomaly Hunting and Abduction (Research, Nov 15), Falsification (Proof), Inversion (Stuck), and Constraint-Based Discovery (Search), all Nov 19, plus a negative routing test and a Serendipity envelope test. The other fourteen skills have their own skill proofs but no router wiring proof yet, and the proofs are sealed tests, not live use.
 - Handover does not merge, publish, post, send, pay, delete, deploy, or contact anyone unless that exact action, destination, payload or payload template, limit, and condition is listed in the approved Stage 2 manifest. An unlisted or changed action needs a new approval.
 
 ## Contributing
