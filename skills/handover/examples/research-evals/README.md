@@ -22,5 +22,5 @@ Exit 0 only when all four evals pass. Never relax a predicate to pass.
 
 ## Notes
 
-- The detector test path named in the original plan (`skills/handover/detector/run_tests.py`) is not present on main; it lives on the unmerged `rules/tautology-detector` branch. The runner runs it only when the file exists and records a skip otherwise. It never counts a skip as a pass.
+- The detector tests (`skills/handover/detector/run_tests.py`, 20 cases) run as part of Eval 4 when the file exists. They open `test-cases.json` by relative path, so the runner executes them from the detector directory; running them from the repo root fails on the missing file, not on a test. They arrived on main with the Job 4 merge (Nov 30, 2026), after this suite was first written.
 - The eval tasks differ from the skills' worked examples on purpose: the worked examples use 6-node graphs and the n^2 + n + 41 polynomial, while the evals use 8-node graphs and the Fermat claim, so passing an eval is not copying an example.

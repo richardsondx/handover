@@ -140,7 +140,10 @@ def eval4():
         notes.append("%s pass" % name)
     detector = ROOT / "skills" / "handover" / "detector" / "run_tests.py"
     if detector.is_file():
-        code, out = run([sys.executable, str(detector)])
+        # run_tests.py opens test-cases.json by relative path, so it must run
+        # from its own directory. Running it from the repo root fails on the
+        # missing file, not on a test.
+        code, out = run([sys.executable, str(detector)], cwd=detector.parent)
         if code != 0:
             return False, "detector tests exit %d: %s" % (code, out.strip()[-300:])
         notes.append("detector pass")
