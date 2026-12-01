@@ -14,7 +14,10 @@ Checks:
     dependency cycle, every obligation carries a status from the fixed
     vocabulary.
   3 closure: targetComplete is true only when every blocking obligation
-    is formally proved on its own evidence. A side result never sets it.
+    is settled, formally proved or refuted within scope, and the
+    target.settlement record names the terminal state of each
+    obligation with a kind that follows from it. A side result never
+    sets it.
   4 routes: at most 3 active, each with rationale, bottleneck, failure
     condition, and a status from active, stalled, abandoned, done.
   5 tests: each contract names at least one existing route, lists at
@@ -47,6 +50,10 @@ STATUSES = {
 }
 
 ROUTE_STATUSES = {"active", "stalled", "abandoned", "done"}
+
+# The two terminal settled states. A blocking obligation in any other
+# status is still open and can never close a target.
+SETTLED = {"formally proved", "refuted within scope"}
 
 LEAN_STATUSES = {"proved", "conditional", "sorry", "failed", "unverified"}
 
@@ -131,12 +138,51 @@ def check_closure(graph, obligations, checks):
                  f"obligation {ob.get('id')} cites side result {evidence.get('sideResultId')} as its evidence")
     if graph.get("targetComplete") is not True:
         return
+    ids = [ob.get("id") for ob in obligations if isinstance(ob, dict)]
+    if not ids:
+        fail(checks, "closure", "targetComplete is true but no blocking obligations exist to settle")
+        return
     for ob in obligations:
         if not isinstance(ob, dict):
             continue
-        if ob.get("status") != "formally proved":
+        if ob.get("status") not in SETTLED:
             fail(checks, "closure",
-                 f"targetComplete is true but obligation {ob.get('id')} is {ob.get('status')!r}, not formally proved")
+                 f"targetComplete is true but obligation {ob.get('id')} is {ob.get('status')!r}, not settled")
+    target = graph.get("target") or {}
+    settlement = target.get("settlement")
+    if not isinstance(settlement, dict):
+        fail(checks, "closure", "targetComplete is true but target.settlement is missing")
+        return
+    settled_map = settlement.get("obligations")
+    if not isinstance(settled_map, dict):
+        fail(checks, "closure", "targetComplete is true but target.settlement.obligations is missing")
+        return
+    for oid in ids:
+        if oid not in settled_map:
+            fail(checks, "closure", f"target.settlement names no terminal state for obligation {oid}")
+        elif settled_map[oid] not in SETTLED:
+            fail(checks, "closure",
+                 f"target.settlement records obligation {oid} as {settled_map[oid]!r}, not a settled state")
+        else:
+            status = next(ob.get("status") for ob in obligations if isinstance(ob, dict) and ob.get("id") == oid)
+            if settled_map[oid] != status:
+                fail(checks, "closure",
+                     f"target.settlement records obligation {oid} as {settled_map[oid]!r} but its status is {status!r}")
+    for oid in settled_map:
+        if oid not in ids:
+            fail(checks, "closure", f"target.settlement names unknown obligation {oid}")
+    kinds = set(settled_map.get(oid) for oid in ids if oid in settled_map)
+    if kinds == {"formally proved"}:
+        expected_kind = "proved"
+    elif kinds == {"refuted within scope"}:
+        expected_kind = "refuted"
+    elif kinds == {"formally proved", "refuted within scope"}:
+        expected_kind = "mixed"
+    else:
+        expected_kind = None
+    if expected_kind is not None and settlement.get("kind") != expected_kind:
+        fail(checks, "closure",
+             f"target.settlement.kind is {settlement.get('kind')!r} but the settled obligations give {expected_kind!r}")
 
 
 def check_routes(graph, checks):

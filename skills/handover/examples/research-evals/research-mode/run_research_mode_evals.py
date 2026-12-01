@@ -5,9 +5,11 @@ Run from the repo root: python3 skills/handover/examples/research-evals/research
 Exit 0 only when all evals pass. Never relax a predicate to pass. Stdlib
 plus jsonschema (already used by scripts/check-handover.sh).
 
-Eval 1: the checker accepts both valid fixtures (Yang-Mills ledger with
+Eval 1: the checker accepts all three valid fixtures (Yang-Mills ledger with
   the coupling lemma proved as a side result and the spectral-gap
-  obligation open; a conditional Lean unit with an axiom audit).
+  obligation open; a conditional Lean unit with an axiom audit; a
+  refuted target whose blocking obligations are all refuted within
+  scope with a matching settlement record).
 Eval 2: the checker rejects every broken fixture: false completion,
   sorry recorded as proved, a test whose outcomes all lead to the same
   action, a dependency cycle, a stall with no reframe record, an
@@ -33,7 +35,7 @@ ROOT = HERE.parents[4]
 CHECKER = ROOT / "scripts" / "check-research-mode.py"
 FIXTURES = HERE / "fixtures"
 
-VALID = ["valid-yang-mills.json", "valid-lean-conditional.json"]
+VALID = ["valid-yang-mills.json", "valid-lean-conditional.json", "valid-refuted-target.json"]
 BROKEN = [
     "broken-false-complete.json",
     "broken-sorry-proved.json",

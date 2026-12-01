@@ -25,11 +25,14 @@ flowchart TD
 - Record the exact statement or acceptance criterion, its source, and any human-reviewed interpretation.
 - Freeze it under a version. Changing the target starts a new target version. Old versions stay in the record.
 - A target change is an amendment. It needs reapproval and voids old verdicts, like any predicate amendment.
+- When a target closes, record how it closed in `target.settlement`: the terminal state of each blocking obligation, and a kind of proved, refuted, or mixed that follows from those states. A target whose obligations were all refuted closes as refuted, not as proved.
 
 ## Obligations
 
 - Keep a short list of blocking obligations. Each obligation holds its exact claim, its dependencies, its evidence, and its status.
 - An obligation is blocking when the target cannot be called complete while it stays open.
+- A target is settled when every blocking obligation is in a terminal settled state: formally proved or refuted within scope. `targetComplete` is true only then. An obligation that is open, conditional, a bounded probe, or in any other unsettled state keeps the target open. No result closes a target without every blocking obligation settled.
+- `target.settlement` names the terminal state each blocking obligation reached, one entry per obligation, and a kind that follows from those entries: proved when every obligation was formally proved, refuted when every obligation was refuted within scope, mixed when some were proved and some refuted. The kind never says proved for a target with a refuted obligation.
 - Keep useful side results in a separate list. A side result never satisfies an obligation. A side result becomes blocker progress only when evidence connects it to a named obligation.
 - Example: for Yang-Mills, the coupling divergence lemma is a proved side result. The uniform spectral-gap estimate is the open blocking obligation. The target stays incomplete while that obligation stays open.
 
@@ -104,5 +107,5 @@ Use these exact statuses. Never collapse them into one confidence score. Never u
 
 ## Checker
 
-- scripts/check-research-mode.py checks a research graph file after the run. It checks the target, obligation links, test contracts, route count, stall records, resume status, and Lean sorry rules where Lean units exist.
+- scripts/check-research-mode.py checks a research graph file after the run. It checks the target, obligation links, test contracts, route count, stall records, resume status, and Lean sorry rules where Lean units exist. When `targetComplete` is true it also checks that every blocking obligation is settled and that `target.settlement` names each obligation's terminal state with a matching kind; a missing or mismatched settlement record fails.
 - The checker is deterministic. It runs on the file, not on the model's account of the run.
