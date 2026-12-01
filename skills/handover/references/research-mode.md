@@ -59,6 +59,7 @@ flowchart TD
 - An inconclusive result does not refute a route.
 - A toy counterexample rejects only the intermediate claim it actually tests. It does not reject the target.
 - A bounded probe never becomes a proof. A conditional result never becomes unconditional without its conditions discharged.
+- The biomedical adapter is DRAFT and EXPERIMENTAL, pending its own proof run. No claim in it is proven.
 
 ## Evidence statuses
 
@@ -104,9 +105,8 @@ Use these exact statuses. Never collapse them into one confidence score. Never u
 
 ## Router
 
-- Research mode starts only when a trigger fires and a research graph file exists or Stage 1 creates one.
-- Triggers: the task asks to prove or refute an open technical claim, the task explicitly continues prior research, or a cross-run research graph already exists for the target.
-- Stage 1 records the mode picked and why. An ambiguous task records its route as assumed, with the reason.
+- Research mode starts only when the task text or the Stage 1 package explicitly selects it. A trigger firing is a suggestion, not a start: the router records the suggestion and asks about it at Stage 1. A prove-or-refute phrasing is a suggestion the router records and asks about at Stage 1, not an automatic start. Stage 1 records the mode picked (Research mode or ordinary workflow) and the reason either way. An ambiguous task with no explicit selection runs the ordinary workflow, recorded as assumed, with the reason.
+- Triggers: the task asks to prove or refute an open technical claim, the task explicitly continues prior research, or a cross-run research graph already exists for the target. The triggers name when Research mode is a candidate. A firing trigger is a suggestion, not a start.
 - A missed trigger and a false routing are both routing failures. The eval suite holds one test for each.
 
 ## Checker

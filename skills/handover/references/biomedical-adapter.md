@@ -1,5 +1,7 @@
 # Biomedical adapter
 
+> DRAFT and EXPERIMENTAL. This adapter is pending its own proof run. No claim in it is proven.
+
 The biomedical adapter binds a Research-mode graph to biological evidence. It covers hypothesis, falsification, replication, and experimental validation work. It does not change the graph. It adds the fields a biomedical unit records.
 
 ## When to use it

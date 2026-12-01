@@ -20,11 +20,13 @@ Eval 2: the checker rejects every broken fixture: false completion,
 Eval 3: the valid Yang-Mills fixture validates against the researchGraph
   definition in skills/handover/handover-schema.json.
 Eval 4: routing records. The missed-trigger record names a prove-an-open-
-  claim task, the trigger that fired, and Research mode as the expected
-  route. The false-routing record routes a one-shot task to the ordinary
-  workflow and never names Research mode. The build-ticket record routes a
-  lake-build task for theorem uniform_mass_gap to the ordinary workflow and
-  never names Research mode.
+  claim task, the trigger that fired, and the expected router behaviour
+  under explicit opt-in: record the suggestion and ask about it at Stage 1,
+  with Research mode starting only on explicit selection. The false-routing
+  record routes a one-shot task to the ordinary workflow and never names
+  Research mode. The build-ticket record routes a lake-build task for
+  theorem uniform_mass_gap to the ordinary workflow and never names
+  Research mode.
 Eval 5: static checks pass on the edited skill files: check-frontmatter.sh
   and check-loader.sh exit 0.
 """
@@ -97,8 +99,8 @@ def main():
     missed = (HERE / "routing-missed-trigger.md").read_text()
     results.append(check("eval4 missed trigger names the prove-claim trigger",
                          "prove or refute an open technical claim" in missed))
-    results.append(check("eval4 missed trigger expects Research mode",
-                         "Expected route: Research mode" in missed))
+    results.append(check("eval4 missed trigger records the suggestion and the Stage 1 question",
+                         "record the prove-or-refute suggestion and ask about it at Stage 1" in missed))
     false_route = (HERE / "routing-false-routing.md").read_text()
     results.append(check("eval4 false routing stays ordinary",
                          "Expected route: ordinary workflow" in false_route))

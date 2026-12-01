@@ -75,7 +75,7 @@ Research mode is for multi-run research or closure work. It is opt-in, not the d
 
 ### When to use it
 
-Use Research mode when any of these holds.
+Research mode is a candidate when any of these holds. A firing trigger is a suggestion, not a start.
 
 - The task asks to prove or refute an open technical claim.
 - The task explicitly continues prior research.
@@ -85,12 +85,9 @@ Use the ordinary workflow for one-shot questions and bounded tasks with a direct
 
 ### How the router picks it
 
-The model may recognise the trigger, but the trigger alone does not decide. The router checks two facts before Research mode starts.
+Research mode starts only when the task text or the Stage 1 package explicitly selects it. A trigger firing is a suggestion, not a start: the router records the suggestion and asks about it at Stage 1. A prove-or-refute phrasing is a suggestion the router records and asks about at Stage 1, not an automatic start. Stage 1 records the mode picked (Research mode or ordinary workflow) and the reason either way. An ambiguous task with no explicit selection runs the ordinary workflow, recorded as assumed, with the reason.
 
-- A research graph file exists for the target, or Stage 1 creates one and records its path.
-- The run names the mode it picked and why, in the Stage 1 package.
-
-For an ambiguous task, state the assumption in the plan instead of interrupting with another question. Record the route as assumed, with the reason, so a later reader can see the choice.
+Once Research mode is selected, the router checks one fact before it starts: a research graph file exists for the target, or Stage 1 creates one and records its path.
 
 ### Closure mode and exploratory mode
 
