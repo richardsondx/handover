@@ -7,6 +7,24 @@ It does not change the Handover skill text on its own.
 A change to the Handover skill text needs its own approval.
 A Handover coordinator reads the registry, routes a case, and records each call.
 
+## Research mode routing
+
+Research mode is a route inside Discovery, not a skill. It has no registry row. The router checks it before the first engine call.
+
+Triggers, any one of these:
+
+- The task asks to prove or refute an open technical claim.
+- The task explicitly continues prior research.
+- A cross-run research graph already exists for this target.
+
+Router check, all three must hold for Research mode to start:
+
+- A research graph file exists, or Stage 1 creates one and records its path. A Research mode run with no graph file is a routing failure.
+- Stage 1 records the mode picked and why. An ambiguous task records its route as assumed, with the reason.
+- Each closure pass names one blocking obligation it could prove, refute, or narrow. A closure pass with no named obligation does not run.
+
+Ordinary tasks stay ordinary. A one-shot question, a bounded task with a direct check, and a task with no open claim use the ordinary workflow. A missed trigger (a prove-or-refute task routed ordinary) and a false routing (an ordinary task routed Research) are both routing failures. The eval suite holds one test for each.
+
 ## Call line
 
 Before each skill call, the coordinator writes one line: what it saw, which trigger fired, why this skill.

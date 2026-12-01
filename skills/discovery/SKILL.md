@@ -5,6 +5,8 @@ description: Route a discovery problem to the right engines in order, run them, 
 
 # Discovery
 
+Change Dec 1, 2026: optional Research mode, with a deterministic router. No engine added. No step removed. Research mode is a route inside this skill, not a 19th engine.
+
 ## What this skill does
 
 This skill routes a discovery problem to the right engines, runs them in order, and turns the result into an invention. You name the problem in plain words. You pick a phase. You pick the engines that fit that phase. You run each engine and record what it hands on. You end with an invention.
@@ -67,6 +69,50 @@ Ask these three questions to pick.
 
 If no decision follows, answer directly.
 
+## Research mode (optional)
+
+Research mode is for multi-run research or closure work. It is opt-in, not the default. It adds one durable record to the existing Handover task graph. It adds no new reasoning skill.
+
+### When to use it
+
+Use Research mode when any of these holds.
+
+- The task asks to prove or refute an open technical claim.
+- The task explicitly continues prior research.
+- A cross-run research graph already exists for this target.
+
+Use the ordinary workflow for one-shot questions and bounded tasks with a direct check. Do not use Research mode because a task is hard. Hard alone is not a trigger.
+
+### How the router picks it
+
+The model may recognise the trigger, but the trigger alone does not decide. The router checks two facts before Research mode starts.
+
+- A research graph file exists for the target, or Stage 1 creates one and records its path.
+- The run names the mode it picked and why, in the Stage 1 package.
+
+For an ambiguous task, state the assumption in the plan instead of interrupting with another question. Record the route as assumed, with the reason, so a later reader can see the choice.
+
+### Closure mode and exploratory mode
+
+Research mode has two modes. Pick one per pass, and record it.
+
+- Closure mode: each pass must name the blocking obligation it could prove, refute, or narrow. A pass that names no obligation is not a closure pass.
+- Exploratory mode: bounded side investigations are allowed, and a side result stays a side result. It counts as blocker progress only when evidence connects it to a named obligation.
+
+Do not reject an idea in exploratory mode just because its link to the target is not yet established. Do reject a closure claim that names no obligation.
+
+### What the record holds
+
+The record is the research graph. It holds the frozen target, the blocking obligations, the side results kept apart from them, the rival routes, and the test contracts. Full field list: skills/handover/references/research-mode.md.
+
+### Stall rule
+
+After two passes with no change to any blocking obligation, the next pass must take a different route or produce a dead-end report. Do not run a third pass on the same route with the same test.
+
+### Resume rule
+
+A resumed run records the prior run's true status first: what finished, what was interrupted, and which obligations changed. A resumed run never re-runs a completed unit, and never claims an interrupted pass as done.
+
 ## Steps in order
 
 Work the steps in order. Write each result down before you move on. Do not skip Step 1. Without a plain-word problem, every engine pulls in a different direction.
@@ -118,7 +164,7 @@ Record the invention, the test, and the limits of what you know. Name at least o
 
 Hand the discovery on only if it survived the steps above. The handoff record holds these fields, matching the router contract.
 
-- Route: the phase, the engines in order, and the reason for each engine.
+- Route: the mode (ordinary or Research, with closure or exploratory per pass), the phase, the engines in order, and the reason for each engine.
 - Finding from each engine run: what each engine found.
 - Source or number behind each finding: the record or number for each finding.
 - Next question each finding raises: one question per finding.
