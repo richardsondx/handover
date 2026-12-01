@@ -1,0 +1,108 @@
+# Research mode
+
+Research mode is an optional route inside Discovery. It runs on the existing Handover task graph. It adds records to that graph. It adds no new reasoning skill and no second graph.
+
+## Flow
+
+```mermaid
+flowchart TD
+    I[Task intake] --> R{Research controller needed?}
+    R -->|No: direct check or routine task| G[Existing Handover task graph]
+    R -->|Yes: explicit research, distinct routes, or repeated failures| C[Route controller]
+    C --> A[Existing skills propose up to 3 distinct routes]
+    A --> T[Write test contracts with outcome-to-action branches]
+    T --> S[Select a feasible, target-relevant, discriminating test]
+    S --> X[Run existing task units and domain tools]
+    X --> V[Independent adjudication through domain adapter]
+    V --> U[Update evidence, route status, and dependent units]
+    U --> N{Goal reached, useful test remains, or stop?}
+    N -->|Continue| T
+    N -->|Stop or pivot| O[Report result, uncertainty, and next step]
+```
+
+## Target
+
+- Record the exact statement or acceptance criterion, its source, and any human-reviewed interpretation.
+- Freeze it under a version. Changing the target starts a new target version. Old versions stay in the record.
+- A target change is an amendment. It needs reapproval and voids old verdicts, like any predicate amendment.
+
+## Obligations
+
+- Keep a short list of blocking obligations. Each obligation holds its exact claim, its dependencies, its evidence, and its status.
+- An obligation is blocking when the target cannot be called complete while it stays open.
+- Keep useful side results in a separate list. A side result never satisfies an obligation. A side result becomes blocker progress only when evidence connects it to a named obligation.
+- Example: for Yang-Mills, the coupling divergence lemma is a proved side result. The uniform spectral-gap estimate is the open blocking obligation. The target stays incomplete while that obligation stays open.
+
+## Routes
+
+- Keep up to 3 rival routes alive. Each route records its rationale, assumptions, dependencies, bottleneck, failure condition, and status.
+- Status values: active, stalled, abandoned, done. A route is abandoned only when its load-bearing premise fails, with the evidence named.
+- Merge paraphrased routes that depend on the same untested step. Two wordings of one bet are one route.
+- Existing skills propose and challenge routes. Discovery and First Principles generate them. Inversion, Falsification, Structural Probe, and Executable Referee help construct and check tests.
+
+## Tests
+
+- Every test carries a written contract before it runs: the routes it distinguishes, the protocol, the cost cap, the scope, the possible outcomes, and the action for each outcome.
+- Outcomes must include inconclusive and execution error. An outcome with no action is not a contract.
+- A test whose meaningful outcomes all lead to the same next action is low value. It does not run.
+- Prefer feasible tests that discriminate live routes or settle a shared blocker, while checking that the result applies to the actual target.
+- Allow "no informative test available" as a legitimate result. It is a finding, not a failure.
+- Use no invented probability scores. Compare routes by which result would change the next decision, with the evidence named.
+
+## Adjudication
+
+- A separate checker evaluates the test specification, artifact, sources, and environment. The checker is never the author of the test.
+- The checker updates only the routes that depend on the result. Other routes keep their status.
+- An inconclusive result does not refute a route.
+- A toy counterexample rejects only the intermediate claim it actually tests. It does not reject the target.
+- A bounded probe never becomes a proof. A conditional result never becomes unconditional without its conditions discharged.
+
+## Evidence statuses
+
+Use these exact statuses. Never collapse them into one confidence score. Never use a model rating, such as high leverage or novel, as evidence.
+
+- formally proved
+- conditional
+- bounded probe
+- literature support
+- empirical observation
+- expert judgment
+- refuted within scope
+- interrupted
+- unverified
+
+## Stall, reframe, stop
+
+- After two passes with no change to any blocking obligation, the next pass must take a different route or produce a dead-end report.
+- A dead-end report names what stopped, the true status of every obligation, what was tried, and what would unblock it.
+- A justified stop is a good result. More generated lemmas or hypotheses are not evidence of better reasoning.
+
+## Resume
+
+- A resumed run records the prior run's true status first: what finished, what was interrupted, and which obligations changed.
+- A resumed run never re-runs a completed unit. It never claims an interrupted pass as done.
+- If the saved history does not match the run exactly, the run fails closed with an error instead of guessing.
+
+## Dependency invalidation
+
+- When an assumption changes, mark every dependent decision and unit stale and recheck them.
+- Preserve the historical evidence. A stale mark changes the status, not the record.
+
+## Mixed tasks
+
+- For mixed tasks, use research units for the investigation and normal build units for the implementation. Example: researching an audience uses research units, then building the site uses normal build units.
+- For a site build, units might be design, content, implementation, checks, and deployment. Each has its own acceptance check and evidence. Publishing stays subject to the existing approval rules.
+- For handling a task, units are the actions to complete, with their status, evidence, and any approval needed.
+- For open-ended research, units represent claims or proof obligations. The added research fields track dependencies, sources, and whether a result is formal, conditional, or only a toy-model probe.
+
+## Router
+
+- Research mode starts only when a trigger fires and a research graph file exists or Stage 1 creates one.
+- Triggers: the task asks to prove or refute an open technical claim, the task explicitly continues prior research, or a cross-run research graph already exists for the target.
+- Stage 1 records the mode picked and why. An ambiguous task records its route as assumed, with the reason.
+- A missed trigger and a false routing are both routing failures. The eval suite holds one test for each.
+
+## Checker
+
+- scripts/check-research-mode.py checks a research graph file after the run. It checks the target, obligation links, test contracts, route count, stall records, resume status, and Lean sorry rules where Lean units exist.
+- The checker is deterministic. It runs on the file, not on the model's account of the run.

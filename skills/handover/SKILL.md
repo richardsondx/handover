@@ -7,6 +7,7 @@ description: Turn a rough prompt into a full plan and orchestration, ask only th
 
 Version 8 (draft), Nov 19, 2026.
 Change in v8: lean core, references, tags, schemas v7. No safety rule changed in meaning. Proof run after this edit is still open. Until it passes, this version is a draft, not a proven skill.
+Change Dec 1, 2026: optional Research mode, with route and test records on the existing task graph, a deterministic router, and Lean and biomedical adapters. No safety rule changed. Proof run after this edit is still open.
 $2 hard cap per run. Supervised only. A field counts as covered only after its kit passes one real task proof.
 
 ## How to read this skill
@@ -32,6 +33,23 @@ This file is the core protocol. Detail lives in references/ and is part of the s
 - Enforceable gates, not prose gates: allowlist of tools and targets per envelope, with argument constraints. Everything else is denied or routed to approval. Tainted values escalate to a human. [Advisory until Stage 2 harness ships]
 - Tool risk ratings: low, medium, high. High-risk tools pause for a check or go to a human. [Advisory until Stage 2 harness ships]
 - Deny instead of prompting. Until the harness ships, the coordinator must not issue a call that waits for a prompt. The run pauses for a human only when the manifest names that tool as human-only. [Advisory until Stage 2 harness ships]
+
+## Research mode (optional)
+
+Detail: references/research-mode.md. Domain adapters: references/lean-adapter.md, references/biomedical-adapter.md. [Advisory until Stage 2 harness ships]
+- Research mode is opt-in, for multi-run research or closure work. It is a route inside Discovery, not a new skill. Ordinary tasks keep the ordinary workflow.
+- One task graph, with task-specific unit details. Research mode adds fields to the existing graph. It does not create a second graph.
+- Freeze the target: the exact statement or acceptance criterion, its source, and any human-reviewed interpretation. Changing it starts a new target version.
+- Track the blockers: a short list of blocking obligations, each with its exact claim, dependencies, evidence, and status. Keep useful side results separate. A side result never counts as blocker progress.
+- Keep up to 3 rival routes alive. Each route records its rationale, assumptions, dependencies, bottleneck, failure condition, and status. Merge routes that depend on the same untested step.
+- Choose work by its connection to a blocker. In closure mode, each pass names the obligation it could prove, refute, or narrow. In exploratory mode, bounded side investigations are allowed, but they count as blocker progress only when evidence connects them.
+- Every test carries a written contract: the routes it distinguishes, the protocol, the cost cap, the scope, the possible outcomes, and the action for each outcome, including inconclusive and execution error. A test whose outcomes all lead to the same next action is low value and does not run. No invented probability scores. [Harness-enforced: scripts/check-research-mode.py checks test contracts after the run]
+- Independent adjudication: a separate checker evaluates the test specification, artifact, sources, and environment, and updates only the routes that depend on the result. An inconclusive result does not refute a route. A toy counterexample rejects only the intermediate claim it actually tests.
+- Evidence statuses, never collapsed into one confidence score: formally proved, conditional, bounded probe, literature support, empirical observation, expert judgment, refuted within scope, interrupted, unverified. A model rating such as high leverage or novel is not evidence.
+- Stall rule: after two passes with no change to any blocking obligation, the next pass takes a different route or produces a dead-end report.
+- Resume rule: a resumed run records the prior run's true status first, and never re-runs a completed unit or claims an interrupted pass as done.
+- Dependency invalidation: when an assumption changes, mark the dependent decisions and units stale and recheck them. Preserve the historical evidence.
+- Router: Research mode starts only when a trigger fires and a research graph file exists or Stage 1 creates one. The router check lives in router/router-rules-v02.md. A missed trigger and a false routing are both routing failures. [Harness-enforced: scripts/check-research-mode.py checks the graph file after the run]
 
 ## Discovery router (required step)
 
