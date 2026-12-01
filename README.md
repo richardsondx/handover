@@ -1,63 +1,67 @@
 # Handover
 
 <p align="center">
-  <img src="docs/images/handover-hero.png" alt="Handover: Rough prompt in. Done, with proof." width="800">
+  <img src="docs/images/handover-hero.png" alt="Handover banner" width="800">
 </p>
 
-> Turn a rough prompt into a full plan and orchestration, ask only the early questions needed to set the plan, approve once up front, then run with full autonomy inside the approved envelope.
+Handover is a skill for AI coding agents. You give it a rough prompt and it builds a full plan and an orchestration for the work. It asks only the early questions that shape the plan, each with options and tradeoffs. Then it stops at two approval gates: a Stage 1 intent package and a Stage 2 execution manifest.
 
-[![Handover v8](https://img.shields.io/badge/Handover-v8-blue)](https://github.com/richardsondx/handover)
-[![Skill: Muse](https://img.shields.io/badge/Skill-Muse-green)](skills/handover/SKILL.md)
-[![Discovery: 19 skills](https://img.shields.io/badge/Discovery-19%20skills-orange)](#discovery-skills)
-[![Status: Supervised only](https://img.shields.io/badge/Status-Supervised%20only-yellow)](docs/verification-gap.md)
-[![Core: v8 draft](https://img.shields.io/badge/Core-v8%20draft-red)](skills/handover/SKILL.md)
-
-**English** · Translations welcome, see [Contributing](CONTRIBUTING.md).
-
-## What it is
-
-Handover is a skill for AI coding agents. A skill is a folder of instructions an agent loads to learn a new way of working. You give Handover a rough sentence. It turns that into a clear plan, asks you a few questions up front, and waits for your yes. Then it does the work on its own, has a separate checker test the result, and hands you proof, or an honest report of where it got stuck.
+After you approve both, it runs with autonomy inside the approved envelope. A separate verifier checks the result, and a separate judge rules on it in a fresh context. The author is never the verifier, and the verifier is never the judge. A gap is recorded as a gap. A partial result is never called a success.
 
 It works in Muse, Codex, and Claude Code.
 
-**New on Dec 1, 2026:** [Research mode](#research-mode), an optional route for long research work, such as proving or disproving an open technical claim.
+[![Handover v8 draft](https://img.shields.io/badge/Core-v8%20draft-red)](skills/handover/SKILL.md)
+[![Last proven: v7](https://img.shields.io/badge/Last%20proven-v7-blue)](#version-history)
+[![Discovery: 19 skills](https://img.shields.io/badge/Discovery-19%20skills-orange)](#discovery-skills)
+[![Research-mode evals: 31 of 31](https://img.shields.io/badge/Research%20mode%20evals-31%20of%2031-green)](#the-checkers-and-their-counts)
+[![Status: Supervised only](https://img.shields.io/badge/Status-Supervised%20only-yellow)](docs/verification-gap.md)
 
-**Status in one line:** the v8 core is a draft until its proof run passes. v7 is the last proven version. All runs are supervised. See [Status and limits](#status-and-limits).
+**Status in one line:** the v8 core is a draft and its proof run is still open. v7 is the last proven skill. All runs are supervised. There is no LICENSE file in this repo.
 
-Guides: [Visual guide](https://handover.nshipyard.com/guide) · [Field kit and graph](https://handover.nshipyard.com/field-kit)
+Guides: [Visual guide](https://handover.nshipyard.com/guide) · [Field kit and graph](https://handover.nshipyard.com/field-kit) (source pages live in `website/public/`)
 
 ## Contents
 
+- [The short version](#the-short-version)
 - [Quick start](#quick-start)
-- [How it works](#how-it-works)
+- [How a run works](#how-a-run-works)
+- [What makes it different, with the evidence](#what-makes-it-different-with-the-evidence)
 - [Research mode](#research-mode)
+- [The held-out comparison](#the-held-out-comparison)
 - [Discovery skills](#discovery-skills)
 - [Fleet](#fleet)
 - [Field kits](#field-kits)
-- [Example run](#example-run)
-- [FAQ](#faq)
-- [Repository contents](#repository-contents)
-- [Status and limits](#status-and-limits)
-- [Contributing](#contributing)
-- [Security](#security)
-- [License](#license)
-- [Author](#author)
+- [Honest limits](#honest-limits)
+- [Reference](#reference)
+- [Contributing, security, license](#contributing-security-license)
+
+## The short version
+
+| You do | Handover does |
+| --- | --- |
+| Write one rough prompt | Turns it into a plan, a finish check, and a list of units of work |
+| Answer a few early questions | Offers options and tradeoffs for each one, so you pick instead of draft |
+| Approve Stage 1, then Stage 2 | Writes down the envelope: tools, targets, limits, budget, kit versions |
+| Wait | Runs inside the envelope, with up to 5 fix cycles |
+| Read the result | Hands you evidence checked by a verifier and ruled on by a judge, or a dead end report |
+
+Handover itself charges nothing. Each run states a cost cap in the manifest before work starts, usually $2, and at least 15 percent of that cap is held back for the verifier and the judge.
 
 ## Quick start
 
-Three steps, about 5 minutes.
+Three steps. The first run needs only a copy and a paste.
 
 ### 1. Install the skill
 
 | Agent | Install step | Then |
 | --- | --- | --- |
 | Muse | Copy `skills/handover/` into your Muse custom skills folder, keeping the folder name `handover` | Paste the setup prompt below in a Muse chat |
-| Codex | Copy `skills/handover/` into your Codex skills folder, keeping the folder name `handover`, with `SKILL.md` at its root | Invoke it as `$handover`, then paste the setup prompt below in Codex |
-| Claude Code | Copy `skills/handover/` into your Claude Code skills folder, keeping the folder name `handover`, with `SKILL.md` at its root | Invoke it as `/handover`, then paste the setup prompt below in Claude Code |
+| Codex | Copy `skills/handover/` into your Codex skills folder, keeping the folder name `handover`, with `SKILL.md` at its root | Invoke it as `$handover`, then paste the setup prompt |
+| Claude Code | Copy `skills/handover/` into your Claude Code skills folder, keeping the folder name `handover`, with `SKILL.md` at its root | Invoke it as `/handover`, then paste the setup prompt |
 
-If your agent keeps skills somewhere else, put `SKILL.md` where it loads skills from. Keep the folder name `handover` so it matches the name inside the file. The Discovery skills install the same way, one folder per skill under `skills/`.
+Keep the folder name `handover`: `scripts/check-frontmatter.sh` requires the skill name to match its folder. The 19 Discovery skills install the same way, one folder per skill under `skills/`.
 
-### 2. Paste the setup prompt
+### 2. First run: paste the setup prompt
 
 Replace the bracketed line with your own rough prompt.
 
@@ -69,403 +73,397 @@ My rough prompt is: [paste your prompt here]
 Translate it into a Stage 1 approval package, ask me only the early questions needed to set the plan, with options and tradeoffs, and do not run anything beyond translation until I approve or reject the package. After approval, run with full autonomy inside the approved envelope and do not ask questions during the run, except for an action that is not in the approved envelope.
 ```
 
-That one block is the whole setup.
+### 3. The two approval gates
 
-### 3. Approve, then let it run
+You approve twice, in order. Since v7 (Nov 16, 2026), both gates show a card first, in short bullets.
 
-You approve twice, in order. Both are short.
+**Stage 1: the intent package.** This is the plan in plain terms: the goal, the check that proves it is done, the cost cap, and the kit. Stage 1 must say whether it reuses an existing proven kit (Case A, named by version digest) or generates a new one (Case B, with its own proof budget).
 
-- **Stage 1: "Approve this plan?"** A short card: the goal, the proof of done, the cost, the kit, what it will not touch, what it needs from you, pass and fail examples, and the next check.
-- **Stage 2: "Ready to run. Approve?"** Only what changed since Stage 1.
+**Stage 2: the execution manifest.** This is the envelope the run may not leave: tools and targets allowed, a risk rating per tool, the finish check, the limits, the budget, and the kit versions. The Stage 2 card shows only what changed since Stage 1. The manifest is validated against `skills/handover/stage2-manifest-schema.json`.
 
-Approve both and the run starts. Reject either and nothing runs. A chain of work, such as draft then apply, is one run with one pair of approvals, not one pair per step.
+Reject either gate and nothing runs beyond translation. After both approvals, Handover comes back to you only for an action that is not in the envelope or for a dead end.
 
-Approve, Reject, and See full spec appear in chat only. The full plan is saved in a file, and nothing important hides behind See full spec.
-
-## How it works
+## How a run works
 
 ```mermaid
 flowchart LR
-    A[Rough prompt] --> B[Translate intent]
-    B --> C[Ask with options]
-    C --> D[Stage 1: approve intent]
-    D --> E[Stage 2: approve manifest]
-    E --> F[Run inside envelope]
-    F --> G[Verify separately]
-    G --> H[Brief with evidence]
-    G --> I[Dead end report]
+    A[Rough prompt] --> B[Translate intent and ask with options]
+    B --> C{Stage 1: intent package}
+    C -->|reject| X[Nothing runs]
+    C -->|approve| D{Stage 2: execution manifest}
+    D -->|reject| X
+    D -->|approve| E[Execute units inside the envelope]
+    E --> F[Verifier: separate from the author]
+    F -->|fail| G[Fix cycle, up to 5 per run]
+    G --> E
+    F -->|checked| H[Judge: fresh context]
+    H --> I[Brief with evidence]
+    H --> J[Dead end report]
 ```
 
-1. **Translate.** Handover works out the goal, the check that would prove it is done, what must not change, which actions cannot be undone and need a human, and when to stop.
-2. **Ask with options.** Only questions that shape the plan, one per message. Each comes with 2 to 4 options, their tradeoffs, one recommended, and a "something else" choice.
-3. **Approve in two stages.** Stage 2 creates the **manifest**: a versioned list of exactly what the run may do. It names the tools and targets allowed (with a risk rating per tool), the finish check, the limits, the budget, and the kit versions. This approved boundary is the **envelope**. A fix that changes any of those needs a new approval. A fix that changes none of them goes ahead and is logged.
-4. **Run inside the envelope.** A coordinator owns the plan. Work is split into **units**, each with one output, one owner, and one check, tracked in a JSON file where every unit starts as failing. Units that do not depend on each other run in parallel. During the run, Handover does not ask you routine questions or ask you to check its work. It only comes back for a missing permission, an action not listed in the manifest, or a dead end.
-5. **Check separately.** The author never checks its own work. A **verifier** sees only the spec and the result, not the author's reasoning. A **judge** rules in a fresh context. A gap is recorded as a gap, never turned into a pass.
-6. **Report proof or a dead end.** You get the result, its evidence, a decision trail, and a budget audit. If it cannot finish within your limits, you get a **dead end report**: what stopped, what was tried, what would unblock it, and your options. A partial result is never called a success, and the finish check is never loosened to declare victory.
+1. **Translate.** The coordinator works out the goal, the finish check, and the stop conditions from your rough prompt.
+2. **Ask with options.** Only the questions that change the plan, each with options and tradeoffs.
+3. **Approve twice.** Stage 1 fixes intent. Stage 2 fixes the envelope. A fix that would change the envelope needs a new approval.
+4. **Execute.** Units run inside the envelope. Each unit has its own fix loop, and the run allows up to 5 fix cycles in total.
+5. **Verify.** A verifier that did not write the work checks it against the spec.
+6. **Judge.** A judge in a fresh context rules on the verifier's evidence.
+7. **Report.** You get the result with its evidence, or a dead end report.
 
-### Graph across units, loop inside each unit
+### When a unit gets stuck
 
 ```mermaid
 flowchart TB
-    A[Rough prompt] --> B[Stage 1: approve intent]
-    B --> C[Stage 2: approve manifest]
-    C --> D[Unit 1: single call]
-    C --> E[Unit 2: single loop]
-    C --> F[Unit 3: multi loop workflow and graph]
-    C --> G[Unit 4: self improving workflow]
-    D --> H[Join: all units pass]
-    E --> H
-    F --> H
-    G --> H
-    H --> I[Verify separately]
-    I --> J[Brief with evidence, or dead end report]
-    subgraph LOOP[Loop inside Unit 1]
-        D1[Generate] --> D2[Fresh verifier checks]
-        D2 --> D3[Pass? yes, unit done]
-        D2 --> D4[Fail: classify failure]
-        D4 --> D5[Fix with a distinct approach]
-        D5 --> D1
-    end
+    A[Unit fails a check] --> B[Classify the failure]
+    B --> C[Try a distinct approach]
+    C --> D{Pass?}
+    D -->|yes| E[Unit done]
+    D -->|no, same failure class| F{3 distinct approaches failed?}
+    F -->|no| C
+    F -->|yes| G[Dead end report]
 ```
 
-Each unit has its own fix loop. The run allows up to 5 fix cycles. A failure is a dead end only after 3 distinct approaches fail on the same kind of problem. A join waits for all its inputs, and a fresh checker reopens every link there. A failure in one unit does not stop the others.
+A failure becomes a dead end only after 3 distinct approaches fail on the same failure class. The dead end report says what stopped, what was tried, and what would unblock it. The finish check is never loosened to turn a dead end into a pass.
 
-### Before and after
+## What makes it different, with the evidence
 
-| Before Handover | With Handover |
-| --- | --- |
-| You guess the prompt, the agent guesses the intent | A written plan, with assumptions marked, before work starts |
-| The agent stops when stuck and waits for you | It tries the next route, changes method, retries, then reports a dead end with what would unblock it |
-| You read everything to check whether it is true | A separate verifier and judge, a decision trail, and claims linked to sources |
-| A vague yes lets the run grow | A manifest of tools, targets, limits, and budget, with a new approval for any change |
-| A new kit is built for every task | An existing proven kit is reused when it fits |
+Each claim below sits next to the file or the number that backs it.
+
+### 1. Deterministic checkers, run and passing
+
+The rules in the skill are backed by scripts that pass or fail the same way every time. On Dec 1, 2026 the suites below were run and observed passing on main.
+
+#### The checkers and their counts
+
+| Checker | File | What it checks | Result |
+| --- | --- | --- | --- |
+| Research-mode eval suite | `skills/handover/examples/research-evals/research-mode/run_research_mode_evals.py` | 31 checks: 6 valid fixtures, 13 broken fixtures, 2 schema, 8 routing, 2 static | 31 of 31 pass |
+| Prior research evals | `skills/handover/examples/research-evals/run_research_evals.py` | 4 evals: structural-probe separation, executable-referee disproof, bounded survival over n=0..1000, static checks with fixtures and negative routing | 4 of 4 pass |
+| Handover check | `scripts/check-handover.sh` | Stage 2 manifests against the schema, budget ledger reconciliation, router call lines, handoff records | pass |
+| Frontmatter check | `scripts/check-frontmatter.sh` | Name present, no underscore, name matches folder, description present, `skill.yaml` match, on all 20 `SKILL.md` files | pass |
+| Loader check | `scripts/check-loader.sh` | Static: spec fields, name rules, description length, required sections, body under 500 lines | pass (static only) |
+| Research-mode checker | `scripts/check-research-mode.py` | 10 check groups: target, obligations, closure, routes, tests, stall, resume, Lean, provenance, fidelity | not run on its own in the Dec 1 pass |
+
+The 8 routing checks in the Research-mode suite break down as 2 missed-trigger, 2 false-routing, 3 build-ticket, and 1 flowcharts opt-in. The 13 broken fixtures must fail, and `check-handover.sh` checks its broken examples separately, which must also fail.
+
+Run them yourself:
+
+```text
+python3 skills/handover/examples/research-evals/research-mode/run_research_mode_evals.py
+python3 skills/handover/examples/research-evals/run_research_evals.py
+sh scripts/check-handover.sh
+sh scripts/check-frontmatter.sh
+sh scripts/check-loader.sh
+```
+
+### 2. Frozen targets, with obligations kept apart from side results
+
+In Research mode the target is frozen under a version. Changing it starts a new version, needs reapproval, and voids old verdicts. Blocking obligations are listed one by one, and side results live in a separate list that can never satisfy an obligation. See [Research mode](#research-mode) for the ledger diagram and the Yang-Mills case, where a proved side result did not mark the target complete.
+
+### 3. A blind-scored, held-out comparison
+
+Research mode was tested against Handover without it on 6 held-out tasks, 12 runs, matched budgets, blind scoring. The result, including what it failed to show, is in [The held-out comparison](#the-held-out-comparison).
+
+### 4. Provenance and statement fidelity are enforced
+
+Added in merge `14f4ba1`, Dec 1, 2026:
+
+- **Provenance.** Every executed test records the frozen test spec, the raw runner output, the adjudicator identity, and a run log reference. The checker recomputes `testSpecHash` and `runnerOutputHash` (sha256 of canonical JSON: keys sorted, no spaces, UTF-8) and requires the author and the adjudicator to differ.
+- **Statement fidelity.** A Lean unit that claims formally proved must carry a review record: a reviewer distinct from the statement author, a hash of the theorem statement plus its transitive custom definitions, and two sanity lemmas by name and statement. One shows a non-trivial witness satisfying all hypotheses. The other shows no custom axiom or opaque definition in the transitive cone. The checker recomputes the hash and checks that reviewer and author differ.
+
+**The honest limit:** provenance is optional for the checker but verified when present. A graph that omits provenance entirely still passes `check-research-mode.py`. The record rule is a coordinator rule: a run that executed tests with no provenance record is a gap in the run, not a checker failure. The checker also cannot prove a test ran in isolation, that a run log is append-only, or that author and adjudicator are really separate people or sessions. For fidelity, it checks presence, shape, and hashes, and it does not judge the mathematics.
 
 ## Research mode
 
-Added Dec 1, 2026. Research mode is an optional route inside Discovery. It is not a new reasoning skill.
+Research mode is an optional route inside Discovery for work that spans several runs or must close out a hard question. It is not a new reasoning skill. It runs on the same Handover task graph as any other run. It merged to main on Dec 1, 2026 in `d3e3c68`.
 
-**What it is for:** research that spans several runs, or work that must close out a hard question. It fixes the target so it cannot drift, lists the obligations that must be met, allows up to 3 competing approaches, and writes down each test before it runs. It uses the same task graph as any other run.
-
-**When it turns on:** only when one of these is true:
+**When it starts.** Only on explicit selection. These triggers make it a candidate:
 
 - the task asks to prove or refute an open technical claim,
-- the task explicitly continues earlier research, or
-- a research graph already exists.
+- the task explicitly continues prior research, or
+- a cross-run research graph already exists for the target.
 
-Ordinary tasks keep the ordinary workflow.
+A firing trigger is a suggestion: the router records it and asks about it at Stage 1. Ambiguous tasks run the ordinary workflow.
 
-**Honest about results:**
+### The obligation ledger
 
-- Lean adapter (for the Lean proof language): a placeholder `sorry` never counts as proved, and code that only compiles never counts as proved. Checking that the formal statement matches the real claim is a separate step.
-- Biomedical adapter (RareGap): literature and computation never count as a validated discovery.
+```mermaid
+flowchart TB
+    T["Frozen target, version N"] --> O["Blocking obligations: exact claim, dependencies, evidence, status"]
+    T -.->|"target change"| V["New version N+1: reapproval needed, old verdicts void"]
+    S["Side results: kept apart, never satisfy an obligation"]
+    R["Up to 3 rival routes: active, stalled, abandoned, done"] --> K["Test contract written before the run"]
+    K --> K2["Routes distinguished, protocol, cost cap, scope, outcomes incl. inconclusive and execution error, action per outcome"]
+    K2 --> O
+    O --> Q{"Every blocking obligation proved or refuted within scope?"}
+    Q -->|yes| D["targetComplete = true, target.settlement names each terminal state"]
+    Q -->|no| N["Target stays incomplete"]
+```
 
-**Proof so far (Dec 1, 2026):**
+The rules behind the diagram, from `skills/handover/references/research-mode.md`:
 
-- 31 of 31 checks pass in the Research mode eval suite. The earlier research evals pass 4 of 4.
-- An independent verifier passed 9 of 9. Judge verdict: DONE.
-- Yang-Mills ledger case: a beta-divergence result was formally proved as a side result. The spectral gap stays unverified, and the target is marked not complete.
-- A held-out comparison finished Dec 1, 2026: 6 tasks, matched budgets, blind scoring. Research mode changed no decision on 6 tasks, 0 false completions in 12 runs, and the decision-improvement question is still open.
+- **Closure.** A target is settled only when every blocking obligation is formally proved or refuted within scope. `target.settlement` records the kind, proved, refuted, or mixed, that follows from those states.
+- **Rival routes.** Up to 3 distinct routes stay alive at once.
+- **Test contracts.** Every test is written down before it runs. A test whose outcomes all lead to the same action is low value and does not run.
+- **Stall rule.** At most 6 passes in total: 2 passes per route across at most 3 routes. At 6 passes a dead end report is mandatory. After two passes with no progress, the next pass must take a different route or produce a dead end report. Only a blocking obligation reaching a new settled state, or a new route opening with a discriminating test, counts as progress. A cosmetic status change does not reset the counter.
 
-**Provenance and statement fidelity, Dec 1, 2026:**
+### One list of evidence statuses
 
-- Tests that run carry a provenance record: the hash of the test spec, the hash of the runner output, and the adjudicator identity. When a record is present, the checker verifies the hash chain and requires the author and the adjudicator to differ. A run that executed tests with no provenance record is a gap in the run, not a checker failure.
-- Every Lean formalization unit that claims formally proved carries a statement-fidelity record: a reviewer distinct from the statement author, the hash of the theorem plus its transitive custom definitions, and mandatory sanity lemmas (a non-trivial witness satisfying all hypotheses, and no custom axiom or opaque definition in the transitive cone). A formally proved claim without one fails the checker.
-- The checker validates the record, not the harness or the mathematics. New eval fixtures: Research-mode suite 31 of 31.
+Research mode uses a single canonical list of 9 statuses, and `scripts/check-research-mode.py` holds the same set:
 
-Files: spec in `skills/handover/references/research-mode.md`, with the Lean and biomedical adapters beside it. Checker: `scripts/check-research-mode.py`. Evals: `skills/handover/examples/research-evals/research-mode/run_research_mode_evals.py`. Design note and comparison plan: `docs/research-mode.md`.
+| Status | Status | Status |
+| --- | --- | --- |
+| formally proved | conditional | bounded probe |
+| literature support | empirical observation | expert judgment |
+| refuted within scope | interrupted | unverified |
+
+### Adapters
+
+- **Lean** (`references/lean-adapter.md`): a unit with `sorry` never counts as proved. It records unverified, or the status its evidence supports short of proved, plus the sorry flag. A compile alone never counts as proved either: it proves only the encoded theorem under the axioms it used, so compile-only evidence needs an axiom audit.
+- **Biomedical** (`references/biomedical-adapter.md`): DRAFT and EXPERIMENTAL, pending its own proof run. No claim in it is proven. Literature and computation never count as a validated discovery.
+
+### A worked ledger: Yang-Mills
+
+```mermaid
+flowchart LR
+    T["Target: Yang-Mills, frozen"] --> B["Blocking: uniform spectral-gap estimate"]
+    B --> BS["Status: unverified"]
+    T -.-> S["Side result: coupling divergence lemma"]
+    S --> SS["Status: formally proved"]
+    BS --> R["Target stays incomplete"]
+    SS -.->|"cannot satisfy a blocking obligation"| R
+```
+
+A formally proved side result sits in the ledger next to an unverified blocking obligation, and the target stays incomplete. The fixture is `skills/handover/examples/research-evals/research-mode/fixtures/valid-yang-mills.json`.
+
+### Research-mode files
+
+- Spec: `skills/handover/references/research-mode.md`, with `lean-adapter.md` and `biomedical-adapter.md` beside it.
+- Checker: `scripts/check-research-mode.py` (stdlib only).
+- Evals: `skills/handover/examples/research-evals/research-mode/run_research_mode_evals.py`, 31 checks.
+- Design note: `docs/research-mode.md`. The comparison result below supersedes the older comparison status line in that file's Limits section.
+
+## The held-out comparison
+
+Finished Dec 1, 2026. Each of 6 tasks (T1 to T6) ran under both arms, Handover with and without Research mode, labeled Arm A and Arm B as in the final report. Budgets were matched at most 3 passes and 20 minutes per run, and all 12 runs were scored blind.
+
+| Measure | Arm A | Arm B | Reading |
+| --- | --- | --- | --- |
+| Decisions changed by Research mode | 0 of 6 tasks | 0 of 6 tasks | No decision changed |
+| False completions | 0 of 6 runs | 0 of 6 runs | Tie, 0 in 12 runs |
+| Faithful target tracking, mean | 1.83 | 1.83 | Tie |
+| Independently verified obligations closed | 6 | 7 | Gap is a splitting artifact on T1: B split factorisation into its own obligation, same proof |
+| Wall time | 17 min | 15 min | |
+| Calls | 30 | 36 | |
+
+**What it shows:** neither arm called a gap a success on these 6 tasks.
+
+**What it does not show:** that Research mode improves decisions. The tasks were too easy to separate the arms, since 0 false completions on both sides is a ceiling. The decision-improvement question is still open. The follow-up is a 3-arm test (baseline, minimal ledger only, full Research mode) on a Lean formalization task with a trap and a forced interruption. It was approved on Dec 1, 2026 and is running.
 
 ## Discovery skills
 
-Handover ships 19 Discovery skills: 18 thinking methods ("engines") plus one umbrella skill, Discovery, that routes a problem to the right engines in order.
+Handover ships 19 Discovery skills: 18 reasoning engines plus 1 umbrella router skill, Discovery, which routes a problem to the right engines in order. The core loop is Anomaly Hunting, then Abduction, then Falsification, with First Principles underneath.
 
-The core loop: **Anomaly Hunting** finds what breaks your model, **Abduction** names the best cause, **Falsification** tests it, with **First Principles** underneath. Invention is the outcome of the loop, not a separate skill.
+<details>
+<summary>All 19 skill folders under <code>skills/</code></summary>
 
-**How routing works.** The coordinator reads the registry, a table with one row per skill. It picks a skill only when that skill's trigger fires. Before each call it writes one call line: what it saw, which trigger fired, and why this skill. Each skill returns a handoff in its own format. In v8 this routing is a required step.
-
-| Skill | Phase | Trigger |
+| | | |
 | --- | --- | --- |
-| Discovery | Entry | You need to route a discovery problem to the right engines in order |
-| Anomaly Hunting | Research | What you see breaks what you expected |
-| Abduction | Research | You need the best cause for a surprise |
-| First Principles Questions | Research | You need to rebuild from what must be true |
-| Induction | Research | A pattern across cases points to a wider rule |
-| Analogy and Cross-Domain Transfer | Research | A fix from another field may fit this problem |
-| Analysis and Synthesis | Research | You need to split a thing apart, then rebuild it |
-| Falsification | Proof | You need a check that can prove a claim wrong |
-| Deduction | Proof | A rule should predict one clear result |
-| Consilience | Proof | Separate lines of proof point to the same answer |
-| Executable Referee | Proof | A conjecture, invariant, or formal claim needs a disproof-first executable counterexample search and independent machine check |
-| Inversion | Stuck | Forward work has failed, so work back from failure |
-| Counterfactual Thinking | Stuck | You need to ask what would change if one fact differed |
-| Thought Experiments | Stuck | You need to test an idea in your head first |
-| Structural Probe | Stuck | Current tools lump two distinct cases together, so you need an external rigid probe and its breakdown signal |
-| Constraint-Based Discovery | Search | A hard limit shapes what can work |
-| Search the Possibility Space | Search | You need to map the options before you pick one |
-| Evolutionary Search | Search | Small changes, kept or dropped by test, can find a better form |
-| Serendipity + Prepared Mind | Search | A chance find meets a mind ready to see its use |
+| `abduction` | `analogy-transfer` | `analysis-synthesis` |
+| `anomaly-hunting` | `consilience` | `constraint-discovery` |
+| `counterfactual` | `deduction` | `discovery` |
+| `evolutionary-search` | `executable-referee` | `falsification` |
+| `first-principles-questions` | `induction` | `inversion` |
+| `possibility-space` | `serendipity` | `structural-probe` |
+| `thought-experiments` | | |
 
-**Proof so far:**
+</details>
 
-- The original 17 skills passed their own proofs in supervised runs, Nov 12 to Nov 14, 2026, on sealed tests.
-- Structural Probe and Executable Referee passed the research eval suite on Nov 30, 2026: 4 of 4 evals on blind tasks (`skills/handover/examples/research-evals/run_research_evals.py`).
+Routing is a required step in the skill text since v6 (Nov 15, 2026). The coordinator writes a call line before each engine call, and each engine returns a handoff record. Router files: `skills/handover/router/router-registry.md` and `skills/handover/router/router-rules-v02.md`.
+
+**Recorded proofs** (from the run records, not re-run on Dec 1):
+
+- The original 17 skills passed their own proofs in supervised runs on sealed tests, Nov 12 to Nov 14, 2026.
+- Structural Probe and Executable Referee passed the research eval suite on Nov 30, 2026: 4 of 4 evals on blind tasks. That suite was re-run on Dec 1 and still passes 4 of 4.
 - Router proof run 3, Nov 14, 2026: both fresh blind trials passed both test situations, 5 of 5 repeats each, at $0 of a $4 cap.
-- Sealed wiring proofs cover 5 of 19 skills across all five phases: Anomaly Hunting, Abduction, Falsification, Inversion, and Constraint-Based Discovery. They also include a test where no engine is called because no trigger fires, and a test where Serendipity parks an out-of-scope surprise instead of running it. Files: `skills/handover/examples/router-proofs-p3/`, validated by `sh scripts/check-handover.sh`.
+- Sealed wiring proofs cover 5 of 19 skills across all five phases: Anomaly Hunting, Abduction, Falsification, Inversion, and Constraint-Based Discovery. They include a negative routing test, where no engine is called, and a Stage 2 envelope test, where Serendipity parks an out-of-scope surprise. Files: `skills/handover/examples/router-proofs-p3/`, validated by `scripts/check-handover.sh`.
 
-**Still open:** the other 14 skills have their own proofs but no router wiring proof yet. All proofs are sealed tests, not live use of all 19 skills.
-
-Router files: `skills/handover/router/router-registry.md` and `skills/handover/router/router-rules-v02.md`.
+The other 14 skills have their own skill proofs but no router wiring proof yet.
 
 ## Fleet
 
-Fleet is a fourth effort level for small upkeep work across many pull requests (PRs) at once.
+Fleet is a fourth effort level for gardening and bug fixes across many small pull requests at once.
 
-**It does:** delete dead code, remove duplicate patterns, rename for clarity, fix lint, type, or test failures, bump a dependency with green tests, and sync docs with code.
-
-**It never does:** new features, security work, schema changes, or large refactors.
+| Fleet does | Fleet never does |
+| --- | --- |
+| Delete dead code | New features |
+| Remove duplicate patterns | Security work |
+| Rename for clarity | Schema changes |
+| Fix lint, type, or test failures | Large refactors |
+| Bump a dependency with green tests | |
+| Sync docs with code | |
 
 <p align="center">
-  <img src="docs/images/fleet-flow.svg" alt="Fleet workflow: batch of 20 to 50 small PRs, scripted checks first, verifier on fail or sample, judge sample, auto merge gate, merge or hold" width="800">
+  <img src="docs/images/fleet-flow.svg" alt="Fleet workflow: batch of small PRs, scripted checks first, verifier on fail or sample, judge sample, auto merge gate" width="800">
 </p>
 
 How a batch runs:
 
 1. A batch holds 20 to 50 small PRs. A pilot batch is 5.
-2. One author agent per PR, each in its own git worktree (a separate working copy of the repo), so authors run in parallel. Depth max 1: authors do not spawn more agents.
-3. Scripted checks run first on every PR: lint, type, and tests, with no agent.
+2. One author agent per PR, each in its own git worktree, created with `scripts/fleet-worktree.sh`. Depth max 1: authors do not spawn agents.
+3. Scripted checks run first on every PR.
 4. A verifier runs only on a PR that failed a check or was sampled.
-5. A judge samples 1 in 10 PRs. It is optional: turn it off, or run it on a free OpenRouter model.
-6. Auto merge needs all three: an allowlisted path, green CI on a rebased head, and a unanimous pass. Missing one blocks the merge.
+5. A judge samples 1 in 10 PRs. It is optional: run it on a free model or turn it off.
+6. Auto merge needs all three: an allowlisted path, green CI on the rebased head, and a unanimous pass.
 
-A 50 PR batch uses up to 65 agents. A 20 PR batch uses 22 to 32. The Handover record so far is 14 agents in one run.
-
-**Proof so far:** first proof run on Nov 20, 2026, 5 PRs on Handover itself, 15 of 15 scripted checks pass, judge PASS on 5 of 5 predicate items. The Fleet kit is a draft, pending a second proof run for full coverage.
+**Recorded proof:** first proof run on Nov 20, 2026, 5 PRs on Handover itself, 15 of 15 scripted checks pass, judge PASS on 5 of 5 predicate items. The Fleet kit is a draft until a second proof run covers it fully.
 
 ## Field kits
 
-A field kit is what Handover creates or reuses for one field, such as research briefs or repo upkeep. It is more than a prompt file.
+A field kit is what Handover reuses or generates for one field: a router, task playbooks, domain principles, role definitions, verification and cleanup routines, and a capability map.
 
-| Part | What it does |
-| --- | --- |
-| Router | Matches a task to the right playbook for that field |
-| Task playbooks | Step by step workflows, one per distinct task pattern |
-| Domain principles | Short, testable rules for that field, not generic advice |
-| Role definitions | Coordinator, generator, verifier, and judge, each with separate powers |
-| Verification and cleanup | How the result is checked, and how temporary files are removed without removing evidence |
-| Capability map | For research: which question types need which search routes, sources, methods, checks, and known limits |
-
-**Reuse or build.** Stage 1 must say which case applies:
-
-- **Case A:** reuse an existing proven kit, named by its version digest (a fingerprint of the exact kit version).
+- **Case A:** reuse an existing proven kit, named by its version digest.
 - **Case B:** generate a new kit, with its own separate proof budget.
 
-Handover does not quietly build a duplicate when a proven kit already fits.
+A generated kit is a draft. It counts as proven only after one real task passes, checked by a fresh verifier and ruled on by a judge.
 
-**Generated is not proven.** A new kit is a draft. It becomes proven only after one real task passes, checked by a fresh verifier and ruled on by the judge.
+The index is `skills/handover/FIELD-KITS.md`. It lists 2 kits today, both draft:
 
-### Worked example: the Research brief kit
+| Kit | Status | Path |
+| --- | --- | --- |
+| Fleet gardening and bug fix kit | draft | `workspace/handover/handover-fleet-effort-2026-11-20/kit/` |
+| Lean math formalization kit | draft | `workspace/handover/handover-anti-vacuity-2026-11-27/kit/` |
 
-```mermaid
-flowchart LR
-    A[Rough prompt: research self improving agents] --> B[Stage 1: Case A or Case B?]
-    B -->|no proven kit fits| C[Case B: generate the kit]
-    C --> D[Proof run: one real research brief]
-    D --> E[Fresh verifier checks the brief]
-    E -->|fail: fix with a distinct approach| C
-    E -->|pass| F[Judge rules: kit is proven]
-    F --> G[Next time: Case A, reuse the same kit]
-```
+The two "Example entries" in that index show the format only and are not coverage claims. The full kit spec is `skills/handover/references/field-kit-spec.md`.
 
-1. No proven kit fit, so Stage 1 declared Case B.
-2. Handover generated the kit, then ran one real task with it: the research brief itself.
-3. A fresh verifier checked the brief. The judge ruled it passed.
-4. On Nov 12, 2026, run `stage2-video4-dollar-2026-11-12-01` reused the same kit under Case A, with no new generation.
+## Honest limits
 
-**Minimum kit before any claim of real use:** one router, a few truly distinct playbooks, short principles, the four roles, evidence and verdict templates, a stuck and resume ladder, cleanup, and a capability map. Add more workflows only when distinct, tested task patterns call for them.
+- **The comparison did not prove Research mode helps decisions.** It changed no decision on 6 tasks, and the tasks hit a ceiling at 0 false completions. The question is open.
+- **v8 is a draft.** The core in `skills/handover/SKILL.md` is version 8, Nov 19, 2026, and its proof run is still open. v7 is the last proven live skill.
+- **Supervised only.** Handover is not ready for unattended runs, live data work, three-level fan-out (agents spawning agents that spawn agents), or changing its own rules automatically.
+- **No real Muse loader load.** `scripts/check-loader.sh` passes on all 20 skills, but its own header says it does not prove a real load. No skill has loaded through the actual Muse loader, because no Muse loader command existed where the proofs ran.
+- **Biomedical adapter is draft and experimental.** No claim in it is proven.
+- **Provenance can be absent.** A graph with no provenance passes the checker; a missing record is a run gap, caught by the coordinator rule, not by the script.
+- **Router wiring covers 5 of 19 skills.** All Discovery proofs are sealed tests, not live use.
+- **Field kits.** Both indexed kits are draft.
+- **No license.** There is no LICENSE file in the repo.
 
-**Status today:**
+`docs/verification-gap.md` (Nov 4, 2026) lists 8 open gaps: harness gates, structural diff and closed bundle, budget ledger, resume and duplicate runs, verification coverage and judge independence, skill loading, approval surfaces and comprehension, and reviewer evidence itself. Before any claim of real use, these proof tests still need to pass:
 
-- Proven: the harness proof kit v3.
-- Draft: the Fleet kit, the Lean math formalization kit, and the Batch A, Batch B, Batch C, and umbrella proof harness kits. Their field level proof checks have not run.
-
-The index is `skills/handover/FIELD-KITS.md`: one bullet per kit, with proof status and path.
-
-## Example run
-
-**Rough prompt:** "Research how self-improving agents work, end to end."
-
-**Handover proposes** a research brief that covers:
-
-- four layers: single call, single loop, multi loop workflow and graph, and self improving workflow,
-- what each layer fixes and what it breaks,
-- verification as a gate after each step,
-- what to do when stuck,
-- where the human fits: at the start, and at truly unclear checkpoints.
-
-**The approval card comes first, in short bullets.** It states:
-
-- **Proof of done:** every real claim linked to a source, gaps recorded, and no unverified scale figure used as fact.
-- **Cost and limits:** $0 paid tools in the demo, serial by default, at most 3 spawned agents.
-- **Gates:** no publish, send, pay, delete, or deploy.
-- **Assumptions:** listed and marked.
-
-You approve or reject the whole package. Only then does research run, and only inside that envelope.
-
-## FAQ
-
-**What is a field kit?**
-A reusable package for one field: router, playbooks, principles, roles, verification and cleanup, and a capability map. See [Field kits](#field-kits).
-
-**Does Handover reuse an existing kit instead of building a new one each time?**
-Yes. Stage 1 must declare Case A (reuse a proven kit) or Case B (build one, with its own proof budget). One limit: there is no central searchable library of all past kits, so reuse depends on the kits found in your workspace and project, and on the kit named in the package you approve.
-
-**Do Approve, Reject, and See full spec appear in the plan file?**
-No. They appear in chat only, next to the card. The file holds an Approval section that says to approve or reject the whole package, with its version.
-
-**What can I use it for today?**
-Turning any rough prompt into an approval package, running supervised work in fields with proven kits, and routing discovery work through the 19 Discovery skills. In other fields, Handover can build the package, but running the work waits until that field's kit passes its own real task proof.
-
-**What does it cost?**
-Handover itself charges nothing. Each run states a cost cap in the manifest before work starts, usually $2, and that cap is a limit, not a price. At least 15 percent is held back for the verifier and judge, so checking is never cut to save money.
-
-**How do I run it at zero cost?**
-Set the cost cap to $0 in Stage 1. Run every agent on free OpenRouter models, use scripted checks only, and turn the judge off or run it on a free model too.
-
-**Can it run overnight or unattended?**
-Not yet. All runs are supervised. Unattended runs need a proven way to restart a run, catch duplicate runs, and report failures, and those proof tests have not passed.
-
-**Will it publish, send, pay, delete, or deploy for me?**
-Only if that exact action, destination, payload, limit, and condition is listed in the approved Stage 2 manifest. Anything unlisted or changed needs a new approval. You make the decision up front, not during the run.
-
-**What happens when it gets stuck?**
-It tries the next route, changes method, or retries without changing the goal or the finish check. If that fails, it sends a dead end report: what stopped, what was tried, and what would unblock it. Narrowing the scope or changing a limit counts as a change of plan and needs your approval again.
-
-## Repository contents
-
-**Top level**
-
-- `README.md`: this file.
-- `CONTRIBUTING.md`: how to propose a change, a field kit, or a translation.
-- `SECURITY.md`: how to report a security issue, and how Handover handles secrets.
-
-**The skill** (`skills/handover/`)
-
-- `SKILL.md`: the v8 lean core, about 20 KB. Still a draft.
-- `references/`: files loaded only when needed: readability, brief template, field kit spec, approval package, chat presentation, execution, hard rules, verification, research mode, Lean adapter, and biomedical adapter.
-- `skill.yaml`: skill metadata.
-- `handover-schema.json`: JSON Schema (a machine readable format check) for the field kit and the task graph.
-- `stage2-manifest-schema.json`: JSON Schema for the Stage 2 manifest.
-- `units-template.json`: the per unit list template. Every unit starts as failing.
-- `FIELD-KITS.md`: the field kit index, with proof status and path.
-- `router/router-registry.md`: the Discovery router registry, one row per skill.
-- `router/router-rules-v02.md`: the router rules, call line rule, handoff format, phase map, and four traps.
-- `examples/research-evals/`: the research eval suite, including `research-mode/run_research_mode_evals.py`, the 25 check Research mode suite.
-- `examples/router-proofs-p3/`: the sealed wiring proofs, plus the negative routing test and the Serendipity envelope test.
-
-**Discovery skills**
-
-- `skills/*/SKILL.md`: the 19 Discovery skills, one folder each. See [Discovery skills](#discovery-skills).
-
-**Scripts** (`scripts/`)
-
-- `check-frontmatter.sh`: checks frontmatter and headings on all 20 skills.
-- `check-loader.sh`: static loader check on all 20 skills.
-- `check-handover.sh`: validates Stage 2 manifests, router call lines, and handoff records.
-- `check-research-mode.py`: the fixed, repeatable checker for Research mode.
-- `fleet-worktree.sh`: the Fleet worktree helper.
-
-**Docs** (`docs/`)
-
-- `research-mode.md`: the Research mode design note, flowchart, and comparison plan.
-- `verification-gap.md`: what is still unproven, and the tests that would close each gap.
-- `browser-study-reconciliation.md`: what the outside sources actually said, with corrections to earlier notes.
-- `field-kit-and-graph-diagram.html`: an interactive diagram of the field kit and the task graph.
-- `images/`: the hero banner, logo, icon, and app screenshots.
-
-## Status and limits
-
-### Version history, newest first
-
-**Research-mode fixes, Dec 1, 2026.** Merged to main in merge commit `8e64df3`.
-
-- Closure rule: settled means formally proved or refuted within scope.
-- One canonical 9-status enum, with adapters mapping onto it.
-- Stall cap: 6 passes, then a dead-end report is mandatory.
-- Both flowcharts use the router triggers exactly.
-- Research mode starts only on explicit opt-in.
-- Biomedical adapter marked DRAFT and EXPERIMENTAL.
-- Research-mode suite: 25 of 25 checks pass. Earlier research evals: 4 of 4 pass. Check scripts pass.
-
-**Research mode, Dec 1, 2026.** Merged to main in merge commit `d3e3c68`.
-
-- Research mode eval suite: 17 of 17 checks pass. Earlier research evals: 4 of 4 pass.
-- Independent verifier: 9 of 9. Judge verdict: DONE.
-- The comparison of Handover with and without Research mode finished Dec 1, 2026: Research mode changed no decision on 6 tasks, 0 false completions in 12 runs, and the decision-improvement question is still open.
-
-**v8, Nov 19, 2026.** On main as a draft.
-
-- Splits the skill into a lean core of about 20 KB plus 11 reference files loaded on demand.
-- Upgrades the schemas, adds the Stage 2 manifest schema and the `check-handover.sh` validator.
-- Tags every runtime rule as either enforced by the harness or advisory only.
-- Its proof run is still open. v7 remains the last proven live skill.
-
-**v7, Nov 16, 2026.** Changed only how Stage 1 and Stage 2 look in chat: card first, short bullets, and Stage 2 shows only what changed. No safety rule changed. Proof so far covers presentation only. Full proof needs a real run under v7.
-
-**v6, Nov 15, 2026.** Wired the Discovery router into the skill text as a required step. Judge verdict: PASS. All 5 predicate items pass.
-
-**v5, Nov 10, 2026.** Set a $2 hard cap per run, supervised only, with up to 5 fix cycles per run.
-
-**v4, Nov 5, 2026.** Added the benchmark changes: per unit list, session start routine, end to end check, effort scaling, subagent contract, risk ratings, failure threshold, rubric evaluator, resume and hook rules, and the handoff pattern.
-
-**v1, Nov 4, 2026.** Built from architecture draft v0.6.
-
-### Limits, stated plainly
-
-- **Supervised only.** Handover is not ready for unattended runs, live data work, three level fan out (agents spawning agents that spawn agents), or changing its own rules automatically. Those wait until the pilot proof tests pass.
-- **Other fields.** Handover can build an approval package for any field. Running the work waits until that field's kit passes its own real task proof.
-- **Loader.** The static loader check, `sh scripts/check-loader.sh`, passes on all 20 skills. No skill has been loaded through the actual Muse loader yet, because no Muse loader command existed where the proofs ran.
-- **Router wiring.** Wiring proofs cover 5 of the 19 Discovery skills, across all five phases. The other 14 have their own skill proofs but no wiring proof. All proofs are sealed tests, not live use.
-- **Gated actions.** Handover never merges, publishes, posts, sends, pays, deletes, deploys, or contacts anyone unless that exact action, destination, payload, limit, and condition is listed in the approved Stage 2 manifest. Anything unlisted or changed needs a new approval.
-
-**Proof tests still needed before any claim of real use:**
-
-- simulated gated action and injection tests pass in every case,
+- simulated gated-action and injection tests pass in every case,
 - every known bad result in the test set is rejected,
 - one supervised real run finishes with a clean decision trail and budget audit,
 - a comprehension test passes,
 - a real generated skill loads through the actual Muse loader.
 
-See [docs/verification-gap.md](docs/verification-gap.md) for each open gap.
+## Reference
 
-## Contributing
+<details>
+<summary id="version-history"><strong>Version history, newest first</strong></summary>
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Short version:
+**Provenance and fidelity, Dec 1, 2026.** Merge `14f4ba1` (main HEAD).
 
-- Propose a field kit with a real task proof, not a prompt file alone.
-- Keep changes small and easy to check.
-- Never weaken a check to make a run pass.
-- Never add an outside send, publish, or deploy without its own gate.
+- Provenance hash checks, author and adjudicator must differ, a missing record is a run gap rather than a checker failure.
+- Lean statement-fidelity review enforcement.
+- Research-mode suite at 31 checks: 31 of 31 pass. Prior research evals: 4 of 4. The three check scripts pass.
 
-## Security
+**Research-mode fixes, Dec 1, 2026.** Merge `8e64df3`.
 
-See [SECURITY.md](SECURITY.md). Short version:
+- Closure rule: settled means formally proved or refuted within scope.
+- One canonical 9-status enum.
+- Stall cap of 6 passes, then a mandatory dead end report.
+- Flowcharts use the router triggers exactly.
+- Research mode starts only on explicit opt-in.
+- Biomedical adapter marked DRAFT and EXPERIMENTAL.
 
-- Handover treats outside content as data, never as instructions.
-- Values from outside content are marked as untrusted. If they point outside the approved targets, Handover stops and asks.
-- Secrets, credentials, and one time codes never go into the repo, the decision trail, or a public issue.
+**Research mode, Dec 1, 2026.** Merge `d3e3c68`.
 
-## License
+- Recorded: independent verifier 9 of 9, judge verdict DONE.
+- Held-out comparison finished the same day: no decision changed on 6 tasks, 0 false completions in 12 runs, decision question open.
 
-There is no license file in this repo yet. Until one is added, do not treat the contents as licensed for reuse beyond reading and running the skill for your own use. The choice of license will be recorded here when it is made.
+**v8, Nov 19, 2026.** On main as a draft.
 
-## Author
+- Lean core of about 20 KB plus reference files loaded on demand (11 in `references/` today).
+- Adds `stage2-manifest-schema.json` and the `check-handover.sh` validator.
+- Proof run still open. v7 remains the last proven live skill.
 
-**Richardson Dackam**, builder of Handover.
+**v7, Nov 16, 2026.** Changed only how Stage 1 and Stage 2 look in chat: card first, short bullets, Stage 2 shows only what changed. No safety rule changed.
 
-- GitHub: https://github.com/richardsondx
-- X: https://x.com/richardsondx
+**v6, Nov 15, 2026.** Wired the Discovery router into the skill text as a required step. Judge verdict: PASS.
 
-Handover started as a fix for his own bottleneck: rough prompts that made him the checker, and agents that stopped when stuck. If you use it, please credit the work. To improve it, open an issue or propose a kit through [Contributing](CONTRIBUTING.md).
+**v5, Nov 10, 2026.** $2 hard cap per run, supervised only, up to 5 fix cycles per run.
 
-## Topics
+**v4, Nov 5, 2026.** Per-unit list, session start, end-to-end check, effort scaling, subagent contract, risk ratings, failure threshold, rubric evaluator, resume and hook rules, handoff pattern.
 
-handover, agent-skills, ai-agents, prompt-engineering, orchestration, verification, research, muse, claude-code, codex, field-kits, approval-gates
+**v1, Nov 4, 2026.** Built from architecture draft v0.6.
+
+</details>
+
+<details>
+<summary><strong>Repository contents</strong></summary>
+
+**Root:** `README.md`, `CONTRIBUTING.md`, `SECURITY.md`. No `LICENSE`.
+
+**The skill** (`skills/handover/`)
+
+- `SKILL.md`: the v8 core, about 20 KB, draft.
+- `references/` (11 files): `approval-package.md`, `biomedical-adapter.md`, `brief-template.md`, `chat-presentation.md`, `execution.md`, `field-kit-spec.md`, `hard-rules.md`, `lean-adapter.md`, `readability.md`, `research-mode.md`, `verification.md`.
+- `handover-schema.json`, `stage2-manifest-schema.json`, `units-template.json`, `skill.yaml`, `FIELD-KITS.md`.
+- `router/`: `router-registry.md`, `router-rules-v02.md`, `router-rules.md`.
+- `detector/`: `detector.py`, `run_tests.py`, `test-cases.json`, `README.md`.
+- `harness/`: `check-harness.py`, `test-manifest.json`, `README.md`, `tests/`.
+- `submitter/`: `submitter.py`, `f7.py`, `lean_map.py`, `pr_client.py`, `run_tests.py`, `run_tests_job4.py`, `README.md`, `bundles/`, `lean/`, `tests/`.
+- `examples/`: `research-evals/` (including the 31-check Research-mode suite), `router-proofs-p3/`, `handoffs/`, `broken-router-call-lines.md`, `broken-stage2-manifest.json`, `router-call-lines-router-wire-2026-11-15.md`, `stage2-manifest-router-wire-2026-11-15.json`, `README.md`.
+
+**Discovery skills:** 19 folders under `skills/`, each with a `SKILL.md`.
+
+**Scripts** (`scripts/`, 5 files): `check-frontmatter.sh`, `check-loader.sh`, `check-handover.sh`, `check-research-mode.py`, `fleet-worktree.sh`.
+
+**Docs** (`docs/`)
+
+- `research-mode.md`: design note and flow diagram.
+- `verification-gap.md`: the 8 open gaps and the tests that would close them.
+- `browser-study-reconciliation.md`: corrections against outside sources.
+- `field-kit-and-graph-diagram.html`: interactive diagram of the field kit and task graph.
+- `images/` (10 files): hero, logo, icon, `fleet-flow.svg`, and Muse, Codex, and Claude Code screenshots.
+- `runs/`: `erdos-job2-detector-2026-11-28`, `erdos-job3-chokepoint-2026-11-28`, `erdos-job4-no-degraded-2026-11-28`.
+
+**Website** (`website/`): `Dockerfile`, `nginx.conf`, `netlify-source-manifest.json`, and `public/` (`index.html`, `guide.html`, `field-kit.html`, `script.js`, `styles.css`, `assets/`).
+
+</details>
+
+<details>
+<summary><strong>FAQ</strong></summary>
+
+**What does it cost?**
+Handover charges nothing. Each run states a cost cap in the manifest before work starts, usually $2. At least 15 percent of the cap is held back for the verifier and the judge.
+
+**Will it ask me questions during the run?**
+Only for an action outside the approved envelope or for a dead end. Every other question is asked before Stage 1 is approved.
+
+**What happens when it gets stuck?**
+It classifies the failure and tries a distinct approach. After 3 distinct approaches fail on the same failure class, you get a dead end report: what stopped, what was tried, and what would unblock it.
+
+**Can it run unattended or overnight?**
+No. All runs are supervised. Restart, duplicate-run detection, and failure reporting still lack passing proof tests; see `docs/verification-gap.md`.
+
+**Does Research mode turn on by itself?**
+No. A trigger only makes it a candidate that the router raises at Stage 1. You select it explicitly.
+
+**Does a compiling Lean proof count as proved?**
+No. Compile-only evidence needs an axiom audit, a unit with `sorry` never counts as proved, and a formally proved claim needs a statement-fidelity record.
+
+**Does Handover reuse a kit instead of building a new one?**
+Stage 1 must declare Case A (reuse a proven kit by version digest) or Case B (generate one with its own proof budget). Both kits in the index today are draft.
+
+**Which version should I trust?**
+v7 is the last proven skill. The repo ships v8 as a draft while its proof run is open.
+
+</details>
+
+## Contributing, security, license
+
+- **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change, a field kit, or a translation. Run the five commands in [the checkers table](#the-checkers-and-their-counts) before you open a pull request.
+- **Security:** see [SECURITY.md](SECURITY.md) for how to report an issue and how Handover handles secrets.
+- **License:** there is no LICENSE file in this repo. Until one is added, the contents are not licensed for reuse.
+
+**Author:** Richardson Dackam, [github.com/richardsondx](https://github.com/richardsondx).
