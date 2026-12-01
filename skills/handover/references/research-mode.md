@@ -61,6 +61,22 @@ flowchart TD
 - A bounded probe never becomes a proof. A conditional result never becomes unconditional without its conditions discharged.
 - The biomedical adapter is DRAFT and EXPERIMENTAL, pending its own proof run. No claim in it is proven.
 
+## Provenance
+
+- Every test that runs records provenance in `provenance`, one record per executed test. A record holds the frozen test spec, the raw runner output, the adjudicator identity, and the run log reference.
+- The test spec holds the command and the input commit or artifact SHA, plus `testSpecHash`, the sha256 of the canonical JSON of the spec. Canonical JSON means keys sorted, no spaces, UTF-8.
+- The runner output holds the raw stdout, the exit code, the environment and tool versions, and the output artifact hashes, plus `runnerOutputHash`, the sha256 of the canonical JSON of the output.
+- The record names an author identity and an adjudicator identity. The two must differ. The author is the identity that wrote the test. The adjudicator is the identity that wrote the verdict.
+- The run log reference names the append-only run log entry for the execution.
+- The checker recomputes both hashes from the raw fields carried in the record and compares them with the stored hashes. A hash changed without its content, or content changed without its hash, fails. A missing hash, a missing identity, or matching author and adjudicator identities fails.
+- Harness boundary, a requirement on the runner, not on the graph: the runner executes the test in an isolated environment, writes raw stdout, exit code, environment and tool versions, and output artifact hashes to an append-only run log the author cannot edit, and the adjudicator has no write access to the test contract or the run log. The repo has no such harness. The spec states the boundary here, and the checker validates the record that proves the harness ran. The checker validates the record, not the harness.
+- What the checker cannot prove: that the test really ran in isolation, that the run log is append-only, or that the author and adjudicator are really separate people or sessions. A graph that omits provenance entirely passes the checker. The record rule is a coordinator rule: a run that executes a test must attach a provenance record for it, and a missing record is a gap in the run, not a checker failure. Say so plainly in the run report when a run executed tests with no provenance record.
+
+## Statement fidelity
+
+- A Lean unit that claims formally proved must carry a fidelity review record. The record is defined in the Lean adapter. It names the statement author and a reviewer who is not the statement author, hashes the theorem statement plus its transitive custom definitions, and records both mandatory sanity lemmas by name and statement.
+- The checker enforces the presence and shape of the record, recomputes its hash, and checks that the reviewer differs from the statement author. The checker does not judge the mathematics. It cannot tell whether the statement captures the intended problem, whether a witness is really non-trivial, or whether a definition really trivializes the theorem. Those judgments belong to the reviewer, and the record is the evidence that the review happened.
+
 ## Evidence statuses
 
 Use these exact statuses. Never collapse them into one confidence score. Never use a model rating, such as high leverage or novel, as evidence. These 9 statuses are the single canonical list for Research mode. No other status may appear in a graph, an adapter, or a checker message, except that a checker message may name a rejected value only to reject it.
@@ -112,4 +128,5 @@ Use these exact statuses. Never collapse them into one confidence score. Never u
 ## Checker
 
 - scripts/check-research-mode.py checks a research graph file after the run. It checks the target, obligation links, test contracts, route count, stall records, resume status, and Lean sorry rules where Lean units exist. It also checks the 6-pass ceiling: a graph recording 6 or more passes with no dead-end report fails. When `targetComplete` is true it also checks that every blocking obligation is settled and that `target.settlement` names each obligation's terminal state with a matching kind; a missing or mismatched settlement record fails.
-- The checker is deterministic. It runs on the file, not on the model's account of the run.
+- It also checks provenance records when present: it recomputes each test spec hash and runner output hash from the raw fields in the record and checks that author and adjudicator differ. It also checks Lean fidelity reviews: a unit claiming formally proved with no fidelity review fails, and a review with a mismatched hash, a reviewer who is the statement author, or a missing sanity lemma fails.
+- The checker is deterministic. It runs on the file, not on the model's account of the run. It validates the record, not the harness: it cannot prove a test ran in isolation or that a run log is append-only, and it does not judge the mathematics behind a fidelity review.

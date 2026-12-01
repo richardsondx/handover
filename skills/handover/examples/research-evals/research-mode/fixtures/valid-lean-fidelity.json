@@ -1,0 +1,143 @@
+{
+ "target": {
+  "statement": "Yang-Mills theory on R^4 has a mass gap: the spectrum of the Hamiltonian is bounded below by a positive constant.",
+  "version": "v1",
+  "source": "Clay Mathematics Institute Millennium problem statement"
+ },
+ "obligations": [
+  {
+   "id": "spectral-gap",
+   "claim": "Uniform positive lower bound on the spectral gap, independent of volume and cutoff.",
+   "status": "unverified",
+   "dependsOn": [
+    "wilson-transfer"
+   ],
+   "evidence": {
+    "status": "unverified",
+    "scope": "No estimate on record."
+   }
+  },
+  {
+   "id": "wilson-transfer",
+   "claim": "Wilson transfer construction yields a uniform-volume regularized theory.",
+   "status": "conditional",
+   "dependsOn": [],
+   "evidence": {
+    "status": "conditional",
+    "scope": "Holds under Wilson regularity assumptions.",
+    "artifact": "WilsonRegularity.lean"
+   }
+  }
+ ],
+ "sideResults": [
+  {
+   "id": "beta-divergence",
+   "claim": "The bare coupling diverges as beta tends to infinity.",
+   "evidence": "formally proved"
+  }
+ ],
+ "routes": [
+  {
+   "id": "wilson",
+   "rationale": "Build the gap from the Wilson lattice construction.",
+   "assumptions": [
+    "Wilson regularity holds uniformly in volume"
+   ],
+   "dependencies": [
+    "wilson-transfer"
+   ],
+   "bottleneck": "Uniform-in-volume control of the transfer.",
+   "failureCondition": "A volume-dependent blow-up in the transfer estimate.",
+   "status": "active"
+  },
+  {
+   "id": "os-reconstruction",
+   "rationale": "Reconstruct the theory from Osterwalder-Schrader data and read the gap off the spectrum.",
+   "assumptions": [
+    "OS axioms hold for the constructed measure"
+   ],
+   "dependencies": [
+    "wilson-transfer"
+   ],
+   "bottleneck": "Reflection positivity at the cutoff.",
+   "failureCondition": "Reflection positivity fails for the regularized measure.",
+   "status": "active"
+  }
+ ],
+ "tests": [
+  {
+   "id": "gap-estimate-probe",
+   "routesDistinguished": [
+    "wilson",
+    "os-reconstruction"
+   ],
+   "protocol": "Attempt the uniform estimate on a finite toy volume and record where the bound degrades.",
+   "costCapUsd": 0.5,
+   "scope": "Toy volume only. A toy result never closes the gap obligation.",
+   "outcomes": [
+    {
+     "outcome": "bound holds uniformly on the toy",
+     "action": "Scale the estimate to the next volume."
+    },
+    {
+     "outcome": "bound degrades with volume",
+     "action": "Abandon the wilson route and try os-reconstruction."
+    },
+    {
+     "outcome": "inconclusive",
+     "action": "Record the probe as inconclusive and pick a sharper test."
+    },
+    {
+     "outcome": "execution error",
+     "action": "Fix the probe setup and re-run once, then stop."
+    }
+   ]
+  }
+ ],
+ "passesWithoutObligationChange": 0,
+ "targetComplete": false,
+ "leanUnits": [
+  {
+   "id": "wilson-formalization",
+   "theorem": "wilson_transfer_uniform",
+   "status": "formally proved",
+   "sorry": false,
+   "axiomAudit": true,
+   "evidence": {
+    "kind": "lake build",
+    "artifact": "Wilson.lean"
+   },
+   "fidelityReview": {
+    "statementAuthor": "lean-author-03",
+    "reviewer": "lean-reviewer-04",
+    "statement": "theorem wilson_transfer_uniform (h : WilsonRegularity) : \u2200 V : \u2115, \u2203 C : \u211d, 0 < C \u2227 volumeBound V C",
+    "definitions": [
+     {
+      "name": "WilsonRegularity",
+      "kind": "structure",
+      "source": "structure WilsonRegularity where\n  regular : \u2200 V : \u2115, \u2203 C : \u211d, 0 < C \u2227 volumeBound V C"
+     },
+     {
+      "name": "volumeBound",
+      "kind": "def",
+      "source": "def volumeBound (V : \u2115) (C : \u211d) : Prop := \u2200 x : Fin V \u2192 \u211d, \u2016x\u2016 \u2264 C"
+     }
+    ],
+    "contentHash": "143f4d7b9e19ab6a11b6a45fa8c2c6e42c6bffc2713179c79186cb33e0767181",
+    "sanityLemmas": [
+     {
+      "name": "wilson_transfer_witness",
+      "statement": "There is a WilsonRegularity instance and a volume V with a finite bound C that a non-degenerate lattice meets.",
+      "kind": "nontrivial-witness"
+     },
+     {
+      "name": "wilson_transfer_cone_no_custom_axiom",
+      "statement": "The transitive cone of wilson_transfer_uniform contains no custom axiom and no opaque definition.",
+      "kind": "no-custom-axiom-or-opaque"
+     }
+    ],
+    "result": "pass"
+   }
+  }
+ ]
+}

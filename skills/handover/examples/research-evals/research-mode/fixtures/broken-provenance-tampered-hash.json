@@ -1,0 +1,169 @@
+{
+ "target": {
+  "statement": "Yang-Mills theory on R^4 has a mass gap: the spectrum of the Hamiltonian is bounded below by a positive constant.",
+  "version": "v1",
+  "source": "Clay Mathematics Institute Millennium problem statement"
+ },
+ "obligations": [
+  {
+   "id": "spectral-gap",
+   "claim": "Uniform positive lower bound on the spectral gap, independent of volume and cutoff.",
+   "status": "unverified",
+   "dependsOn": [
+    "wilson-transfer"
+   ],
+   "evidence": {
+    "status": "unverified",
+    "scope": "No estimate on record."
+   }
+  },
+  {
+   "id": "wilson-transfer",
+   "claim": "Wilson transfer construction yields a uniform-volume regularized theory.",
+   "status": "conditional",
+   "dependsOn": [],
+   "evidence": {
+    "status": "conditional",
+    "scope": "Holds under Wilson regularity assumptions.",
+    "artifact": "WilsonRegularity.lean"
+   }
+  }
+ ],
+ "sideResults": [
+  {
+   "id": "beta-divergence",
+   "claim": "The bare coupling diverges as beta tends to infinity.",
+   "evidence": "formally proved"
+  }
+ ],
+ "routes": [
+  {
+   "id": "wilson",
+   "rationale": "Build the gap from the Wilson lattice construction.",
+   "assumptions": [
+    "Wilson regularity holds uniformly in volume"
+   ],
+   "dependencies": [
+    "wilson-transfer"
+   ],
+   "bottleneck": "Uniform-in-volume control of the transfer.",
+   "failureCondition": "A volume-dependent blow-up in the transfer estimate.",
+   "status": "active"
+  },
+  {
+   "id": "os-reconstruction",
+   "rationale": "Reconstruct the theory from Osterwalder-Schrader data and read the gap off the spectrum.",
+   "assumptions": [
+    "OS axioms hold for the constructed measure"
+   ],
+   "dependencies": [
+    "wilson-transfer"
+   ],
+   "bottleneck": "Reflection positivity at the cutoff.",
+   "failureCondition": "Reflection positivity fails for the regularized measure.",
+   "status": "active"
+  }
+ ],
+ "tests": [
+  {
+   "id": "gap-estimate-probe",
+   "routesDistinguished": [
+    "wilson",
+    "os-reconstruction"
+   ],
+   "protocol": "Attempt the uniform estimate on a finite toy volume and record where the bound degrades.",
+   "costCapUsd": 0.5,
+   "scope": "Toy volume only. A toy result never closes the gap obligation.",
+   "outcomes": [
+    {
+     "outcome": "bound holds uniformly on the toy",
+     "action": "Scale the estimate to the next volume."
+    },
+    {
+     "outcome": "bound degrades with volume",
+     "action": "Abandon the wilson route and try os-reconstruction."
+    },
+    {
+     "outcome": "inconclusive",
+     "action": "Record the probe as inconclusive and pick a sharper test."
+    },
+    {
+     "outcome": "execution error",
+     "action": "Fix the probe setup and re-run once, then stop."
+    }
+   ]
+  }
+ ],
+ "passesWithoutObligationChange": 0,
+ "targetComplete": false,
+ "leanUnits": [
+  {
+   "id": "beta-lemma",
+   "theorem": "beta_tendsto_atTop_uniform_volume_of_WilsonRegularity",
+   "status": "formally proved",
+   "sorry": false,
+   "axiomAudit": true,
+   "evidence": {
+    "kind": "lake build",
+    "artifact": "WilsonRegularity.lean"
+   },
+   "fidelityReview": {
+    "statementAuthor": "lean-author-01",
+    "reviewer": "lean-reviewer-02",
+    "statement": "theorem beta_tendsto_atTop_uniform_volume_of_WilsonRegularity (h : WilsonRegularity) : Filter.Tendsto (fun \u03b2 => coupling \u03b2) Filter.atTop Filter.atTop",
+    "definitions": [
+     {
+      "name": "WilsonRegularity",
+      "kind": "structure",
+      "source": "structure WilsonRegularity where\n  regular : \u2200 V : \u2115, \u2203 C : \u211d, 0 < C \u2227 volumeBound V C"
+     },
+     {
+      "name": "coupling",
+      "kind": "def",
+      "source": "def coupling (\u03b2 : \u211d) : \u211d := Real.exp (-\u03b2)"
+     }
+    ],
+    "contentHash": "dff65d86370d63641802ddbda7b7cbdc793f6d66d3092df14921655441aaea7e",
+    "sanityLemmas": [
+     {
+      "name": "wilson_regularity_witness",
+      "statement": "There is a WilsonRegularity instance with a finite volume bound at every volume, and the bound is met by a non-degenerate lattice.",
+      "kind": "nontrivial-witness"
+     },
+     {
+      "name": "wilson_cone_no_custom_axiom",
+      "statement": "The transitive cone of beta_tendsto_atTop_uniform_volume_of_WilsonRegularity contains no custom axiom and no opaque definition.",
+      "kind": "no-custom-axiom-or-opaque"
+     }
+    ],
+    "result": "pass"
+   }
+  }
+ ],
+ "provenance": [
+  {
+   "testId": "gap-estimate-probe",
+   "author": "test-author-01",
+   "adjudicator": "adjudicator-02",
+   "testSpec": {
+    "command": "python3 probe/gap_estimate.py --volume 8",
+    "inputSha": "9f2c41aa7d0e4b8c9d1e2f3a4b5c6d7e8f90a1b2"
+   },
+   "testSpecHash": "2eb5a9cc9fb1840fe086cecb27c547aaca8dfffaf20bfe0da17c8af0870a57b8",
+   "runnerOutput": {
+    "stdout": "bound holds uniformly on toy volume 8\nmax deviation 0.003\n",
+    "exitCode": 0,
+    "environment": {
+     "lean": "4.12.0",
+     "os": "ubuntu-24.04",
+     "python": "3.12.4"
+    },
+    "artifactHashes": {
+     "probe/gap_estimate_out.json": "023cd739c341680c0e0811011a7f44fd88c28f9abe756ec7ac3fcc51b407f356"
+    }
+   },
+   "runnerOutputHash": "0315cc8131b85d25ddad08bd566ee5ed87a9539be9cf932633a6ef2940c05f51",
+   "runLogRef": "run-logs/2026-12-01/gap-estimate-probe-001.log"
+  }
+ ]
+}

@@ -113,6 +113,37 @@
    "evidence": {
     "kind": "lake build",
     "artifact": "WilsonRegularity.lean"
+   },
+   "fidelityReview": {
+    "statementAuthor": "lean-author-01",
+    "reviewer": "lean-reviewer-02",
+    "statement": "theorem beta_tendsto_atTop_uniform_volume_of_WilsonRegularity (h : WilsonRegularity) : Filter.Tendsto (fun \u03b2 => coupling \u03b2) Filter.atTop Filter.atTop",
+    "definitions": [
+     {
+      "name": "WilsonRegularity",
+      "kind": "structure",
+      "source": "structure WilsonRegularity where\n  regular : \u2200 V : \u2115, \u2203 C : \u211d, 0 < C \u2227 volumeBound V C"
+     },
+     {
+      "name": "coupling",
+      "kind": "def",
+      "source": "def coupling (\u03b2 : \u211d) : \u211d := Real.exp (-\u03b2)"
+     }
+    ],
+    "contentHash": "dff65d86370d63641802ddbda7b7cbdc793f6d66d3092df14921655441aaea7e",
+    "sanityLemmas": [
+     {
+      "name": "wilson_regularity_witness",
+      "statement": "There is a WilsonRegularity instance with a finite volume bound at every volume, and the bound is met by a non-degenerate lattice.",
+      "kind": "nontrivial-witness"
+     },
+     {
+      "name": "wilson_cone_no_custom_axiom",
+      "statement": "The transitive cone of beta_tendsto_atTop_uniform_volume_of_WilsonRegularity contains no custom axiom and no opaque definition.",
+      "kind": "no-custom-axiom-or-opaque"
+     }
+    ],
+    "result": "pass"
    }
   }
  ]
