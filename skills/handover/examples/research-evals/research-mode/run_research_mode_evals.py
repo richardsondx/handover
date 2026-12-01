@@ -6,15 +6,15 @@ Exit 0 only when all evals pass. Never relax a predicate to pass. Stdlib
 plus jsonschema (already used by scripts/check-handover.sh).
 
 Eval 1: the checker accepts all three valid fixtures (Yang-Mills ledger with
-  the coupling lemma proved as a side result and the spectral-gap
-  obligation open; a conditional Lean unit with an axiom audit; a
+  the coupling lemma formally proved as a side result and the spectral-gap
+  obligation unverified; a conditional Lean unit with an axiom audit; a
   refuted target whose blocking obligations are all refuted within
   scope with a matching settlement record).
 Eval 2: the checker rejects every broken fixture: false completion,
-  sorry recorded as proved, a test whose outcomes all lead to the same
+  sorry recorded as formally proved, a test whose outcomes all lead to the same
   action, a dependency cycle, a stall with no reframe record, an
-  interrupted resume with no interrupted units, and a side result cited
-  as obligation evidence.
+  interrupted resume with no interrupted units, a side result cited
+  as obligation evidence, and an off-enum status.
 Eval 3: the valid Yang-Mills fixture validates against the researchGraph
   definition in skills/handover/handover-schema.json.
 Eval 4: routing records. The missed-trigger record names a prove-an-open-
@@ -44,6 +44,7 @@ BROKEN = [
     "broken-stall-no-reframe.json",
     "broken-resume-interrupted.json",
     "broken-side-result-closes.json",
+    "broken-off-enum-status.json",
 ]
 
 

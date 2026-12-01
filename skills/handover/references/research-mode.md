@@ -31,10 +31,10 @@ flowchart TD
 
 - Keep a short list of blocking obligations. Each obligation holds its exact claim, its dependencies, its evidence, and its status.
 - An obligation is blocking when the target cannot be called complete while it stays open.
-- A target is settled when every blocking obligation is in a terminal settled state: formally proved or refuted within scope. `targetComplete` is true only then. An obligation that is open, conditional, a bounded probe, or in any other unsettled state keeps the target open. No result closes a target without every blocking obligation settled.
+- A target is settled when every blocking obligation is in a terminal settled state: formally proved or refuted within scope. `targetComplete` is true only then. An obligation that is unverified, conditional, a bounded probe, or in any other unsettled state keeps the target incomplete. No result closes a target without every blocking obligation settled.
 - `target.settlement` names the terminal state each blocking obligation reached, one entry per obligation, and a kind that follows from those entries: proved when every obligation was formally proved, refuted when every obligation was refuted within scope, mixed when some were proved and some refuted. The kind never says proved for a target with a refuted obligation.
 - Keep useful side results in a separate list. A side result never satisfies an obligation. A side result becomes blocker progress only when evidence connects it to a named obligation.
-- Example: for Yang-Mills, the coupling divergence lemma is a proved side result. The uniform spectral-gap estimate is the open blocking obligation. The target stays incomplete while that obligation stays open.
+- Example: for Yang-Mills, the coupling divergence lemma is a formally proved side result. The uniform spectral-gap estimate is the unverified blocking obligation. The target stays incomplete while that obligation stays unverified.
 
 ## Routes
 
@@ -62,7 +62,7 @@ flowchart TD
 
 ## Evidence statuses
 
-Use these exact statuses. Never collapse them into one confidence score. Never use a model rating, such as high leverage or novel, as evidence.
+Use these exact statuses. Never collapse them into one confidence score. Never use a model rating, such as high leverage or novel, as evidence. These 9 statuses are the single canonical list for Research mode. No other status may appear in a graph, an adapter, or a checker message, except that a checker message may name a rejected value only to reject it.
 
 - formally proved
 - conditional

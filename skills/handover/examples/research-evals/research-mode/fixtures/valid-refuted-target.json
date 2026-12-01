@@ -107,7 +107,7 @@
   {
    "id": "beta-lemma",
    "theorem": "beta_tendsto_atTop_uniform_volume_of_WilsonRegularity",
-   "status": "proved",
+   "status": "formally proved",
    "sorry": false,
    "axiomAudit": true,
    "evidence": {

@@ -11,15 +11,29 @@ Use it when a unit formalizes a definition, proves a theorem, or builds a bridge
 Each Lean unit records these fields.
 
 - Exact claim: theorem name and statement, with a link to the source problem or target clause.
-- Dependencies: which earlier theorems it uses, and whether each dependency is proved, assumed, or conditional.
+- Dependencies: which earlier theorems it uses, and whether each dependency is formally proved, conditional, or unverified (taken as an assumption).
 - Proof artifact: file path, project commit, Lean and Mathlib versions, and the command to check it.
 - Verification: compiler result plus axiom and sorry audit.
-- Status: proved, conditional, sorry, failed, or unverified.
+- Status: one of the 9 canonical Research-mode statuses. No other status may appear in a Lean unit.
 
 ## Status rules
 
-- A successful compile alone must not mean proved. A compile proves only the encoded theorem, under the axioms it used.
-- A unit with sorry in it is sorry, never proved. A main target that contains sorry is unproved while the sorry stands.
+Lean wording maps onto the canonical 9 statuses. No Lean unit records any other status.
+
+| Lean wording | Canonical status | Note |
+| --- | --- | --- |
+| proved | formally proved | Only when the compiler passes with no sorry and the axiom audit is clean. |
+| conditional | conditional | Stays conditional until its conditions are discharged. |
+| sorry | not a status | A unit containing sorry records unverified, or the status its evidence supports short of proved, and the sorry flag. It never records a proved-like status. |
+| failed, proof attempt with no counterexample | unverified | A failed proof attempt with no counterexample is not a refutation. |
+| failed, with an actual counterexample or disproof | refuted within scope | Only an actual counterexample or disproof maps to a refutation. |
+| open | not a status | Use unverified, or the status the evidence supports. |
+| unverified | unverified | No evidence on record yet. |
+
+- Lean "sorry" is not a status: it is a proof defect that keeps the obligation unverified. A unit containing sorry records status "unverified" (or the status its evidence supports short of proved) and the sorry flag; it never records a proved-like status.
+- A failed proof attempt with no counterexample maps to "unverified", not to a refutation; only an actual counterexample or disproof maps to "refuted within scope".
+- A successful compile alone must not mean formally proved. A compile proves only the encoded theorem, under the axioms it used.
+- A unit with sorry in it records status unverified, never formally proved. A main target that contains sorry does not close while the sorry stands.
 - A unit that compiles only under extra assumptions is conditional. It stays conditional until its conditions are discharged.
 - A conditional dependency makes its dependents conditional. The graph does not mark a result complete while a dependency stays conditional.
 
@@ -41,11 +55,11 @@ For a Yang-Mills mass-gap attempt, the graph could hold these units.
 
 - Formalize the Wilson transfer construction. Status: conditional, while its regularity assumption stays open.
 - Derive a uniform positive-energy bound. Status: conditional, while it depends on the conditional construction.
-- Connect the limit to the selected reconstructed theory. Status: open, while the uniform gap estimate stays open.
-- Prove the coupling divergence lemma. Status: proved, as a side result. It does not close the gap obligation.
-- The main target stays unproved while it contains sorry, and while the Wilson-to-uniform-gap estimate stays open.
+- Connect the limit to the selected reconstructed theory. Status: unverified, while the uniform gap estimate stays unverified.
+- Prove the coupling divergence lemma. Status: formally proved, as a side result. It does not close the gap obligation.
+- The main target does not close while it contains sorry, and while the Wilson-to-uniform-gap estimate stays unverified.
 
 ## Checker
 
-- scripts/check-research-mode.py checks Lean units in a graph file. It rejects a sorry unit recorded as proved, and a compile-only proof claim with no axiom audit.
+- scripts/check-research-mode.py checks Lean units in a graph file. It rejects any Lean unit status outside the canonical 9, a sorry unit recorded as formally proved, and a compile-only proof claim with no axiom audit.
 - The checker runs the project's pinned Lean command only when the manifest lists it. The command, the versions, and the audit output are evidence on the unit.

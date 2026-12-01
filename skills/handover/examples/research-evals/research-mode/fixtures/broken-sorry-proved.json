@@ -100,7 +100,7 @@
   {
    "id": "main",
    "theorem": "yang_mills_mass_gap",
-   "status": "proved",
+   "status": "formally proved",
    "sorry": true,
    "axiomAudit": true,
    "evidence": {

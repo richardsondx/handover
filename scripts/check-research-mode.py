@@ -28,9 +28,11 @@ Checks:
   7 resume: a priorRunStatus, when present, carries a status from the
     fixed vocabulary, and an interrupted prior run names its
     interrupted units.
-  8 lean: a Lean unit with sorry true, or status sorry, must not be
-    recorded as proved. Compile-only evidence must not yield formally
-    proved without an axiom audit.
+  8 lean: a Lean unit status must come from the canonical 9; a Lean
+    unit with sorry true and status formally proved fails; compile-only
+    evidence must not yield formally proved without an axiom audit; a
+    Lean unit whose status is sorry, proved, failed, or open fails as
+    off-enum.
 """
 
 import json
@@ -54,8 +56,6 @@ ROUTE_STATUSES = {"active", "stalled", "abandoned", "done"}
 # The two terminal settled states. A blocking obligation in any other
 # status is still open and can never close a target.
 SETTLED = {"formally proved", "refuted within scope"}
-
-LEAN_STATUSES = {"proved", "conditional", "sorry", "failed", "unverified"}
 
 
 def fail(checks, name, detail):
@@ -269,15 +269,15 @@ def check_lean(graph, checks):
             continue
         name = unit.get("theorem", unit.get("id", "?"))
         status = unit.get("status")
-        if status not in LEAN_STATUSES:
-            fail(checks, "lean", f"Lean unit {name} has status {status!r}, not in proved, conditional, sorry, failed, unverified")
+        if status not in STATUSES:
+            fail(checks, "lean", f"Lean unit {name} has status {status!r}, not in the canonical status list")
             continue
-        if unit.get("sorry") is True and status == "proved":
-            fail(checks, "lean", f"Lean unit {name} contains sorry and must not read as proved")
-        if status == "proved":
+        if unit.get("sorry") is True and status == "formally proved":
+            fail(checks, "lean", f"Lean unit {name} contains sorry and must not read as formally proved")
+        if status == "formally proved":
             evidence = unit.get("evidence") or {}
             if evidence.get("kind") == "compile only" and not unit.get("axiomAudit"):
-                fail(checks, "lean", f"Lean unit {name} claims proved on compile alone with no axiom audit")
+                fail(checks, "lean", f"Lean unit {name} claims formally proved on compile alone with no axiom audit")
 
 
 def main(argv):
