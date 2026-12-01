@@ -22,7 +22,9 @@ Eval 3: the valid Yang-Mills fixture validates against the researchGraph
 Eval 4: routing records. The missed-trigger record names a prove-an-open-
   claim task, the trigger that fired, and Research mode as the expected
   route. The false-routing record routes a one-shot task to the ordinary
-  workflow and never names Research mode.
+  workflow and never names Research mode. The build-ticket record routes a
+  lake-build task for theorem uniform_mass_gap to the ordinary workflow and
+  never names Research mode.
 Eval 5: static checks pass on the edited skill files: check-frontmatter.sh
   and check-loader.sh exit 0.
 """
@@ -102,6 +104,13 @@ def main():
                          "Expected route: ordinary workflow" in false_route))
     results.append(check("eval4 false routing never names Research mode as the route",
                          "Routed mode: Research mode" not in false_route))
+    build_ticket = (HERE / "routing-build-ticket.md").read_text()
+    results.append(check("eval4 build ticket names the lake-build task",
+                         "uniform_mass_gap" in build_ticket or "lake build passing" in build_ticket))
+    results.append(check("eval4 build ticket stays ordinary",
+                         "Expected route: ordinary workflow" in build_ticket))
+    results.append(check("eval4 build ticket never names Research mode as the route",
+                         "Routed mode: Research mode" not in build_ticket))
 
     # Eval 5: static checks on the edited skill files.
     for script in ("check-frontmatter.sh", "check-loader.sh"):
