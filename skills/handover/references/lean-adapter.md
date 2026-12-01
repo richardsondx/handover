@@ -1,0 +1,51 @@
+# Lean adapter
+
+The Lean adapter binds a Research-mode graph to Lean artifacts. It covers theorem-proof tasks. It does not change the graph. It adds the fields a Lean unit records.
+
+## When to use it
+
+Use it when a unit formalizes a definition, proves a theorem, or builds a bridge between existing results in Lean.
+
+## Lean unit fields
+
+Each Lean unit records these fields.
+
+- Exact claim: theorem name and statement, with a link to the source problem or target clause.
+- Dependencies: which earlier theorems it uses, and whether each dependency is proved, assumed, or conditional.
+- Proof artifact: file path, project commit, Lean and Mathlib versions, and the command to check it.
+- Verification: compiler result plus axiom and sorry audit.
+- Status: proved, conditional, sorry, failed, or unverified.
+
+## Status rules
+
+- A successful compile alone must not mean proved. A compile proves only the encoded theorem, under the axioms it used.
+- A unit with sorry in it is sorry, never proved. A main target that contains sorry is unproved while the sorry stands.
+- A unit that compiles only under extra assumptions is conditional. It stays conditional until its conditions are discharged.
+- A conditional dependency makes its dependents conditional. The graph does not mark a result complete while a dependency stays conditional.
+
+## Statement fidelity
+
+- Lean verifies that a theorem is proved exactly as written. Compilation alone cannot establish that the statement faithfully captures the intended mathematics.
+- A separate statement-fidelity review is still needed. It is a mathematical review, by a reviewer who did not write the statement. It records whether the formal statement matches the intended problem, and what it leaves out.
+- The review result is evidence on the unit. It is not a comment in the code.
+
+## Formalize versus prove
+
+- Formalizing a statement and proving an already formalized target are different routes with different checks. Do not merge them into one route.
+- Left to Solve lists open problems already stated in Lean separately from problems still waiting for a Lean statement. They need different work plans, different units, and different evidence.
+- A formalization unit is done when the statement typechecks and the fidelity review passes. A proof unit is done when the compiler passes with no sorry and the axiom audit is clean.
+
+## Worked shape
+
+For a Yang-Mills mass-gap attempt, the graph could hold these units.
+
+- Formalize the Wilson transfer construction. Status: conditional, while its regularity assumption stays open.
+- Derive a uniform positive-energy bound. Status: conditional, while it depends on the conditional construction.
+- Connect the limit to the selected reconstructed theory. Status: open, while the uniform gap estimate stays open.
+- Prove the coupling divergence lemma. Status: proved, as a side result. It does not close the gap obligation.
+- The main target stays unproved while it contains sorry, and while the Wilson-to-uniform-gap estimate stays open.
+
+## Checker
+
+- scripts/check-research-mode.py checks Lean units in a graph file. It rejects a sorry unit recorded as proved, and a compile-only proof claim with no axiom audit.
+- The checker runs the project's pinned Lean command only when the manifest lists it. The command, the versions, and the audit output are evidence on the unit.

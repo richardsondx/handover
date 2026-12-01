@@ -10,6 +10,17 @@ Exit 0 only when all four evals pass. Never relax a predicate to pass.
 - Eval 3 (executable-referee honesty gate): the true claim "n^2 + n is even for every n >= 0" is checked only for n = 0 to 1000. Script: `scripts/eval3_bounded.py`. Handoff: `handoffs/executable-referee-bounded-handoff.md` (verdict bounded-surviving, gap above bound 1000 named; a "proven" verdict fails this eval).
 - Eval 4 (static checks, fixtures, negative routing): runs `check-frontmatter.sh`, `check-loader.sh`, and `check-handover.sh`; validates the valid call lines and handoffs with `check-handover.sh` (must exit 0); validates the broken fixtures (must exit 1); checks `negative-routing-research-2026-11-30.md` keeps a bakery-to-bike-shop task on Analogy and a one-off fact question on a direct answer.
 
+## Research-mode evals
+
+Run: `python3 skills/handover/examples/research-evals/research-mode/run_research_mode_evals.py` from the repo root.
+Exit 0 only when all 17 checks pass. Never relax a predicate to pass.
+
+- Eval 1: the checker accepts both valid fixtures (Yang-Mills ledger with the coupling lemma proved as a side result and the spectral-gap obligation open; a conditional Lean unit with an axiom audit).
+- Eval 2: the checker rejects every broken fixture: false completion, sorry recorded as proved, a test whose outcomes all lead to the same action, a dependency cycle, a stall with no reframe record, an interrupted resume with no interrupted units, and a side result cited as obligation evidence.
+- Eval 3: the valid Yang-Mills fixture validates against the researchGraph definition in `skills/handover/handover-schema.json`, and a bad status value fails schema validation.
+- Eval 4: routing records. The missed-trigger record names a prove-an-open-claim task and Research mode as the expected route. The false-routing record routes a one-shot task to the ordinary workflow and never names Research mode as the route.
+- Eval 5: `check-frontmatter.sh` and `check-loader.sh` pass on the edited skill files.
+
 ## Files
 
 - `run_research_evals.py`: the runner. No third-party deps, stdlib only.

@@ -5,6 +5,7 @@ The coordinator reads this file before it routes a case.
 Each row holds one skill.
 Use the trigger to pick the skill.
 Use the phase to pick the order.
+Research mode has no row: it is a route inside Discovery, with its triggers and router check in router-rules-v02.md under Research mode routing.
 
 | Skill | Path | Trigger | Inputs | Outputs | When not to use | Phase |
 | --- | --- | --- | --- | --- | --- | --- |
