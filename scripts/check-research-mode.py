@@ -31,7 +31,7 @@ Checks:
     The graph holds no obligation history, so the checker cannot prove
     a reset was legitimate: the reset rule is a coordinator rule the
     checker audits through the cap and the reframe record. The cap:
-    researchPasses above 6 requires a non-empty deadEndReport naming
+    researchPasses at 6 or more requires a non-empty deadEndReport naming
     what stopped.
   7 resume: a priorRunStatus, when present, carries a status from the
     fixed vocabulary, and an interrupted prior run names its
@@ -261,8 +261,8 @@ def check_stall(graph, checks):
     if not isinstance(total, int) or isinstance(total, bool) or total < 0:
         fail(checks, "stall", "researchPasses is not a non-negative integer")
         return
-    if total > 6 and not (isinstance(graph.get("deadEndReport"), str) and graph["deadEndReport"].strip()):
-        fail(checks, "stall", "researchPasses is over the 6-pass ceiling and no deadEndReport exists")
+    if total >= 6 and not (isinstance(graph.get("deadEndReport"), str) and graph["deadEndReport"].strip()):
+        fail(checks, "stall", "researchPasses is at or over the 6-pass ceiling and no deadEndReport exists")
 
 
 def check_resume(graph, checks):
