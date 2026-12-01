@@ -1,5 +1,7 @@
 # Biomedical adapter
 
+> DRAFT and EXPERIMENTAL. This adapter is pending its own proof run. No claim in it is proven.
+
 The biomedical adapter binds a Research-mode graph to biological evidence. It covers hypothesis, falsification, replication, and experimental validation work. It does not change the graph. It adds the fields a biomedical unit records.
 
 ## When to use it
@@ -30,10 +32,21 @@ Keep these categories distinct. A result in one category never counts as a resul
 
 ## Status rules
 
+Biomedical wording maps onto the canonical 9 statuses. No biomedical unit records any other status.
+
+| Biomedical wording | Canonical status | Note |
+| --- | --- | --- |
+| experimentally validated | empirical observation | With a validation record naming the experiment, the material, the protocol, and the reviewer. |
+| falsified | refuted within scope | The scope names the conditions the test covered. |
+| replicated | empirical observation | Gains strength from independent replication, not from repetition of the same run. |
+| known-biology recovery | literature support | Recovery of a known mechanism or edge, not discovery. |
+| computational probe | bounded probe | A probe never counts as a validated discovery. |
+| hypothesis, falsifier not yet run | unverified | Stays unverified until its falsifier runs. |
+
 - A hypothesis stays unverified until its falsifier runs.
 - A falsified hypothesis is refuted within scope. The scope names the conditions the test covered.
-- A replicated result is empirical observation, not proof. It gains strength from independent replication, not from repetition of the same run.
-- An experimentally validated claim records the experiment, the material, the protocol, and the reviewer. Without those, it is not validation.
+- A replicated result is empirical observation, not formally proved. It gains strength from independent replication, not from repetition of the same run.
+- A claim validated by experiment records status empirical observation, with a validation record naming the experiment, the material, the protocol, and the reviewer. Without those, it is not validation.
 
 ## RareGap note
 

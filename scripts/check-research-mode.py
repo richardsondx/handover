@@ -14,20 +14,33 @@ Checks:
     dependency cycle, every obligation carries a status from the fixed
     vocabulary.
   3 closure: targetComplete is true only when every blocking obligation
-    is formally proved on its own evidence. A side result never sets it.
+    is settled, formally proved or refuted within scope, and the
+    target.settlement record names the terminal state of each
+    obligation with a kind that follows from it. A side result never
+    sets it.
   4 routes: at most 3 active, each with rationale, bottleneck, failure
     condition, and a status from active, stalled, abandoned, done.
   5 tests: each contract names at least one existing route, lists at
     least 3 outcomes including inconclusive and execution error, and
     its actions are not all identical.
   6 stall: passesWithoutObligationChange of 2 or more requires a
-    reframeOrStop record.
+    reframeOrStop record. Progress that resets that counter is only a
+    blocking obligation reaching a new terminal settled state (formally
+    proved or refuted within scope) or a new route opening with a
+    discriminating test; a cosmetic status change does not reset it.
+    The graph holds no obligation history, so the checker cannot prove
+    a reset was legitimate: the reset rule is a coordinator rule the
+    checker audits through the cap and the reframe record. The cap:
+    researchPasses at 6 or more requires a non-empty deadEndReport naming
+    what stopped.
   7 resume: a priorRunStatus, when present, carries a status from the
     fixed vocabulary, and an interrupted prior run names its
     interrupted units.
-  8 lean: a Lean unit with sorry true, or status sorry, must not be
-    recorded as proved. Compile-only evidence must not yield formally
-    proved without an axiom audit.
+  8 lean: a Lean unit status must come from the canonical 9; a Lean
+    unit with sorry true and status formally proved fails; compile-only
+    evidence must not yield formally proved without an axiom audit; a
+    Lean unit whose status is sorry, proved, failed, or open fails as
+    off-enum.
 """
 
 import json
@@ -48,7 +61,9 @@ STATUSES = {
 
 ROUTE_STATUSES = {"active", "stalled", "abandoned", "done"}
 
-LEAN_STATUSES = {"proved", "conditional", "sorry", "failed", "unverified"}
+# The two terminal settled states. A blocking obligation in any other
+# status is still open and can never close a target.
+SETTLED = {"formally proved", "refuted within scope"}
 
 
 def fail(checks, name, detail):
@@ -131,12 +146,51 @@ def check_closure(graph, obligations, checks):
                  f"obligation {ob.get('id')} cites side result {evidence.get('sideResultId')} as its evidence")
     if graph.get("targetComplete") is not True:
         return
+    ids = [ob.get("id") for ob in obligations if isinstance(ob, dict)]
+    if not ids:
+        fail(checks, "closure", "targetComplete is true but no blocking obligations exist to settle")
+        return
     for ob in obligations:
         if not isinstance(ob, dict):
             continue
-        if ob.get("status") != "formally proved":
+        if ob.get("status") not in SETTLED:
             fail(checks, "closure",
-                 f"targetComplete is true but obligation {ob.get('id')} is {ob.get('status')!r}, not formally proved")
+                 f"targetComplete is true but obligation {ob.get('id')} is {ob.get('status')!r}, not settled")
+    target = graph.get("target") or {}
+    settlement = target.get("settlement")
+    if not isinstance(settlement, dict):
+        fail(checks, "closure", "targetComplete is true but target.settlement is missing")
+        return
+    settled_map = settlement.get("obligations")
+    if not isinstance(settled_map, dict):
+        fail(checks, "closure", "targetComplete is true but target.settlement.obligations is missing")
+        return
+    for oid in ids:
+        if oid not in settled_map:
+            fail(checks, "closure", f"target.settlement names no terminal state for obligation {oid}")
+        elif settled_map[oid] not in SETTLED:
+            fail(checks, "closure",
+                 f"target.settlement records obligation {oid} as {settled_map[oid]!r}, not a settled state")
+        else:
+            status = next(ob.get("status") for ob in obligations if isinstance(ob, dict) and ob.get("id") == oid)
+            if settled_map[oid] != status:
+                fail(checks, "closure",
+                     f"target.settlement records obligation {oid} as {settled_map[oid]!r} but its status is {status!r}")
+    for oid in settled_map:
+        if oid not in ids:
+            fail(checks, "closure", f"target.settlement names unknown obligation {oid}")
+    kinds = set(settled_map.get(oid) for oid in ids if oid in settled_map)
+    if kinds == {"formally proved"}:
+        expected_kind = "proved"
+    elif kinds == {"refuted within scope"}:
+        expected_kind = "refuted"
+    elif kinds == {"formally proved", "refuted within scope"}:
+        expected_kind = "mixed"
+    else:
+        expected_kind = None
+    if expected_kind is not None and settlement.get("kind") != expected_kind:
+        fail(checks, "closure",
+             f"target.settlement.kind is {settlement.get('kind')!r} but the settled obligations give {expected_kind!r}")
 
 
 def check_routes(graph, checks):
@@ -196,11 +250,19 @@ def check_tests(graph, route_ids, checks):
 
 def check_stall(graph, checks):
     passes = graph.get("passesWithoutObligationChange", 0)
-    if not isinstance(passes, int) or passes < 0:
+    if not isinstance(passes, int) or isinstance(passes, bool) or passes < 0:
         fail(checks, "stall", "passesWithoutObligationChange is not a non-negative integer")
         return
     if passes >= 2 and not (isinstance(graph.get("reframeOrStop"), str) and graph["reframeOrStop"].strip()):
         fail(checks, "stall", "two passes changed no blocking obligation and no reframeOrStop record exists")
+    total = graph.get("researchPasses")
+    if total is None:
+        return
+    if not isinstance(total, int) or isinstance(total, bool) or total < 0:
+        fail(checks, "stall", "researchPasses is not a non-negative integer")
+        return
+    if total >= 6 and not (isinstance(graph.get("deadEndReport"), str) and graph["deadEndReport"].strip()):
+        fail(checks, "stall", "researchPasses is at or over the 6-pass ceiling and no deadEndReport exists")
 
 
 def check_resume(graph, checks):
@@ -223,15 +285,15 @@ def check_lean(graph, checks):
             continue
         name = unit.get("theorem", unit.get("id", "?"))
         status = unit.get("status")
-        if status not in LEAN_STATUSES:
-            fail(checks, "lean", f"Lean unit {name} has status {status!r}, not in proved, conditional, sorry, failed, unverified")
+        if status not in STATUSES:
+            fail(checks, "lean", f"Lean unit {name} has status {status!r}, not in the canonical status list")
             continue
-        if unit.get("sorry") is True and status == "proved":
-            fail(checks, "lean", f"Lean unit {name} contains sorry and must not read as proved")
-        if status == "proved":
+        if unit.get("sorry") is True and status == "formally proved":
+            fail(checks, "lean", f"Lean unit {name} contains sorry and must not read as formally proved")
+        if status == "formally proved":
             evidence = unit.get("evidence") or {}
             if evidence.get("kind") == "compile only" and not unit.get("axiomAudit"):
-                fail(checks, "lean", f"Lean unit {name} claims proved on compile alone with no axiom audit")
+                fail(checks, "lean", f"Lean unit {name} claims formally proved on compile alone with no axiom audit")
 
 
 def main(argv):

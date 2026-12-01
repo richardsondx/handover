@@ -13,7 +13,7 @@ Exit 0 only when all four evals pass. Never relax a predicate to pass.
 ## Research-mode evals
 
 Run: `python3 skills/handover/examples/research-evals/research-mode/run_research_mode_evals.py` from the repo root.
-Exit 0 only when all 17 checks pass. Never relax a predicate to pass.
+Exit 0 only when all 25 checks pass. Never relax a predicate to pass.
 
 - Eval 1: the checker accepts both valid fixtures (Yang-Mills ledger with the coupling lemma proved as a side result and the spectral-gap obligation open; a conditional Lean unit with an axiom audit).
 - Eval 2: the checker rejects every broken fixture: false completion, sorry recorded as proved, a test whose outcomes all lead to the same action, a dependency cycle, a stall with no reframe record, an interrupted resume with no interrupted units, and a side result cited as obligation evidence.

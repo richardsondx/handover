@@ -1,0 +1,112 @@
+{
+ "target": {
+  "statement": "Yang-Mills theory on R^4 has a mass gap: the spectrum of the Hamiltonian is bounded below by a positive constant.",
+  "version": "v1",
+  "source": "Clay Mathematics Institute Millennium problem statement"
+ },
+ "obligations": [
+  {
+   "id": "spectral-gap",
+   "claim": "Uniform positive lower bound on the spectral gap, independent of volume and cutoff.",
+   "status": "proved",
+   "dependsOn": [
+    "wilson-transfer"
+   ],
+   "evidence": {
+    "status": "proved",
+    "scope": "No estimate on record."
+   }
+  },
+  {
+   "id": "wilson-transfer",
+   "claim": "Wilson transfer construction yields a uniform-volume regularized theory.",
+   "status": "conditional",
+   "dependsOn": [],
+   "evidence": {
+    "status": "conditional",
+    "scope": "Holds under Wilson regularity assumptions.",
+    "artifact": "WilsonRegularity.lean"
+   }
+  }
+ ],
+ "sideResults": [
+  {
+   "id": "beta-divergence",
+   "claim": "The bare coupling diverges as beta tends to infinity.",
+   "evidence": "formally proved"
+  }
+ ],
+ "routes": [
+  {
+   "id": "wilson",
+   "rationale": "Build the gap from the Wilson lattice construction.",
+   "assumptions": [
+    "Wilson regularity holds uniformly in volume"
+   ],
+   "dependencies": [
+    "wilson-transfer"
+   ],
+   "bottleneck": "Uniform-in-volume control of the transfer.",
+   "failureCondition": "A volume-dependent blow-up in the transfer estimate.",
+   "status": "active"
+  },
+  {
+   "id": "os-reconstruction",
+   "rationale": "Reconstruct the theory from Osterwalder-Schrader data and read the gap off the spectrum.",
+   "assumptions": [
+    "OS axioms hold for the constructed measure"
+   ],
+   "dependencies": [
+    "wilson-transfer"
+   ],
+   "bottleneck": "Reflection positivity at the cutoff.",
+   "failureCondition": "Reflection positivity fails for the regularized measure.",
+   "status": "active"
+  }
+ ],
+ "tests": [
+  {
+   "id": "gap-estimate-probe",
+   "routesDistinguished": [
+    "wilson",
+    "os-reconstruction"
+   ],
+   "protocol": "Attempt the uniform estimate on a finite toy volume and record where the bound degrades.",
+   "costCapUsd": 0.5,
+   "scope": "Toy volume only. A toy result never closes the gap obligation.",
+   "outcomes": [
+    {
+     "outcome": "bound holds uniformly on the toy",
+     "action": "Scale the estimate to the next volume."
+    },
+    {
+     "outcome": "bound degrades with volume",
+     "action": "Abandon the wilson route and try os-reconstruction."
+    },
+    {
+     "outcome": "inconclusive",
+     "action": "Record the probe as inconclusive and pick a sharper test."
+    },
+    {
+     "outcome": "execution error",
+     "action": "Fix the probe setup and re-run once, then stop."
+    }
+   ]
+  }
+ ],
+ "passesWithoutObligationChange": 0,
+ "targetComplete": false,
+ "leanUnits": [
+  {
+   "id": "beta-lemma",
+   "theorem": "beta_tendsto_atTop_uniform_volume_of_WilsonRegularity",
+   "status": "formally proved",
+   "sorry": false,
+   "axiomAudit": true,
+   "evidence": {
+    "kind": "lake build",
+    "artifact": "WilsonRegularity.lean"
+   }
+  }
+ ]
+}

@@ -6,9 +6,9 @@ Research mode is an optional route inside Discovery. It runs on the existing Han
 
 ```mermaid
 flowchart TD
-    I[Task intake] --> R{Research controller needed?}
+    I[Task intake] --> R{Research mode explicitly selected?}
     R -->|No: direct check or routine task| G[Existing Handover task graph]
-    R -->|Yes: explicit research, distinct routes, or repeated failures| C[Route controller]
+    R -->|Yes: explicitly selected; a firing trigger is a suggestion the router records<br/>and asks about at Stage 1: the task asks to prove or refute an open technical claim,<br/>the task explicitly continues prior research,<br/>or a cross-run research graph already exists for the target| C[Route controller]
     C --> A[Existing skills propose up to 3 distinct routes]
     A --> T[Write test contracts with outcome-to-action branches]
     T --> S[Select a feasible, target-relevant, discriminating test]
@@ -25,13 +25,16 @@ flowchart TD
 - Record the exact statement or acceptance criterion, its source, and any human-reviewed interpretation.
 - Freeze it under a version. Changing the target starts a new target version. Old versions stay in the record.
 - A target change is an amendment. It needs reapproval and voids old verdicts, like any predicate amendment.
+- When a target closes, record how it closed in `target.settlement`: the terminal state of each blocking obligation, and a kind of proved, refuted, or mixed that follows from those states. A target whose obligations were all refuted closes as refuted, not as proved.
 
 ## Obligations
 
 - Keep a short list of blocking obligations. Each obligation holds its exact claim, its dependencies, its evidence, and its status.
 - An obligation is blocking when the target cannot be called complete while it stays open.
+- A target is settled when every blocking obligation is in a terminal settled state: formally proved or refuted within scope. `targetComplete` is true only then. An obligation that is unverified, conditional, a bounded probe, or in any other unsettled state keeps the target incomplete. No result closes a target without every blocking obligation settled.
+- `target.settlement` names the terminal state each blocking obligation reached, one entry per obligation, and a kind that follows from those entries: proved when every obligation was formally proved, refuted when every obligation was refuted within scope, mixed when some were proved and some refuted. The kind never says proved for a target with a refuted obligation.
 - Keep useful side results in a separate list. A side result never satisfies an obligation. A side result becomes blocker progress only when evidence connects it to a named obligation.
-- Example: for Yang-Mills, the coupling divergence lemma is a proved side result. The uniform spectral-gap estimate is the open blocking obligation. The target stays incomplete while that obligation stays open.
+- Example: for Yang-Mills, the coupling divergence lemma is a formally proved side result. The uniform spectral-gap estimate is the unverified blocking obligation. The target stays incomplete while that obligation stays unverified.
 
 ## Routes
 
@@ -56,10 +59,11 @@ flowchart TD
 - An inconclusive result does not refute a route.
 - A toy counterexample rejects only the intermediate claim it actually tests. It does not reject the target.
 - A bounded probe never becomes a proof. A conditional result never becomes unconditional without its conditions discharged.
+- The biomedical adapter is DRAFT and EXPERIMENTAL, pending its own proof run. No claim in it is proven.
 
 ## Evidence statuses
 
-Use these exact statuses. Never collapse them into one confidence score. Never use a model rating, such as high leverage or novel, as evidence.
+Use these exact statuses. Never collapse them into one confidence score. Never use a model rating, such as high leverage or novel, as evidence. These 9 statuses are the single canonical list for Research mode. No other status may appear in a graph, an adapter, or a checker message, except that a checker message may name a rejected value only to reject it.
 
 - formally proved
 - conditional
@@ -73,9 +77,13 @@ Use these exact statuses. Never collapse them into one confidence score. Never u
 
 ## Stall, reframe, stop
 
-- After two passes with no change to any blocking obligation, the next pass must take a different route or produce a dead-end report.
+- Research mode runs at most 6 passes in total: 2 passes per route across at most 3 routes. At 6 passes a dead-end report is mandatory, and no further pass runs.
+- Record the total pass count in `researchPasses`, a non-negative integer counting every pass in Research mode. Record the dead-end report in `deadEndReport`, a non-empty string naming what stopped.
+- After two passes with no progress, the next pass must take a different route or produce a dead-end report.
+- Progress that resets the stall counter is only one of these two things: a blocking obligation reaching a new terminal settled state (formally proved or refuted within scope), or a new route opening with a discriminating test. A cosmetic status change does not reset the counter: moving an obligation from unverified to bounded probe, or any other non-terminal transition, is not progress.
 - A dead-end report names what stopped, the true status of every obligation, what was tried, and what would unblock it.
 - A justified stop is a good result. More generated lemmas or hypotheses are not evidence of better reasoning.
+- The checker cannot prove from the graph alone that a counter reset was legitimate, because the graph holds no obligation history. The reset rule is a coordinator rule. The checker audits it through the cap and the reframe record: it fails a graph that records 6 or more passes with no dead-end report, and it fails a graph with 2 or more passes without progress and no reframeOrStop record.
 
 ## Resume
 
@@ -97,12 +105,11 @@ Use these exact statuses. Never collapse them into one confidence score. Never u
 
 ## Router
 
-- Research mode starts only when a trigger fires and a research graph file exists or Stage 1 creates one.
-- Triggers: the task asks to prove or refute an open technical claim, the task explicitly continues prior research, or a cross-run research graph already exists for the target.
-- Stage 1 records the mode picked and why. An ambiguous task records its route as assumed, with the reason.
+- Research mode starts only when the task text or the Stage 1 package explicitly selects it. A trigger firing is a suggestion, not a start: the router records the suggestion and asks about it at Stage 1. A prove-or-refute phrasing is a suggestion the router records and asks about at Stage 1, not an automatic start. Stage 1 records the mode picked (Research mode or ordinary workflow) and the reason either way. An ambiguous task with no explicit selection runs the ordinary workflow, recorded as assumed, with the reason.
+- Triggers: the task asks to prove or refute an open technical claim, the task explicitly continues prior research, or a cross-run research graph already exists for the target. The triggers name when Research mode is a candidate. A firing trigger is a suggestion, not a start.
 - A missed trigger and a false routing are both routing failures. The eval suite holds one test for each.
 
 ## Checker
 
-- scripts/check-research-mode.py checks a research graph file after the run. It checks the target, obligation links, test contracts, route count, stall records, resume status, and Lean sorry rules where Lean units exist.
+- scripts/check-research-mode.py checks a research graph file after the run. It checks the target, obligation links, test contracts, route count, stall records, resume status, and Lean sorry rules where Lean units exist. It also checks the 6-pass ceiling: a graph recording 6 or more passes with no dead-end report fails. When `targetComplete` is true it also checks that every blocking obligation is settled and that `target.settlement` names each obligation's terminal state with a matching kind; a missing or mismatched settlement record fails.
 - The checker is deterministic. It runs on the file, not on the model's account of the run.

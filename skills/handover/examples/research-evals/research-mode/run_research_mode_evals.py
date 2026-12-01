@@ -5,20 +5,32 @@ Run from the repo root: python3 skills/handover/examples/research-evals/research
 Exit 0 only when all evals pass. Never relax a predicate to pass. Stdlib
 plus jsonschema (already used by scripts/check-handover.sh).
 
-Eval 1: the checker accepts both valid fixtures (Yang-Mills ledger with
-  the coupling lemma proved as a side result and the spectral-gap
-  obligation open; a conditional Lean unit with an axiom audit).
+Eval 1: the checker accepts all four valid fixtures (Yang-Mills ledger with
+  the coupling lemma formally proved as a side result and the spectral-gap
+  obligation unverified; a conditional Lean unit with an axiom audit; a
+  refuted target whose blocking obligations are all refuted within
+  scope with a matching settlement record; a 6-pass graph with a
+  dead-end report present).
 Eval 2: the checker rejects every broken fixture: false completion,
-  sorry recorded as proved, a test whose outcomes all lead to the same
+  sorry recorded as formally proved, a test whose outcomes all lead to the same
   action, a dependency cycle, a stall with no reframe record, an
-  interrupted resume with no interrupted units, and a side result cited
-  as obligation evidence.
+  interrupted resume with no interrupted units, a side result cited
+  as obligation evidence, an off-enum status, and a stall past the
+  6-pass ceiling with no dead-end report.
 Eval 3: the valid Yang-Mills fixture validates against the researchGraph
   definition in skills/handover/handover-schema.json.
 Eval 4: routing records. The missed-trigger record names a prove-an-open-
-  claim task, the trigger that fired, and Research mode as the expected
-  route. The false-routing record routes a one-shot task to the ordinary
-  workflow and never names Research mode.
+  claim task, the trigger that fired, and the expected router behaviour
+  under explicit opt-in: record the suggestion and ask about it at Stage 1,
+  with Research mode starting only on explicit selection. The false-routing
+  record routes a one-shot task to the ordinary workflow and never names
+  Research mode. The build-ticket record routes a lake-build task for
+  theorem uniform_mass_gap to the ordinary workflow and never names
+  Research mode. The flowcharts in docs/research-mode.md and
+  skills/handover/references/research-mode.md state explicit opt-in: each
+  diagram contains explicit-selection wording with a firing trigger as a
+  suggestion the router records and asks about at Stage 1, and neither
+  diagram uses a firing trigger as the decision to start.
 Eval 5: static checks pass on the edited skill files: check-frontmatter.sh
   and check-loader.sh exit 0.
 """
@@ -33,7 +45,7 @@ ROOT = HERE.parents[4]
 CHECKER = ROOT / "scripts" / "check-research-mode.py"
 FIXTURES = HERE / "fixtures"
 
-VALID = ["valid-yang-mills.json", "valid-lean-conditional.json"]
+VALID = ["valid-yang-mills.json", "valid-lean-conditional.json", "valid-refuted-target.json", "valid-stall-capped.json"]
 BROKEN = [
     "broken-false-complete.json",
     "broken-sorry-proved.json",
@@ -42,6 +54,8 @@ BROKEN = [
     "broken-stall-no-reframe.json",
     "broken-resume-interrupted.json",
     "broken-side-result-closes.json",
+    "broken-off-enum-status.json",
+    "broken-stall-cap.json",
 ]
 
 
@@ -89,13 +103,40 @@ def main():
     missed = (HERE / "routing-missed-trigger.md").read_text()
     results.append(check("eval4 missed trigger names the prove-claim trigger",
                          "prove or refute an open technical claim" in missed))
-    results.append(check("eval4 missed trigger expects Research mode",
-                         "Expected route: Research mode" in missed))
+    results.append(check("eval4 missed trigger records the suggestion and the Stage 1 question",
+                         "record the prove-or-refute suggestion and ask about it at Stage 1" in missed))
     false_route = (HERE / "routing-false-routing.md").read_text()
     results.append(check("eval4 false routing stays ordinary",
                          "Expected route: ordinary workflow" in false_route))
     results.append(check("eval4 false routing never names Research mode as the route",
                          "Routed mode: Research mode" not in false_route))
+    build_ticket = (HERE / "routing-build-ticket.md").read_text()
+    results.append(check("eval4 build ticket names the lake-build task",
+                         "uniform_mass_gap" in build_ticket or "lake build passing" in build_ticket))
+    results.append(check("eval4 build ticket stays ordinary",
+                         "Expected route: ordinary workflow" in build_ticket))
+    results.append(check("eval4 build ticket never names Research mode as the route",
+                         "Routed mode: Research mode" not in build_ticket))
+
+    # Eval 4: flowcharts state explicit opt-in (U5 follow-up).
+    def mermaid_block(path):
+        text = Path(path).read_text()
+        start = text.index("```mermaid")
+        end = text.index("```", start + len("```mermaid"))
+        return text[start:end]
+
+    flowchart_ok = True
+    flowchart_detail = ""
+    for rel in ("docs/research-mode.md", "skills/handover/references/research-mode.md"):
+        block = mermaid_block(ROOT / rel)
+        ok_file = ("explicitly selected" in block
+                   and "suggestion" in block
+                   and "Yes: the task asks to prove or refute" not in block)
+        if not ok_file:
+            flowchart_ok = False
+            flowchart_detail += f"{rel} diagram does not state explicit opt-in; "
+    results.append(check("eval4 flowcharts state explicit opt-in",
+                         flowchart_ok, flowchart_detail.strip()))
 
     # Eval 5: static checks on the edited skill files.
     for script in ("check-frontmatter.sh", "check-loader.sh"):
