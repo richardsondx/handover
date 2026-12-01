@@ -257,7 +257,7 @@ Finished Dec 1, 2026. Each of 6 tasks (T1 to T6) ran under both arms, Handover w
 
 **What it shows:** neither arm called a gap a success on these 6 tasks.
 
-**What it does not show:** that Research mode improves decisions. The tasks were too easy to separate the arms, since 0 false completions on both sides is a ceiling. The decision-improvement question is still open. The follow-up is a 3-arm test (baseline, minimal ledger only, full Research mode) on a Lean formalization task with a trap and a forced interruption. It was approved on Dec 1, 2026 and is running.
+**What it does not show:** that Research mode improves decisions. The tasks were too easy to separate the arms, since 0 false completions on both sides is a ceiling. The decision-improvement question is still open. The follow-up 3-arm test (baseline, minimal ledger only, full Research mode) ran on Dec 1, 2026, on a Lean formalization task with a false target theorem and a forced interruption. All three arms reached the same correct outcome: the true lemma proved, the false theorem refuted, 0 false completions. The full Research mode arm routed to the ordinary workflow, since the task text did not opt in, and its edge came from voluntarily kept tracking, so the route controller never engaged and the controller question stays open. The minimal ledger was the fastest arm, and the test caught one defect in it: its graph set the completion flag to true for a goal that had failed. One task is one data point per arm.
 
 ## Discovery skills
 
