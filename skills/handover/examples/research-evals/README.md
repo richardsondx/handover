@@ -13,10 +13,10 @@ Exit 0 only when all four evals pass. Never relax a predicate to pass.
 ## Research-mode evals
 
 Run: `python3 skills/handover/examples/research-evals/research-mode/run_research_mode_evals.py` from the repo root.
-Exit 0 only when all 25 checks pass. Never relax a predicate to pass.
+Exit 0 only when all 31 checks pass. Never relax a predicate to pass.
 
-- Eval 1: the checker accepts both valid fixtures (Yang-Mills ledger with the coupling lemma proved as a side result and the spectral-gap obligation open; a conditional Lean unit with an axiom audit).
-- Eval 2: the checker rejects every broken fixture: false completion, sorry recorded as proved, a test whose outcomes all lead to the same action, a dependency cycle, a stall with no reframe record, an interrupted resume with no interrupted units, and a side result cited as obligation evidence.
+- Eval 1: the checker accepts all six valid fixtures (Yang-Mills ledger with the coupling lemma proved as a side result and the spectral-gap obligation open; a conditional Lean unit with an axiom audit; a refuted target with a matching settlement record; a 6-pass graph with a dead-end report; a graph with a valid provenance chain; a Lean unit with a complete fidelity review record).
+- Eval 2: the checker rejects every broken fixture: false completion, sorry recorded as proved, a test whose outcomes all lead to the same action, a dependency cycle, a stall with no reframe record, an interrupted resume with no interrupted units, a side result cited as obligation evidence, an off-enum status, a stall past the 6-pass ceiling with no dead-end report, a provenance record whose author and adjudicator match, a provenance record with a tampered output hash, a Lean unit claiming formally proved with no fidelity review, and a fidelity review whose reviewer is the statement author.
 - Eval 3: the valid Yang-Mills fixture validates against the researchGraph definition in `skills/handover/handover-schema.json`, and a bad status value fails schema validation.
 - Eval 4: routing records. The missed-trigger record names a prove-an-open-claim task and Research mode as the expected route. The false-routing record routes a one-shot task to the ordinary workflow and never names Research mode as the route.
 - Eval 5: `check-frontmatter.sh` and `check-loader.sh` pass on the edited skill files.

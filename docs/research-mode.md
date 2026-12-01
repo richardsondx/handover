@@ -8,7 +8,7 @@ Research mode is an optional route inside Discovery, added Dec 1, 2026. It keeps
 - Handover gained cross-run research graph fields, a resume rule, a stall rule, and dependency invalidation. Full spec: skills/handover/references/research-mode.md.
 - A deterministic checker, scripts/check-research-mode.py, checks a research graph file after the run.
 - Two domain adapters: skills/handover/references/lean-adapter.md and skills/handover/references/biomedical-adapter.md.
-- An eval suite: skills/handover/examples/research-evals/research-mode/run_research_mode_evals.py, 25 checks, all passing at the time of this change.
+- An eval suite: skills/handover/examples/research-evals/research-mode/run_research_mode_evals.py, 31 checks, all passing at the time of this change.
 
 ## Flow
 

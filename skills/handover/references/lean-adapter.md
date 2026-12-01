@@ -42,6 +42,17 @@ Lean wording maps onto the canonical 9 statuses. No Lean unit records any other 
 - Lean verifies that a theorem is proved exactly as written. Compilation alone cannot establish that the statement faithfully captures the intended mathematics.
 - A separate statement-fidelity review is still needed. It is a mathematical review, by a reviewer who did not write the statement. It records whether the formal statement matches the intended problem, and what it leaves out.
 - The review result is evidence on the unit. It is not a comment in the code.
+- The review is recorded in `fidelityReview` on the unit. It holds:
+  - `statementAuthor`: the identity that wrote the statement.
+  - `reviewer`: the identity that reviewed it. The reviewer must differ from the statement author. A review by the statement author is not a review.
+  - `statement`: the exact theorem statement reviewed.
+  - `definitions`: the transitive custom definitions the statement depends on: every `def`, `structure`, `class`, and `instance` in its transitive cone, each with its name, kind, and source text. An edit to any of them changes what the theorem means, so the hash covers them too.
+  - `contentHash`: the sha256 of the canonical JSON of the statement plus the definitions. Canonical JSON means keys sorted, no spaces, UTF-8.
+  - `sanityLemmas`: the two mandatory sanity lemmas, each with its name and statement: a non-trivial witness satisfying all hypotheses, and no custom axiom or opaque definitions in the transitive cone.
+  - `result`: `pass` or `fail`. Only `pass` supports a formally proved claim.
+- A formalization unit is done when the statement typechecks and the fidelity review passes. A proof unit that claims formally proved must also carry a fidelity review for the statement it proves: proving an unreviewed statement can prove a trivialized statement, so the review is required either way.
+- The checker enforces the presence and shape of the record for any Lean unit claiming formally proved, recomputes the hash from the listed statement and definitions, checks that the reviewer differs from the statement author, and checks that both sanity lemmas are recorded with their names and statements.
+- The checker does not judge the mathematics. It cannot tell whether the statement matches the intended problem, whether the witness is really non-trivial, or whether a definition trivializes the theorem. It checks that a review record exists, that its hash matches its content, that its reviewer is not its author, and that its sanity lemmas are named. The mathematics is the reviewer's judgment, and the record is the evidence that the review happened.
 
 ## Formalize versus prove
 
@@ -61,5 +72,5 @@ For a Yang-Mills mass-gap attempt, the graph could hold these units.
 
 ## Checker
 
-- scripts/check-research-mode.py checks Lean units in a graph file. It rejects any Lean unit status outside the canonical 9, a sorry unit recorded as formally proved, and a compile-only proof claim with no axiom audit.
+- scripts/check-research-mode.py checks Lean units in a graph file. It rejects any Lean unit status outside the canonical 9, a sorry unit recorded as formally proved, and a compile-only proof claim with no axiom audit. It also rejects a unit claiming formally proved with no fidelity review, a review whose hash does not match its statement and definitions, a reviewer who is the statement author, and a review missing a sanity lemma. The checker does not judge the mathematics behind a review.
 - The checker runs the project's pinned Lean command only when the manifest lists it. The command, the versions, and the audit output are evidence on the unit.

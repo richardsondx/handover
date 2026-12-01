@@ -41,8 +41,25 @@ Checks:
     evidence must not yield formally proved without an axiom audit; a
     Lean unit whose status is sorry, proved, failed, or open fails as
     off-enum.
+  9 provenance: a provenance record, when present, must carry its raw
+    inputs and its hashes, and the checker recomputes sha256 over a
+    canonical JSON of those inputs and compares. A changed hash, or
+    changed content, fails. Author and adjudicator must both be
+    present and different.
+ 10 fidelity: a Lean unit claiming formally proved must carry a
+    fidelity review record: a reviewer distinct from the statement
+    author, a hash over the theorem statement plus its transitive
+    custom definitions (recomputed by the checker), both mandatory
+    sanity lemmas recorded by name and statement, and a pass result.
+    The checker does not judge the mathematics; it checks the record.
+The checker validates the record file, not the run. It cannot prove
+a test was executed in isolation, that a run log is append-only, or
+that a fidelity reviewer read the mathematics. It proves the record
+is well formed, its hashes match its content, and its identities
+differ where they must.
 """
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -68,6 +85,17 @@ SETTLED = {"formally proved", "refuted within scope"}
 
 def fail(checks, name, detail):
     checks.append(f"FAIL {name}: {detail}")
+
+
+def canonical_json(obj):
+    """One canonical byte form for hashing: sorted keys, no spaces."""
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+
+
+def content_hash(obj):
+    """sha256 hex of the canonical JSON of obj. The checker recomputes
+    every stored hash from the raw fields carried beside it."""
+    return hashlib.sha256(canonical_json(obj)).hexdigest()
 
 
 def check_target(graph, checks):
@@ -278,6 +306,142 @@ def check_resume(graph, checks):
         fail(checks, "resume", "interrupted prior run names no interrupted units")
 
 
+def check_provenance(graph, checks):
+    records = graph.get("provenance")
+    if records is None:
+        return
+    if not isinstance(records, list):
+        fail(checks, "provenance", "provenance is not a list")
+        return
+    test_ids = {t.get("id") for t in graph.get("tests", [])
+                if isinstance(t, dict) and isinstance(t.get("id"), str)}
+    for rec in records:
+        if not isinstance(rec, dict):
+            fail(checks, "provenance", "a provenance record is not an object")
+            continue
+        label = rec.get("testId", "?")
+        if rec.get("testId") not in test_ids:
+            fail(checks, "provenance",
+                 f"provenance record for {label!r} names no test in the graph")
+        author = rec.get("author")
+        adjudicator = rec.get("adjudicator")
+        if not isinstance(author, str) or not author.strip():
+            fail(checks, "provenance", f"provenance record for {label!r} has no author identity")
+        if not isinstance(adjudicator, str) or not adjudicator.strip():
+            fail(checks, "provenance", f"provenance record for {label!r} has no adjudicator identity")
+        elif author == adjudicator:
+            fail(checks, "provenance",
+                 f"provenance record for {label!r}: author and adjudicator are the same identity {author!r}")
+        spec = rec.get("testSpec")
+        if not isinstance(spec, dict):
+            fail(checks, "provenance", f"provenance record for {label!r} has no testSpec")
+        else:
+            if not isinstance(spec.get("command"), str) or not spec["command"].strip():
+                fail(checks, "provenance", f"provenance record for {label!r} testSpec has no command")
+            if not isinstance(spec.get("inputSha"), str) or not spec["inputSha"].strip():
+                fail(checks, "provenance", f"provenance record for {label!r} testSpec has no inputSha")
+            stored = rec.get("testSpecHash")
+            if not isinstance(stored, str) or not stored.strip():
+                fail(checks, "provenance", f"provenance record for {label!r} has no testSpecHash")
+            elif stored != content_hash(spec):
+                fail(checks, "provenance",
+                     f"provenance record for {label!r} testSpecHash does not match its testSpec")
+        output = rec.get("runnerOutput")
+        if not isinstance(output, dict):
+            fail(checks, "provenance", f"provenance record for {label!r} has no runnerOutput")
+        else:
+            if not isinstance(output.get("stdout"), str):
+                fail(checks, "provenance", f"provenance record for {label!r} runnerOutput has no stdout")
+            if not isinstance(output.get("exitCode"), int) or isinstance(output.get("exitCode"), bool):
+                fail(checks, "provenance", f"provenance record for {label!r} runnerOutput has no integer exitCode")
+            if not isinstance(output.get("environment"), dict):
+                fail(checks, "provenance", f"provenance record for {label!r} runnerOutput has no environment")
+            if not isinstance(output.get("artifactHashes"), dict):
+                fail(checks, "provenance", f"provenance record for {label!r} runnerOutput has no artifactHashes")
+            stored = rec.get("runnerOutputHash")
+            if not isinstance(stored, str) or not stored.strip():
+                fail(checks, "provenance", f"provenance record for {label!r} has no runnerOutputHash")
+            elif stored != content_hash(output):
+                fail(checks, "provenance",
+                     f"provenance record for {label!r} runnerOutputHash does not match its runnerOutput")
+        if not isinstance(rec.get("runLogRef"), str) or not rec["runLogRef"].strip():
+            fail(checks, "provenance", f"provenance record for {label!r} has no runLogRef")
+
+
+DEFINITION_KINDS = {"def", "structure", "class", "instance"}
+
+SANITY_LEMMA_KINDS = {"nontrivial-witness", "no-custom-axiom-or-opaque"}
+
+
+def verify_fidelity_review(unit, name, checks):
+    """Check one fidelity review record: identities differ, the hash
+    matches the listed statement and definitions, both mandatory sanity
+    lemmas are recorded, and the result is a pass. This checks the
+    record. It does not judge the mathematics."""
+    review = unit.get("fidelityReview")
+    if not isinstance(review, dict):
+        fail(checks, "lean", f"Lean unit {name} fidelityReview is not an object")
+        return
+    author = review.get("statementAuthor")
+    reviewer = review.get("reviewer")
+    if not isinstance(author, str) or not author.strip():
+        fail(checks, "lean", f"Lean unit {name} fidelityReview has no statementAuthor")
+    if not isinstance(reviewer, str) or not reviewer.strip():
+        fail(checks, "lean", f"Lean unit {name} fidelityReview has no reviewer")
+    elif author == reviewer:
+        fail(checks, "lean",
+             f"Lean unit {name} fidelityReview reviewer is the statement author {author!r}")
+    statement = review.get("statement")
+    if not isinstance(statement, str) or not statement.strip():
+        fail(checks, "lean", f"Lean unit {name} fidelityReview has no statement")
+    definitions = review.get("definitions")
+    if not isinstance(definitions, list):
+        fail(checks, "lean", f"Lean unit {name} fidelityReview definitions is not a list")
+        definitions = None
+    else:
+        for d in definitions:
+            if not isinstance(d, dict):
+                fail(checks, "lean", f"Lean unit {name} fidelityReview has a definition that is not an object")
+                continue
+            if not isinstance(d.get("name"), str) or not d["name"].strip():
+                fail(checks, "lean", f"Lean unit {name} fidelityReview has a definition with no name")
+            if d.get("kind") not in DEFINITION_KINDS:
+                fail(checks, "lean",
+                     f"Lean unit {name} fidelityReview definition {d.get('name')!r} has kind {d.get('kind')!r}, not def, structure, class, or instance")
+            if not isinstance(d.get("source"), str) or not d["source"].strip():
+                fail(checks, "lean", f"Lean unit {name} fidelityReview definition {d.get('name')!r} has no source")
+    stored = review.get("contentHash")
+    if not isinstance(stored, str) or not stored.strip():
+        fail(checks, "lean", f"Lean unit {name} fidelityReview has no contentHash")
+    elif isinstance(statement, str) and definitions is not None and stored != content_hash(
+            {"statement": statement, "definitions": definitions}):
+        fail(checks, "lean",
+             f"Lean unit {name} fidelityReview contentHash does not match its statement and definitions")
+    lemmas = review.get("sanityLemmas")
+    if not isinstance(lemmas, list):
+        fail(checks, "lean", f"Lean unit {name} fidelityReview sanityLemmas is not a list")
+    else:
+        kinds = set()
+        for lemma in lemmas:
+            if not isinstance(lemma, dict):
+                fail(checks, "lean", f"Lean unit {name} fidelityReview has a sanity lemma that is not an object")
+                continue
+            if lemma.get("kind") not in SANITY_LEMMA_KINDS:
+                fail(checks, "lean",
+                     f"Lean unit {name} fidelityReview sanity lemma {lemma.get('name')!r} has kind {lemma.get('kind')!r}")
+                continue
+            kinds.add(lemma["kind"])
+            if not isinstance(lemma.get("name"), str) or not lemma["name"].strip():
+                fail(checks, "lean", f"Lean unit {name} fidelityReview has a sanity lemma with no name")
+            if not isinstance(lemma.get("statement"), str) or not lemma["statement"].strip():
+                fail(checks, "lean", f"Lean unit {name} fidelityReview sanity lemma {lemma.get('name')!r} has no statement")
+        for required in sorted(SANITY_LEMMA_KINDS):
+            if required not in kinds:
+                fail(checks, "lean", f"Lean unit {name} fidelityReview has no {required} sanity lemma")
+    if review.get("result") != "pass":
+        fail(checks, "lean", f"Lean unit {name} fidelityReview result is {review.get('result')!r}, not pass")
+
+
 def check_lean(graph, checks):
     for unit in graph.get("leanUnits", []):
         if not isinstance(unit, dict):
@@ -294,6 +458,12 @@ def check_lean(graph, checks):
             evidence = unit.get("evidence") or {}
             if evidence.get("kind") == "compile only" and not unit.get("axiomAudit"):
                 fail(checks, "lean", f"Lean unit {name} claims formally proved on compile alone with no axiom audit")
+            if unit.get("fidelityReview") is None:
+                fail(checks, "lean", f"Lean unit {name} claims formally proved with no fidelityReview")
+            else:
+                verify_fidelity_review(unit, name, checks)
+        elif unit.get("fidelityReview") is not None:
+            verify_fidelity_review(unit, name, checks)
 
 
 def main(argv):
@@ -317,6 +487,7 @@ def main(argv):
     check_tests(graph, route_ids, checks)
     check_stall(graph, checks)
     check_resume(graph, checks)
+    check_provenance(graph, checks)
     check_lean(graph, checks)
     if checks:
         for line in checks:
