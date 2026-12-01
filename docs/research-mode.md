@@ -4,19 +4,19 @@ Research mode is an optional route inside Discovery, added Dec 1, 2026. It keeps
 
 ## What changed
 
-- Discovery gained Research mode, with a deterministic router. The router checks triggers, not the model's judgment alone.
+- Discovery gained Research mode, with a deterministic router. The router records a firing trigger as a suggestion and asks about it at Stage 1. Research mode starts only on explicit selection.
 - Handover gained cross-run research graph fields, a resume rule, a stall rule, and dependency invalidation. Full spec: skills/handover/references/research-mode.md.
 - A deterministic checker, scripts/check-research-mode.py, checks a research graph file after the run.
 - Two domain adapters: skills/handover/references/lean-adapter.md and skills/handover/references/biomedical-adapter.md.
-- An eval suite: skills/handover/examples/research-evals/research-mode/run_research_mode_evals.py, 24 checks, all passing at the time of this change.
+- An eval suite: skills/handover/examples/research-evals/research-mode/run_research_mode_evals.py, 25 checks, all passing at the time of this change.
 
 ## Flow
 
 ```mermaid
 flowchart TD
-    I[Task intake] --> R{Research controller needed?}
+    I[Task intake] --> R{Research mode explicitly selected?}
     R -->|No: direct check or routine task| G[Existing Handover task graph]
-    R -->|Yes: the task asks to prove or refute an open technical claim,<br/>the task explicitly continues prior research,<br/>or a cross-run research graph already exists for the target| C[Route controller]
+    R -->|Yes: explicitly selected; a firing trigger is a suggestion the router records<br/>and asks about at Stage 1: the task asks to prove or refute an open technical claim,<br/>the task explicitly continues prior research,<br/>or a cross-run research graph already exists for the target| C[Route controller]
     C --> A[Existing skills propose up to 3 distinct routes]
     A --> T[Write test contracts with outcome-to-action branches]
     T --> S[Select a feasible, target-relevant, discriminating test]

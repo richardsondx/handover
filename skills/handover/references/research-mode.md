@@ -6,9 +6,9 @@ Research mode is an optional route inside Discovery. It runs on the existing Han
 
 ```mermaid
 flowchart TD
-    I[Task intake] --> R{Research controller needed?}
+    I[Task intake] --> R{Research mode explicitly selected?}
     R -->|No: direct check or routine task| G[Existing Handover task graph]
-    R -->|Yes: the task asks to prove or refute an open technical claim,<br/>the task explicitly continues prior research,<br/>or a cross-run research graph already exists for the target| C[Route controller]
+    R -->|Yes: explicitly selected; a firing trigger is a suggestion the router records<br/>and asks about at Stage 1: the task asks to prove or refute an open technical claim,<br/>the task explicitly continues prior research,<br/>or a cross-run research graph already exists for the target| C[Route controller]
     C --> A[Existing skills propose up to 3 distinct routes]
     A --> T[Write test contracts with outcome-to-action branches]
     T --> S[Select a feasible, target-relevant, discriminating test]

@@ -26,7 +26,11 @@ Eval 4: routing records. The missed-trigger record names a prove-an-open-
   record routes a one-shot task to the ordinary workflow and never names
   Research mode. The build-ticket record routes a lake-build task for
   theorem uniform_mass_gap to the ordinary workflow and never names
-  Research mode.
+  Research mode. The flowcharts in docs/research-mode.md and
+  skills/handover/references/research-mode.md state explicit opt-in: each
+  diagram contains explicit-selection wording with a firing trigger as a
+  suggestion the router records and asks about at Stage 1, and neither
+  diagram uses a firing trigger as the decision to start.
 Eval 5: static checks pass on the edited skill files: check-frontmatter.sh
   and check-loader.sh exit 0.
 """
@@ -113,6 +117,26 @@ def main():
                          "Expected route: ordinary workflow" in build_ticket))
     results.append(check("eval4 build ticket never names Research mode as the route",
                          "Routed mode: Research mode" not in build_ticket))
+
+    # Eval 4: flowcharts state explicit opt-in (U5 follow-up).
+    def mermaid_block(path):
+        text = Path(path).read_text()
+        start = text.index("```mermaid")
+        end = text.index("```", start + len("```mermaid"))
+        return text[start:end]
+
+    flowchart_ok = True
+    flowchart_detail = ""
+    for rel in ("docs/research-mode.md", "skills/handover/references/research-mode.md"):
+        block = mermaid_block(ROOT / rel)
+        ok_file = ("explicitly selected" in block
+                   and "suggestion" in block
+                   and "Yes: the task asks to prove or refute" not in block)
+        if not ok_file:
+            flowchart_ok = False
+            flowchart_detail += f"{rel} diagram does not state explicit opt-in; "
+    results.append(check("eval4 flowcharts state explicit opt-in",
+                         flowchart_ok, flowchart_detail.strip()))
 
     # Eval 5: static checks on the edited skill files.
     for script in ("check-frontmatter.sh", "check-loader.sh"):
