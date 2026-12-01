@@ -76,9 +76,13 @@ Use these exact statuses. Never collapse them into one confidence score. Never u
 
 ## Stall, reframe, stop
 
-- After two passes with no change to any blocking obligation, the next pass must take a different route or produce a dead-end report.
+- Research mode runs at most 6 passes in total: 2 passes per route across at most 3 routes. At 6 passes a dead-end report is mandatory, and no further pass runs.
+- Record the total pass count in `researchPasses`, a non-negative integer counting every pass in Research mode. Record the dead-end report in `deadEndReport`, a non-empty string naming what stopped.
+- After two passes with no progress, the next pass must take a different route or produce a dead-end report.
+- Progress that resets the stall counter is only one of these two things: a blocking obligation reaching a new terminal settled state (formally proved or refuted within scope), or a new route opening with a discriminating test. A cosmetic status change does not reset the counter: moving an obligation from unverified to bounded probe, or any other non-terminal transition, is not progress.
 - A dead-end report names what stopped, the true status of every obligation, what was tried, and what would unblock it.
 - A justified stop is a good result. More generated lemmas or hypotheses are not evidence of better reasoning.
+- The checker cannot prove from the graph alone that a counter reset was legitimate, because the graph holds no obligation history. The reset rule is a coordinator rule. The checker audits it through the cap and the reframe record: it fails a graph that records more than 6 passes with no dead-end report, and it fails a graph with 2 or more passes without progress and no reframeOrStop record.
 
 ## Resume
 
@@ -107,5 +111,5 @@ Use these exact statuses. Never collapse them into one confidence score. Never u
 
 ## Checker
 
-- scripts/check-research-mode.py checks a research graph file after the run. It checks the target, obligation links, test contracts, route count, stall records, resume status, and Lean sorry rules where Lean units exist. When `targetComplete` is true it also checks that every blocking obligation is settled and that `target.settlement` names each obligation's terminal state with a matching kind; a missing or mismatched settlement record fails.
+- scripts/check-research-mode.py checks a research graph file after the run. It checks the target, obligation links, test contracts, route count, stall records, resume status, and Lean sorry rules where Lean units exist. It also checks the 6-pass ceiling: a graph recording more than 6 passes with no dead-end report fails. When `targetComplete` is true it also checks that every blocking obligation is settled and that `target.settlement` names each obligation's terminal state with a matching kind; a missing or mismatched settlement record fails.
 - The checker is deterministic. It runs on the file, not on the model's account of the run.

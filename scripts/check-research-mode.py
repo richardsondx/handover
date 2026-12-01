@@ -24,7 +24,15 @@ Checks:
     least 3 outcomes including inconclusive and execution error, and
     its actions are not all identical.
   6 stall: passesWithoutObligationChange of 2 or more requires a
-    reframeOrStop record.
+    reframeOrStop record. Progress that resets that counter is only a
+    blocking obligation reaching a new terminal settled state (formally
+    proved or refuted within scope) or a new route opening with a
+    discriminating test; a cosmetic status change does not reset it.
+    The graph holds no obligation history, so the checker cannot prove
+    a reset was legitimate: the reset rule is a coordinator rule the
+    checker audits through the cap and the reframe record. The cap:
+    researchPasses above 6 requires a non-empty deadEndReport naming
+    what stopped.
   7 resume: a priorRunStatus, when present, carries a status from the
     fixed vocabulary, and an interrupted prior run names its
     interrupted units.
@@ -242,11 +250,19 @@ def check_tests(graph, route_ids, checks):
 
 def check_stall(graph, checks):
     passes = graph.get("passesWithoutObligationChange", 0)
-    if not isinstance(passes, int) or passes < 0:
+    if not isinstance(passes, int) or isinstance(passes, bool) or passes < 0:
         fail(checks, "stall", "passesWithoutObligationChange is not a non-negative integer")
         return
     if passes >= 2 and not (isinstance(graph.get("reframeOrStop"), str) and graph["reframeOrStop"].strip()):
         fail(checks, "stall", "two passes changed no blocking obligation and no reframeOrStop record exists")
+    total = graph.get("researchPasses")
+    if total is None:
+        return
+    if not isinstance(total, int) or isinstance(total, bool) or total < 0:
+        fail(checks, "stall", "researchPasses is not a non-negative integer")
+        return
+    if total > 6 and not (isinstance(graph.get("deadEndReport"), str) and graph["deadEndReport"].strip()):
+        fail(checks, "stall", "researchPasses is over the 6-pass ceiling and no deadEndReport exists")
 
 
 def check_resume(graph, checks):

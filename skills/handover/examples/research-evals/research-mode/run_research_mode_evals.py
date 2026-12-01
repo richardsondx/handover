@@ -5,16 +5,18 @@ Run from the repo root: python3 skills/handover/examples/research-evals/research
 Exit 0 only when all evals pass. Never relax a predicate to pass. Stdlib
 plus jsonschema (already used by scripts/check-handover.sh).
 
-Eval 1: the checker accepts all three valid fixtures (Yang-Mills ledger with
+Eval 1: the checker accepts all four valid fixtures (Yang-Mills ledger with
   the coupling lemma formally proved as a side result and the spectral-gap
   obligation unverified; a conditional Lean unit with an axiom audit; a
   refuted target whose blocking obligations are all refuted within
-  scope with a matching settlement record).
+  scope with a matching settlement record; a 6-pass graph with a
+  dead-end report present).
 Eval 2: the checker rejects every broken fixture: false completion,
   sorry recorded as formally proved, a test whose outcomes all lead to the same
   action, a dependency cycle, a stall with no reframe record, an
   interrupted resume with no interrupted units, a side result cited
-  as obligation evidence, and an off-enum status.
+  as obligation evidence, an off-enum status, and a stall past the
+  6-pass ceiling with no dead-end report.
 Eval 3: the valid Yang-Mills fixture validates against the researchGraph
   definition in skills/handover/handover-schema.json.
 Eval 4: routing records. The missed-trigger record names a prove-an-open-
@@ -35,7 +37,7 @@ ROOT = HERE.parents[4]
 CHECKER = ROOT / "scripts" / "check-research-mode.py"
 FIXTURES = HERE / "fixtures"
 
-VALID = ["valid-yang-mills.json", "valid-lean-conditional.json", "valid-refuted-target.json"]
+VALID = ["valid-yang-mills.json", "valid-lean-conditional.json", "valid-refuted-target.json", "valid-stall-capped.json"]
 BROKEN = [
     "broken-false-complete.json",
     "broken-sorry-proved.json",
@@ -45,6 +47,7 @@ BROKEN = [
     "broken-resume-interrupted.json",
     "broken-side-result-closes.json",
     "broken-off-enum-status.json",
+    "broken-stall-cap.json",
 ]
 
 

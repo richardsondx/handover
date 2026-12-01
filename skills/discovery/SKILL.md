@@ -107,7 +107,7 @@ The record is the research graph. It holds the frozen target, the blocking oblig
 
 ### Stall rule
 
-After two passes with no change to any blocking obligation, the next pass must take a different route or produce a dead-end report. Do not run a third pass on the same route with the same test.
+After two passes with no progress, the next pass must take a different route or produce a dead-end report. Do not run a third pass on the same route with the same test. Progress means only a blocking obligation reaching a terminal settled state (formally proved or refuted within scope) or a new route opening with a discriminating test. Any other status change, such as unverified to bounded probe, does not reset the count. Research mode stops at 6 passes in total (2 per route across at most 3 routes); at 6 passes a dead-end report is mandatory.
 
 ### Resume rule
 
