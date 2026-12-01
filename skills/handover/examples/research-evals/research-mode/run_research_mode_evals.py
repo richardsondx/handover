@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Research-mode evals for Handover.
+
+Run from the repo root: python3 skills/handover/examples/research-evals/research-mode/run_research_mode_evals.py
+Exit 0 only when all evals pass. Never relax a predicate to pass. Stdlib
+plus jsonschema (already used by scripts/check-handover.sh).
+
+Eval 1: the checker accepts both valid fixtures (Yang-Mills ledger with
+  the coupling lemma proved as a side result and the spectral-gap
+  obligation open; a conditional Lean unit with an axiom audit).
+Eval 2: the checker rejects every broken fixture: false completion,
+  sorry recorded as proved, a test whose outcomes all lead to the same
+  action, a dependency cycle, a stall with no reframe record, an
+  interrupted resume with no interrupted units, and a side result cited
+  as obligation evidence.
+Eval 3: the valid Yang-Mills fixture validates against the researchGraph
+  definition in skills/handover/handover-schema.json.
+Eval 4: routing records. The missed-trigger record names a prove-an-open-
+  claim task, the trigger that fired, and Research mode as the expected
+  route. The false-routing record routes a one-shot task to the ordinary
+  workflow and never names Research mode.
+Eval 5: static checks pass on the edited skill files: check-frontmatter.sh
+  and check-loader.sh exit 0.
+"""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[4]
+CHECKER = ROOT / "scripts" / "check-research-mode.py"
+FIXTURES = HERE / "fixtures"
+
+VALID = ["valid-yang-mills.json", "valid-lean-conditional.json"]
+BROKEN = [
+    "broken-false-complete.json",
+    "broken-sorry-proved.json",
+    "broken-test-no-branch.json",
+    "broken-dependency-cycle.json",
+    "broken-stall-no-reframe.json",
+    "broken-resume-interrupted.json",
+    "broken-side-result-closes.json",
+]
+
+
+def run(cmd, cwd=None):
+    proc = subprocess.run(cmd, cwd=cwd or ROOT, capture_output=True, text=True)
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+def check(name, ok, detail=""):
+    print(("PASS " if ok else "FAIL ") + name + (f": {detail}" if detail and not ok else ""))
+    return ok
+
+
+def main():
+    results = []
+
+    # Eval 1: valid fixtures pass.
+    for name in VALID:
+        code, out = run([sys.executable, str(CHECKER), str(FIXTURES / name)])
+        results.append(check(f"eval1 valid {name}", code == 0, out.strip()))
+
+    # Eval 2: broken fixtures fail.
+    for name in BROKEN:
+        code, out = run([sys.executable, str(CHECKER), str(FIXTURES / name)])
+        results.append(check(f"eval2 broken {name}", code != 0, out.strip() or "checker exited 0"))
+
+    # Eval 3: valid fixture validates against the schema.
+    try:
+        from jsonschema import Draft202012Validator
+        schema_doc = json.loads((ROOT / "skills/handover/handover-schema.json").read_text())
+        wrapper = {"$schema": schema_doc.get("$schema", "https://json-schema.org/draft/2020-12/schema"),
+                   "$defs": schema_doc["$defs"], "$ref": "#/$defs/researchGraph"}
+        graph = json.loads((FIXTURES / "valid-yang-mills.json").read_text())
+        errors = list(Draft202012Validator(wrapper).iter_errors(graph))
+        results.append(check("eval3 schema valid-yang-mills", not errors,
+                             "; ".join(e.message for e in errors)))
+        bad = json.loads((FIXTURES / "broken-false-complete.json").read_text())
+        bad["obligations"][0]["status"] = "not a status"
+        errors = list(Draft202012Validator(wrapper).iter_errors(bad))
+        results.append(check("eval3 schema rejects bad status", bool(errors)))
+    except ImportError:
+        results.append(check("eval3 jsonschema available", False, "jsonschema is not installed"))
+
+    # Eval 4: routing records.
+    missed = (HERE / "routing-missed-trigger.md").read_text()
+    results.append(check("eval4 missed trigger names the prove-claim trigger",
+                         "prove or refute an open technical claim" in missed))
+    results.append(check("eval4 missed trigger expects Research mode",
+                         "Expected route: Research mode" in missed))
+    false_route = (HERE / "routing-false-routing.md").read_text()
+    results.append(check("eval4 false routing stays ordinary",
+                         "Expected route: ordinary workflow" in false_route))
+    results.append(check("eval4 false routing never names Research mode as the route",
+                         "Routed mode: Research mode" not in false_route))
+
+    # Eval 5: static checks on the edited skill files.
+    for script in ("check-frontmatter.sh", "check-loader.sh"):
+        code, out = run(["sh", f"scripts/{script}"])
+        results.append(check(f"eval5 {script}", code == 0, out.strip()[-300:]))
+
+    failed = results.count(False)
+    print(f"{len(results) - failed} of {len(results)} research-mode eval checks pass")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
