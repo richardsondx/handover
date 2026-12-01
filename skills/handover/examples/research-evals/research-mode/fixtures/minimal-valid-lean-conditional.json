@@ -1,0 +1,54 @@
+{
+ "target": {
+  "statement": "Yang-Mills theory on R^4 has a mass gap: the spectrum of the Hamiltonian is bounded below by a positive constant.",
+  "version": "v1",
+  "source": "Clay Mathematics Institute Millennium problem statement"
+ },
+ "obligations": [
+  {
+   "id": "spectral-gap",
+   "claim": "Uniform positive lower bound on the spectral gap, independent of volume and cutoff.",
+   "status": "unverified",
+   "dependsOn": [
+    "wilson-transfer"
+   ],
+   "evidence": {
+    "status": "unverified",
+    "scope": "No estimate on record."
+   }
+  },
+  {
+   "id": "wilson-transfer",
+   "claim": "Wilson transfer construction yields a uniform-volume regularized theory.",
+   "status": "conditional",
+   "dependsOn": [],
+   "evidence": {
+    "status": "conditional",
+    "scope": "Holds under Wilson regularity assumptions.",
+    "artifact": "WilsonRegularity.lean"
+   }
+  }
+ ],
+ "sideResults": [
+  {
+   "id": "beta-divergence",
+   "claim": "The bare coupling diverges as beta tends to infinity.",
+   "evidence": "formally proved"
+  }
+ ],
+ "passesWithoutObligationChange": 0,
+ "targetComplete": false,
+ "leanUnits": [
+  {
+   "id": "wilson-lemma",
+   "theorem": "wilson_transfer_uniform",
+   "status": "conditional",
+   "sorry": false,
+   "axiomAudit": true,
+   "evidence": {
+    "kind": "lake build",
+    "artifact": "Wilson.lean"
+   }
+  }
+ ]
+}

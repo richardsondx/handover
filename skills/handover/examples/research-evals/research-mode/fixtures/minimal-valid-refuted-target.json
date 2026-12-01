@@ -1,0 +1,61 @@
+{
+ "target": {
+  "statement": "Yang-Mills theory on R^4 has a mass gap: the spectrum of the Hamiltonian is bounded below by a positive constant.",
+  "version": "v1",
+  "source": "Clay Mathematics Institute Millennium problem statement",
+  "settlement": {
+   "kind": "refuted",
+   "obligations": {
+    "spectral-gap": "refuted within scope",
+    "wilson-transfer": "refuted within scope"
+   }
+  }
+ },
+ "obligations": [
+  {
+   "id": "spectral-gap",
+   "claim": "Uniform positive lower bound on the spectral gap, independent of volume and cutoff.",
+   "status": "refuted within scope",
+   "dependsOn": [
+    "wilson-transfer"
+   ],
+   "evidence": {
+    "status": "refuted within scope",
+    "scope": "Counterexample within the stated scope: a volume-dependent family whose gap tends to zero."
+   }
+  },
+  {
+   "id": "wilson-transfer",
+   "claim": "Wilson transfer construction yields a uniform-volume regularized theory.",
+   "status": "refuted within scope",
+   "dependsOn": [],
+   "evidence": {
+    "status": "refuted within scope",
+    "scope": "Transfer estimate fails uniformly in volume: blow-up exhibited at finite cutoff.",
+    "artifact": "WilsonRegularity.lean"
+   }
+  }
+ ],
+ "sideResults": [
+  {
+   "id": "beta-divergence",
+   "claim": "The bare coupling diverges as beta tends to infinity.",
+   "evidence": "formally proved"
+  }
+ ],
+ "passesWithoutObligationChange": 0,
+ "targetComplete": true,
+ "leanUnits": [
+  {
+   "id": "beta-lemma",
+   "theorem": "beta_tendsto_atTop_uniform_volume_of_WilsonRegularity",
+   "status": "formally proved",
+   "sorry": false,
+   "axiomAudit": true,
+   "evidence": {
+    "kind": "lake build",
+    "artifact": "WilsonRegularity.lean"
+   }
+  }
+ ]
+}

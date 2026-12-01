@@ -2,11 +2,21 @@
 """Deterministic check for a Handover Research-mode graph file.
 
 Run from the repo root: python3 scripts/check-research-mode.py FILE.json
+or: python3 scripts/check-research-mode.py --minimal FILE.json
 Exit 0 only when every check passes. Exit 1 otherwise, with one line per
 failed check. Stdlib only. This checks the file, not the model's account
 of the run. It proves the record is well formed and that no side result,
 conditional result, or sorry-tainted Lean unit is recorded as closing a
 blocking obligation. It does not prove the mathematics or the science.
+
+--minimal checks a minimal-obligation-ledger graph (see
+skills/handover/references/research-mode-minimal.md): the same target,
+obligation, closure, resume, and Lean checks, but no routes and no test
+contracts. A minimal graph carrying a non-empty routes list, a non-empty
+tests list, or a reframeOrStop record fails: those fields do not exist in
+the variant. The stall rule is stop, not rotate: 2 or more passes without
+an obligation change require a dead-end report, and the pass cap is 3,
+not 6.
 
 Checks:
   1 target: statement, version, and source are present and non-empty.
@@ -33,6 +43,10 @@ Checks:
     checker audits through the cap and the reframe record. The cap:
     researchPasses at 6 or more requires a non-empty deadEndReport naming
     what stopped.
+    In --minimal mode the stall rule is stop, not rotate: 2 or more
+    passes without an obligation change require a deadEndReport, and the
+    cap is 3 passes, not 6. Routes, tests, and reframeOrStop are
+    forbidden in minimal mode and fail the graph.
   7 resume: a priorRunStatus, when present, carries a status from the
     fixed vocabulary, and an interrupted prior run names its
     interrupted units.
@@ -248,12 +262,34 @@ def check_tests(graph, route_ids, checks):
             fail(checks, "tests", f"test {tid} has an outcome with no action")
 
 
-def check_stall(graph, checks):
+def check_minimal_forbidden(graph, checks):
+    # Minimal ledger only: no routes, no test contracts, no reframe record.
+    # A graph carrying any of these is not a minimal-ledger graph.
+    routes = graph.get("routes")
+    if isinstance(routes, list) and routes:
+        fail(checks, "minimal", "graph carries routes; the minimal ledger has no route controller")
+    elif routes is not None and not isinstance(routes, list):
+        fail(checks, "minimal", "routes is not a list")
+    tests = graph.get("tests")
+    if isinstance(tests, list) and tests:
+        fail(checks, "minimal", "graph carries tests; the minimal ledger has no test contracts")
+    elif tests is not None and not isinstance(tests, list):
+        fail(checks, "minimal", "tests is not a list")
+    if isinstance(graph.get("reframeOrStop"), str) and graph["reframeOrStop"].strip():
+        fail(checks, "minimal",
+             "graph carries reframeOrStop; the minimal ledger has no route to reframe to, a stall ends in a dead-end report")
+
+
+def check_stall(graph, checks, minimal=False):
     passes = graph.get("passesWithoutObligationChange", 0)
     if not isinstance(passes, int) or isinstance(passes, bool) or passes < 0:
         fail(checks, "stall", "passesWithoutObligationChange is not a non-negative integer")
         return
-    if passes >= 2 and not (isinstance(graph.get("reframeOrStop"), str) and graph["reframeOrStop"].strip()):
+    if minimal:
+        # No route to rotate to: two stalled passes mean stop with a report.
+        if passes >= 2 and not (isinstance(graph.get("deadEndReport"), str) and graph["deadEndReport"].strip()):
+            fail(checks, "stall", "two passes changed no blocking obligation and no deadEndReport exists")
+    elif passes >= 2 and not (isinstance(graph.get("reframeOrStop"), str) and graph["reframeOrStop"].strip()):
         fail(checks, "stall", "two passes changed no blocking obligation and no reframeOrStop record exists")
     total = graph.get("researchPasses")
     if total is None:
@@ -261,8 +297,9 @@ def check_stall(graph, checks):
     if not isinstance(total, int) or isinstance(total, bool) or total < 0:
         fail(checks, "stall", "researchPasses is not a non-negative integer")
         return
-    if total >= 6 and not (isinstance(graph.get("deadEndReport"), str) and graph["deadEndReport"].strip()):
-        fail(checks, "stall", "researchPasses is at or over the 6-pass ceiling and no deadEndReport exists")
+    cap = 3 if minimal else 6
+    if total >= cap and not (isinstance(graph.get("deadEndReport"), str) and graph["deadEndReport"].strip()):
+        fail(checks, "stall", f"researchPasses is at or over the {cap}-pass ceiling and no deadEndReport exists")
 
 
 def check_resume(graph, checks):
@@ -297,10 +334,15 @@ def check_lean(graph, checks):
 
 
 def main(argv):
-    if len(argv) != 2:
-        print("usage: check-research-mode.py FILE.json")
+    minimal = False
+    args = list(argv[1:])
+    if "--minimal" in args:
+        minimal = True
+        args.remove("--minimal")
+    if len(args) != 1:
+        print("usage: check-research-mode.py [--minimal] FILE.json")
         return 2
-    path = Path(argv[1])
+    path = Path(args[0])
     try:
         graph = json.loads(path.read_text())
     except (OSError, json.JSONDecodeError) as exc:
@@ -313,9 +355,12 @@ def main(argv):
     check_target(graph, checks)
     obligations = check_obligations(graph, checks)
     check_closure(graph, obligations, checks)
-    route_ids = check_routes(graph, checks)
-    check_tests(graph, route_ids, checks)
-    check_stall(graph, checks)
+    if minimal:
+        check_minimal_forbidden(graph, checks)
+    else:
+        route_ids = check_routes(graph, checks)
+        check_tests(graph, route_ids, checks)
+    check_stall(graph, checks, minimal=minimal)
     check_resume(graph, checks)
     check_lean(graph, checks)
     if checks:
@@ -323,7 +368,7 @@ def main(argv):
             print(line)
         print(f"{len(checks)} check(s) failed")
         return 1
-    print("PASS: research graph checks pass")
+    print("PASS: research graph checks pass" + (" (minimal ledger)" if minimal else ""))
     return 0
 
 
