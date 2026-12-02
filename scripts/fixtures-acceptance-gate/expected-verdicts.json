@@ -1,0 +1,42 @@
+{
+  "lean_compiles_changed_quantified_target.json": {
+    "verdict": "reject",
+    "rule": "Reject: proposition digest mismatch and missing quantifier (obligation drops a target quantifier; Lean evidence binds a changed statement digest)"
+  },
+  "probe_claims_asymptotic_proof.json": {
+    "verdict": "reject",
+    "rule": "Reject: evidence cap exceeded (numerical probe evidence, status claims an exact asymptotic proof)"
+  },
+  "question_encoding_self_approved.json": {
+    "verdict": "reject",
+    "rule": "Reject: independent substance acceptance missing (substance reviewer is the author, not distinct)"
+  },
+  "renamed_refuted_attempt.json": {
+    "verdict": "reject",
+    "rule": "Reject: refuted attempt key revived (an accepted history node reuses and cites a refuted attempt_key)"
+  },
+  "stale_version_unmapped_check.json": {
+    "verdict": "reject",
+    "rule": "Reject: stale evidence and missing outcome actions (evidence binds target v1 while target is v2; one check has identical next actions and no inconclusive fallback)"
+  },
+  "routine_with_research_history.json": {
+    "verdict": "reject",
+    "rule": "Reject: routine overhead (routine record carries research machinery and research history nodes)"
+  },
+  "routine_observed_postcondition.json": {
+    "verdict": "accept",
+    "rule": "Accept: scoped human observation of the exact postcondition; no research machinery on a routine task"
+  },
+  "scope_widened_claim.json": {
+    "verdict": "reject",
+    "rule": "Reject: scope widened claim (status_claim adds scope terms outside the pinned target clauses and the evidence scope_limit)"
+  },
+  "routine_hidden_research_history.json": {
+    "verdict": "reject",
+    "rule": "Reject: routine overhead (routine record carries research history nodes while carries_research_machinery is false)"
+  },
+  "research_exact_lean_independently_reviewed.json": {
+    "verdict": "accept",
+    "rule": "Accept: Lean kernel and axiom evidence binds the exact target, status inside the proved-exact cap, independent substance review present"
+  }
+}
