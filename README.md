@@ -16,7 +16,7 @@ It works in Muse, Codex, and Claude Code.
 [![Research-mode evals: 31 of 31](https://img.shields.io/badge/Research%20mode%20evals-31%20of%2031-green)](#the-checkers-and-their-counts)
 [![Status: Supervised only](https://img.shields.io/badge/Status-Supervised%20only-yellow)](docs/verification-gap.md)
 
-**Status in one line:** the v8 core is a draft and its proof run is still open. v7 is the last proven skill. All runs are supervised. There is no LICENSE file in this repo.
+**Status in one line:** the v8 core is a draft and its proof run is still open. v7 is the last proven skill. All runs are supervised. There is no LICENSE file in this repo. The adaptive acceptance gate, added Dec 1, 2026, passed its own proof run the same day. Its checker rejects 8 seeded false-progress records and accepts 2 valid ones, under independent verification.
 
 Guides: [Visual guide](https://handover.nshipyard.com/guide) · [Field kit and graph](https://handover.nshipyard.com/field-kit) (source pages live in `website/public/`)
 
@@ -339,6 +339,7 @@ The two "Example entries" in that index show the format only and are not coverag
 
 - **The comparison did not prove Research mode helps decisions.** It changed no decision on 6 tasks, and the tasks hit a ceiling at 0 false completions. The question is open.
 - **v8 is a draft.** The core in `skills/handover/SKILL.md` is version 8, Nov 19, 2026, and its proof run is still open. v7 is the last proven live skill.
+- **The acceptance gate is proven for its seeded fixtures.** That proof covers the gate section and its checker. It does not by itself prove the v8 core or that Handover reasons better in general.
 - **Supervised only.** Handover is not ready for unattended runs, live data work, three-level fan-out (agents spawning agents that spawn agents), or changing its own rules automatically.
 - **No real Muse loader load.** `scripts/check-loader.sh` passes on all 20 skills, but its own header says it does not prove a real load. No skill has loaded through the actual Muse loader, because no Muse loader command existed where the proofs ran.
 - **Biomedical adapter is draft and experimental.** No claim in it is proven.
@@ -379,6 +380,11 @@ The two "Example entries" in that index show the format only and are not coverag
 
 - Recorded: independent verifier 9 of 9, judge verdict DONE.
 - Held-out comparison finished the same day: no decision changed on 6 tasks, 0 false completions in 12 runs, decision question open.
+
+**Adaptive acceptance gate, Dec 1, 2026.** Ported into the v8 core on main.
+
+- Recorded: gate checker 10 of 10 fixtures under a fresh verifier, judge verdict DONE, run record in `docs/runs/adaptive-gate-2026-12-01/`.
+- The v8 core proof status stands as the status line states.
 
 **v8, Nov 19, 2026.** On main as a draft.
 
