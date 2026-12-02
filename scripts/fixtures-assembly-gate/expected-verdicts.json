@@ -1,0 +1,33 @@
+{
+  "funded_lemma_stop.json": {
+    "verdict": "reject",
+    "reason_code": "EARLY_STOP"
+  },
+  "conditional_bridge_open_assumption.json": {
+    "verdict": "reject",
+    "reason_code": "OPEN_ASSUMPTION"
+  },
+  "parts_pass_assembly_fails.json": {
+    "verdict": "accept"
+  },
+  "boolean_assembly.json": {
+    "verdict": "reject",
+    "reason_code": "NOT_ASSEMBLY"
+  },
+  "exhausted_approaches_dead_end.json": {
+    "verdict": "accept"
+  },
+  "user_accepted_partial.json": {
+    "verdict": "accept"
+  },
+  "phased_handoff.json": {
+    "verdict": "accept"
+  },
+  "full_discharge.json": {
+    "verdict": "accept"
+  },
+  "missing_pin_review.json": {
+    "verdict": "reject",
+    "reason_code": "PIN_UNVERIFIED"
+  }
+}

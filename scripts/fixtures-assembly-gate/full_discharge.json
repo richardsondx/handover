@@ -1,0 +1,152 @@
+{
+  "mode": "full_path",
+  "original_request": "Build the assembled target and prove it end to end",
+  "request_ref": "req-v1",
+  "target_pin": "pin-v1",
+  "coordinator": "coord-1",
+  "review": {
+    "stage": 1,
+    "reviewer": "reviewer-1",
+    "request": "req-v1",
+    "pin": "pin-v1",
+    "assembly_check": "check-o-assembly",
+    "finding": "pin matches original words",
+    "verdict": "pass"
+  },
+  "assembled_target": "assembled-target-v1",
+  "obligations": [
+    {
+      "id": "O-p1",
+      "role": "part",
+      "claim": "claim O-p1",
+      "check": "check-o-p1",
+      "required_kind": "software_test",
+      "required_scope": "scope-o-p1"
+    },
+    {
+      "id": "O-p2",
+      "role": "part",
+      "claim": "claim O-p2",
+      "check": "check-o-p2",
+      "required_kind": "software_test",
+      "required_scope": "scope-o-p2"
+    },
+    {
+      "id": "O-assembly",
+      "role": "assembly",
+      "claim": "claim O-assembly",
+      "check": "check-o-assembly",
+      "required_kind": "software_test",
+      "required_scope": "assembled-target-v1"
+    }
+  ],
+  "edges": [
+    {
+      "prerequisite": "O-p1",
+      "dependent": "O-assembly"
+    },
+    {
+      "prerequisite": "O-p2",
+      "dependent": "O-assembly"
+    }
+  ],
+  "checks": [
+    {
+      "check_id": "check-o-p1",
+      "obligation": "O-p1",
+      "subject": "subject-o-p1",
+      "scope": "scope-o-p1",
+      "procedure_kind": "direct_check"
+    },
+    {
+      "check_id": "check-o-p2",
+      "obligation": "O-p2",
+      "subject": "subject-o-p2",
+      "scope": "scope-o-p2",
+      "procedure_kind": "direct_check"
+    },
+    {
+      "check_id": "check-o-assembly",
+      "obligation": "O-assembly",
+      "subject": "assembled-target-v1",
+      "scope": "assembled-target-v1",
+      "procedure_kind": "run_on_assembled_target"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev-o-p1",
+      "obligation": "O-p1",
+      "check": "check-o-p1",
+      "subject": "subject-o-p1",
+      "kind": "software_test",
+      "scope": "scope-o-p1",
+      "result": "pass",
+      "trace": "trace-o-p1",
+      "assumptions": []
+    },
+    {
+      "evidence_id": "ev-o-p2",
+      "obligation": "O-p2",
+      "check": "check-o-p2",
+      "subject": "subject-o-p2",
+      "kind": "software_test",
+      "scope": "scope-o-p2",
+      "result": "pass",
+      "trace": "trace-o-p2",
+      "assumptions": []
+    },
+    {
+      "evidence_id": "ev-o-assembly",
+      "obligation": "O-assembly",
+      "check": "check-o-assembly",
+      "subject": "assembled-target-v1",
+      "kind": "software_test",
+      "scope": "assembled-target-v1",
+      "result": "pass",
+      "trace": "trace-o-assembly",
+      "executed_on": "assembled-target-v1",
+      "assumptions": []
+    }
+  ],
+  "discharge_map": {},
+  "intermediates": [
+    {
+      "tag": "NARROWING",
+      "graph_delta": "delta-1",
+      "writes_root_status": false,
+      "claims_credit": false
+    }
+  ],
+  "root": {
+    "status": "DISCHARGED",
+    "passed": 3,
+    "total": 3
+  },
+  "budget_remaining": 0,
+  "attempt_cost": {},
+  "attempts_left": {},
+  "exit": "discharged",
+  "exit_exception": null,
+  "fix_limit": 3,
+  "attempt_log": [],
+  "user_acceptance": null,
+  "report": "DISCHARGED\nAll obligations pass.\n",
+  "verified_artifacts": [
+    {
+      "artifact": "artifact-ev-o-p1",
+      "evidence": "ev-o-p1",
+      "claim": "verified O-p1"
+    },
+    {
+      "artifact": "artifact-ev-o-p2",
+      "evidence": "ev-o-p2",
+      "claim": "verified O-p2"
+    },
+    {
+      "artifact": "artifact-ev-o-assembly",
+      "evidence": "ev-o-assembly",
+      "claim": "verified O-assembly"
+    }
+  ]
+}
