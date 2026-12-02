@@ -37,13 +37,13 @@ FINISH_ENV_KEYS = REQUIRED_ENV_KEYS + ("durationMs",)
 
 START_FIELDS = (
     "type", "seq", "prevHash", "runId", "testId", "author",
-    "specSha", "inputSha", "startedAt", "runnerVersion",
+    "specSha", "graphSpecSha", "inputSha", "startedAt", "runnerVersion",
     "isolationMode", "environment",
 )
 
 FINISH_FIELDS = (
     "type", "seq", "prevHash", "runId", "testId", "startSeq",
-    "specSha", "runnerOutputSha", "runnerOutput", "stderr",
+    "specSha", "graphSpecSha", "runnerOutputSha", "runnerOutput", "stderr",
     "finishedAt", "durationMs",
 )
 

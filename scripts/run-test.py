@@ -27,10 +27,15 @@ exits 3 without appending on any mismatch. This is the supervisor
 anchor: the supervisor launches the runner, reads the printed head,
 and holds it outside the log.
 
-On success the runner prints two lines:
+On success the runner prints three lines:
 
   RUNID <run id>
   HEAD <recordHash of the finish record>
+  RUNLOGREF <finish seq>:<finish recordHash>
+
+The graph's provenance record for this test carries runId and
+runLogRef exactly as printed here; the checker resolves them against
+the log.
 
 The runner exits 0 when the execution completed and was logged,
 whatever the test's own exit code was. A run and a pass are different
@@ -162,6 +167,12 @@ def main(argv=None):
     }
     spec_sha = pl.content_hash(frozen_spec)
     input_sha = pl.content_hash(input_hashes)
+    # The graph-form spec: the research graph's provenance record
+    # carries testSpec as {command: string, inputSha: string}. The
+    # runner derives that form from the frozen spec and freezes its
+    # hash too, so the checker can bind the graph record to this run.
+    graph_spec = {"command": " ".join(command), "inputSha": input_sha}
+    graph_spec_sha = pl.content_hash(graph_spec)
     run_id = uuid.uuid4().hex
     runner_version = pl.file_hash(Path(__file__).resolve())
 
@@ -169,7 +180,7 @@ def main(argv=None):
     start = pl.seal_record(key, {
         "type": "start", "seq": seq, "prevHash": head,
         "runId": run_id, "testId": args.test_id, "author": args.author,
-        "specSha": spec_sha, "inputSha": input_sha,
+        "specSha": spec_sha, "graphSpecSha": graph_spec_sha, "inputSha": input_sha,
         "startedAt": utc_now(), "runnerVersion": runner_version,
         "isolationMode": "tempdir",
         "environment": dict(base_environment(timeout_sec), cwd="<tempdir>"),
@@ -216,7 +227,7 @@ def main(argv=None):
     finish = pl.seal_record(key, {
         "type": "finish", "seq": seq + 1, "prevHash": start["recordHash"],
         "runId": run_id, "testId": args.test_id, "startSeq": seq,
-        "specSha": spec_sha,
+        "specSha": spec_sha, "graphSpecSha": graph_spec_sha,
         "runnerOutputSha": pl.content_hash(runner_output),
         "runnerOutput": runner_output,
         "stderr": stderr,
@@ -227,6 +238,7 @@ def main(argv=None):
     append_record(log_path, finish)
     print(f"RUNID {run_id}")
     print(f"HEAD {finish['recordHash']}")
+    print(f"RUNLOGREF {finish['seq']}:{finish['recordHash']}")
     return 0
 
 

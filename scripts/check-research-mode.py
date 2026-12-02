@@ -444,6 +444,94 @@ def check_run_log(records, key, expected_head, checks):
     return starts, finishes
 
 
+def executed_test_ids(graph):
+    """A test counts as executed when it carries "executed": true or
+    an "execution" object. Any other test is a contract only, and the
+    legacy path covers it."""
+    ids = []
+    for test in graph.get("tests", []):
+        if isinstance(test, dict) and isinstance(test.get("id"), str):
+            if test.get("executed") is True or isinstance(test.get("execution"), dict):
+                ids.append(test["id"])
+    return ids
+
+
+def check_strict_coverage(graph, starts, finishes, checks):
+    """Bind the graph to the verified run log, in both directions.
+
+    Forward: every executed test holds exactly one provenance record,
+    and that record resolves to a finish record whose start record
+    froze the same spec hash the graph carries, and whose output hash
+    equals the graph's runner output hash.
+    Reverse: every finish record in the log is bound by exactly one
+    graph record, so a logged run cannot hide from the graph.
+    V1 allows one finish record per test in a log."""
+    executed = executed_test_ids(graph)
+    records = graph.get("provenance")
+    if not isinstance(records, list):
+        records = []
+    by_test = {}
+    for rec in records:
+        if isinstance(rec, dict) and isinstance(rec.get("testId"), str):
+            by_test.setdefault(rec["testId"], []).append(rec)
+    finish_by_test = {}
+    for finish in finishes.values():
+        finish_by_test.setdefault(finish.get("testId"), []).append(finish)
+    for test_id, flist in finish_by_test.items():
+        if len(flist) > 1:
+            fail(checks, "provenance",
+                 f"run log holds {len(flist)} finish records for test {test_id!r}; v1 allows one attempt per test per log")
+    bound_runs = set()
+    for test_id in executed:
+        matches = by_test.get(test_id, [])
+        if not matches:
+            fail(checks, "provenance",
+                 f"test {test_id!r} is marked executed but has no provenance record")
+            continue
+        if len(matches) > 1:
+            fail(checks, "provenance",
+                 f"test {test_id!r} has {len(matches)} provenance records; exactly one may bind a run")
+            continue
+        rec = matches[0]
+        author = rec.get("author")
+        adjudicator = rec.get("adjudicator")
+        if isinstance(author, str) and isinstance(adjudicator, str) and author.strip() == adjudicator.strip():
+            fail(checks, "provenance",
+                 f"provenance record for {test_id!r}: author and adjudicator are the same identity {author!r}")
+        run_id = rec.get("runId")
+        finish = finishes.get(run_id) if isinstance(run_id, str) else None
+        if finish is None:
+            fail(checks, "provenance",
+                 f"provenance record for {test_id!r} names run {run_id!r}, which has no finish record in the run log")
+            continue
+        bound_runs.add(run_id)
+        start = starts.get(run_id)
+        if finish.get("testId") != test_id:
+            fail(checks, "provenance",
+                 f"provenance record for {test_id!r} binds a finish record for test {finish.get('testId')!r}")
+        if start is not None and rec.get("testSpecHash") != start.get("graphSpecSha"):
+            fail(checks, "provenance",
+                 f"provenance record for {test_id!r}: testSpecHash does not equal the graph spec hash frozen in the start record (spec changed after the run, or wrong run)")
+        if rec.get("runnerOutputHash") != finish.get("runnerOutputSha"):
+            fail(checks, "provenance",
+                 f"provenance record for {test_id!r}: runnerOutputHash does not equal the finish record output hash")
+        if isinstance(rec.get("runnerOutput"), dict) and pl.content_hash(rec["runnerOutput"]) != finish.get("runnerOutputSha"):
+            fail(checks, "provenance",
+                 f"provenance record for {test_id!r}: runnerOutput content does not match the finish record output")
+        expected_ref = f"{finish.get('seq')}:{finish.get('recordHash')}"
+        if rec.get("runLogRef") != expected_ref:
+            fail(checks, "provenance",
+                 f"provenance record for {test_id!r}: runLogRef {rec.get('runLogRef')!r} does not resolve to its finish record ({expected_ref!r})")
+    for rec in records:
+        if isinstance(rec, dict) and rec.get("runId") is not None and rec.get("testId") not in executed:
+            fail(checks, "provenance",
+                 f"provenance record for {rec.get('testId')!r} binds a run but the test is not marked executed")
+    for run_id, finish in finishes.items():
+        if run_id not in bound_runs:
+            fail(checks, "provenance",
+                 f"finish record for test {finish.get('testId')!r} (run {run_id!r}) has no graph provenance record; a logged run cannot hide from the graph")
+
+
 DEFINITION_KINDS = {"def", "structure", "class", "instance"}
 
 SANITY_LEMMA_KINDS = {"nontrivial-witness", "no-custom-axiom-or-opaque"}
@@ -591,11 +679,17 @@ def main(argv):
     check_stall(graph, checks)
     check_resume(graph, checks)
     check_provenance(graph, checks)
+    executed = executed_test_ids(graph)
     strict_records = None
+    if executed and run_log is None:
+        fail(checks, "provenance",
+             f"graph marks {len(executed)} test(s) executed ({', '.join(executed)}) but no --run-log was given; "
+             "an executed claim with no run log is a checker failure, not a gap in the run")
     if run_log is not None:
         key, strict_records = load_run_log(run_log, key_file, checks)
         if strict_records is not None:
-            check_run_log(strict_records, key, expected_head, checks)
+            starts, finishes = check_run_log(strict_records, key, expected_head, checks)
+            check_strict_coverage(graph, starts, finishes, checks)
     check_lean(graph, checks)
     if checks:
         for line in checks:
@@ -604,7 +698,8 @@ def main(argv):
         return 1
     print("PASS: research graph checks pass")
     if strict_records is not None:
-        print(f"PASS provenance: run log verified ({len(strict_records)} sealed record(s), head anchored)")
+        print(f"PASS provenance: {len(executed)} executed test(s) verified against the run log "
+              f"({len(strict_records)} sealed record(s), head anchored)")
     return 0
 
 

@@ -26,7 +26,7 @@ def start_record(seq=0, prev=pl.GENESIS_HASH):
     return {
         "type": "start", "seq": seq, "prevHash": prev,
         "runId": "run-1", "testId": "t1", "author": "author-1",
-        "specSha": "a" * 64, "inputSha": "b" * 64,
+        "specSha": "a" * 64, "graphSpecSha": "f" * 64, "inputSha": "b" * 64,
         "startedAt": "2026-12-02T00:00:00Z", "runnerVersion": "c" * 64,
         "isolationMode": "tempdir", "environment": dict(ENV_START),
     }
@@ -41,7 +41,7 @@ def finish_record(seq=1, prev="d" * 64):
     return {
         "type": "finish", "seq": seq, "prevHash": prev,
         "runId": "run-1", "testId": "t1", "startSeq": 0,
-        "specSha": "a" * 64, "runnerOutputSha": pl.content_hash(output),
+        "specSha": "a" * 64, "graphSpecSha": "f" * 64, "runnerOutputSha": pl.content_hash(output),
         "runnerOutput": output, "stderr": "",
         "finishedAt": "2026-12-02T00:00:01Z", "durationMs": 12,
     }
