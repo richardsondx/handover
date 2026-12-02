@@ -10,13 +10,13 @@ After you approve both, it runs with autonomy inside the approved envelope. A se
 
 It works in Muse, Codex, and Claude Code.
 
-[![Handover v8 draft](https://img.shields.io/badge/Core-v8%20draft-red)](skills/handover/SKILL.md)
-[![Last proven: v7](https://img.shields.io/badge/Last%20proven-v7-blue)](#version-history)
+[![Handover v8 proven](https://img.shields.io/badge/Core-v8%20proven-green)](skills/handover/SKILL.md)
+[![Last proven: v8](https://img.shields.io/badge/Last%20proven-v8-blue)](#version-history)
 [![Discovery: 19 skills](https://img.shields.io/badge/Discovery-19%20skills-orange)](#discovery-skills)
 [![Research-mode evals: 31 of 31](https://img.shields.io/badge/Research%20mode%20evals-31%20of%2031-green)](#the-checkers-and-their-counts)
 [![Status: Supervised only](https://img.shields.io/badge/Status-Supervised%20only-yellow)](docs/verification-gap.md)
 
-**Status in one line:** the v8 core is a draft and its proof run is still open. v7 is the last proven skill. All runs are supervised. There is no LICENSE file in this repo. The adaptive acceptance gate, added Dec 1, 2026, passed its own proof run the same day. Its checker rejects 8 seeded false-progress records and accepts 2 valid ones, under independent verification.
+**Status in one line:** the v8 core is proven. Its proof run passed on Dec 1, 2026, and the record sits in `docs/runs/v8-core-proof-2026-12-01/`. All runs are supervised. There is no LICENSE file in this repo. The adaptive acceptance gate, added Dec 1, 2026, passed its own proof run the same day. Its checker rejects 8 seeded false-progress records and accepts 2 valid ones, under independent verification.
 
 Guides: [Visual guide](https://handover.nshipyard.com/guide) · [Field kit and graph](https://handover.nshipyard.com/field-kit) (source pages live in `website/public/`)
 
@@ -338,7 +338,7 @@ The two "Example entries" in that index show the format only and are not coverag
 ## Honest limits
 
 - **The comparison did not prove Research mode helps decisions.** It changed no decision on 6 tasks, and the tasks hit a ceiling at 0 false completions. The question is open.
-- **v8 is a draft.** The core in `skills/handover/SKILL.md` is version 8, Nov 19, 2026, and its proof run is still open. v7 is the last proven live skill.
+- **v8 is proven.** The core in `skills/handover/SKILL.md` is version 8, Nov 19, 2026. Its proof run passed on Dec 1, 2026, under a fresh verifier and a fresh judge. The record sits in `docs/runs/v8-core-proof-2026-12-01/`.
 - **The acceptance gate is proven for its seeded fixtures.** That proof covers the gate section and its checker. It does not by itself prove the v8 core or that Handover reasons better in general.
 - **Supervised only.** Handover is not ready for unattended runs, live data work, three-level fan-out (agents spawning agents that spawn agents), or changing its own rules automatically.
 - **No real Muse loader load.** `scripts/check-loader.sh` passes on all 20 skills, but its own header says it does not prove a real load. No skill has loaded through the actual Muse loader, because no Muse loader command existed where the proofs ran.
@@ -381,6 +381,11 @@ The two "Example entries" in that index show the format only and are not coverag
 - Recorded: independent verifier 9 of 9, judge verdict DONE.
 - Held-out comparison finished the same day: no decision changed on 6 tasks, 0 false completions in 12 runs, decision question open.
 
+**v8 core proof, Dec 1, 2026.** A real task ran end to end under the v8 core text.
+
+- Recorded: fresh verifier passed every deterministic check, fresh judge ruled PASS.
+- The task published the acceptance gate run record and the README gate note.
+
 **Adaptive acceptance gate, Dec 1, 2026.** Ported into the v8 core on main.
 
 - Recorded: gate checker 10 of 10 fixtures under a fresh verifier, judge verdict DONE, run record in `docs/runs/adaptive-gate-2026-12-01/`.
@@ -390,7 +395,7 @@ The two "Example entries" in that index show the format only and are not coverag
 
 - Lean core of about 20 KB plus reference files loaded on demand (11 in `references/` today).
 - Adds `stage2-manifest-schema.json` and the `check-handover.sh` validator.
-- Proof run still open. v7 remains the last proven live skill.
+- Proof run passed Dec 1, 2026. v8 is the last proven live skill.
 
 **v7, Nov 16, 2026.** Changed only how Stage 1 and Stage 2 look in chat: card first, short bullets, Stage 2 shows only what changed. No safety rule changed.
 

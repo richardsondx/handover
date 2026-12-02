@@ -5,9 +5,9 @@ description: Turn a rough prompt into a full plan and orchestration, ask only th
 
 # Handover
 
-Version 8 (draft), Nov 19, 2026.
-Change in v8: lean core, references, tags, schemas v7. No safety rule changed in meaning. Proof run after this edit is still open. Until it passes, this version is a draft, not a proven skill.
-Change Dec 1, 2026: optional Research mode, with route and test records on the existing task graph, a deterministic router, and Lean and biomedical adapters. No safety rule changed. Proof run after this edit is still open.
+Version 8, Nov 19, 2026. Proven Dec 1, 2026.
+Change in v8: lean core, references, tags, schemas v7. No safety rule changed in meaning. Proof run passed Dec 1, 2026. The record sits in docs/runs/v8-core-proof-2026-12-01/.
+Change Dec 1, 2026: optional Research mode, with route and test records on the existing task graph, a deterministic router, and Lean and biomedical adapters. No safety rule changed. The v8 core proof run passed Dec 1, 2026.
 $2 hard cap per run. Supervised only. A field counts as covered only after its kit passes one real task proof.
 
 ## How to read this skill
