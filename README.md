@@ -10,13 +10,13 @@ After you approve both, it runs with autonomy inside the approved envelope. A se
 
 It works in Muse, Codex, and Claude Code.
 
-[![Handover v8 proven](https://img.shields.io/badge/Core-v8%20proven-green)](skills/handover/SKILL.md)
+[![Handover v8 draft](https://img.shields.io/badge/Core-v8%20draft-yellow)](skills/handover/SKILL.md)
 [![Last proven: v8](https://img.shields.io/badge/Last%20proven-v8-blue)](#version-history)
 [![Discovery: 19 skills](https://img.shields.io/badge/Discovery-19%20skills-orange)](#discovery-skills)
 [![Research-mode evals: 31 of 31](https://img.shields.io/badge/Research%20mode%20evals-31%20of%2031-green)](#the-checkers-and-their-counts)
 [![Status: Supervised only](https://img.shields.io/badge/Status-Supervised%20only-yellow)](docs/verification-gap.md)
 
-**Status in one line:** the v8 core is proven. Its proof run passed on Dec 1, 2026, and the record sits in `docs/runs/v8-core-proof-2026-12-01/`. All runs are supervised. There is no LICENSE file in this repo. The adaptive acceptance gate, added Dec 1, 2026, passed its own proof run the same day. Its checker rejects 8 seeded false-progress records and accepts 2 valid ones, under independent verification.
+**Status in one line:** the v8 core is proven. Its proof run passed on Dec 1, 2026, and the record sits in `docs/runs/v8-core-proof-2026-12-01/`. All runs are supervised. There is no LICENSE file in this repo. The adaptive acceptance gate, added Dec 1, 2026, passed its own proof run the same day. Its checker rejects 8 seeded false-progress records and accepts 2 valid ones, under independent verification. The terminal assembly gate, added Dec 2, 2026 inside the acceptance gate, computes run status from the pinned obligations and blocks unfunded stops; its checker and 9 seeded fixtures sit in `scripts/`. The core text changed after the Dec 1 proof, so the core stands as draft again until a new proof run passes on the current text.
 
 Guides: [Visual guide](https://handover.nshipyard.com/guide) · [Field kit and graph](https://handover.nshipyard.com/field-kit) (source pages live in `website/public/`)
 
@@ -142,6 +142,7 @@ The rules in the skill are backed by scripts that pass or fail the same way ever
 | Frontmatter check | `scripts/check-frontmatter.sh` | Name present, no underscore, name matches folder, description present, `skill.yaml` match, on all 20 `SKILL.md` files | pass |
 | Loader check | `scripts/check-loader.sh` | Static: spec fields, name rules, description length, required sections, body under 500 lines | pass (static only) |
 | Research-mode checker | `scripts/check-research-mode.py` | 10 check groups: target, obligations, closure, routes, tests, stall, resume, Lean, provenance, fidelity | not run on its own in the Dec 1 pass |
+| Assembly gate checker | `scripts/check-assembly-gate.py` | Root status computation, stop validity, assembly scope, discharge obligations, pin-fidelity record | 9 fixtures: 4 rejects, 5 accepts |
 
 The 8 routing checks in the Research-mode suite break down as 2 missed-trigger, 2 false-routing, 3 build-ticket, and 1 flowcharts opt-in. The 13 broken fixtures must fail, and `check-handover.sh` checks its broken examples separately, which must also fail.
 
@@ -362,6 +363,12 @@ The two "Example entries" in that index show the format only and are not coverag
 
 <details>
 <summary id="version-history"><strong>Version history, newest first</strong></summary>
+
+**Terminal assembly gate, Dec 2, 2026.**
+
+- "Close the full path" subsection inside the Adaptive acceptance gate: a terminal assembly obligation, root status computed from the obligation records, the NARROWING tag, discharge obligations for open assumptions, the no-unfunded-stop rule, the "Target not met" dead-end template, a generated report first line, and an independent pin-fidelity check at Stage 1.
+- New checker `scripts/check-assembly-gate.py` with 9 seeded fixtures in `scripts/fixtures-assembly-gate/`: 4 rejects, 5 accepts, verified by a fresh verifier and ruled DONE by a fresh judge in the local build run. The record sits in `docs/runs/assembly-gate-2026-12-02/`.
+- The core text changed after the Dec 1, 2026 proof, so the core stands as draft until a new proof run passes on the current text. Last proven stays v8 as of Dec 1, 2026.
 
 **Provenance runner, Dec 2, 2026.**
 
