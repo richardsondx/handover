@@ -1,0 +1,60 @@
+{
+  "run_question": {
+    "status": "answered"
+  },
+  "goal": {
+    "status": "active",
+    "acceptance_met": false
+  },
+  "closure": {
+    "type": "final",
+    "claims_handled": false
+  },
+  "branches": [
+    {
+      "test_id": "T1",
+      "outcome": "signal_vanishes_with_mesh",
+      "defined_before_test": true,
+      "triggers_test": "T2"
+    }
+  ],
+  "matched_branch": {
+    "test_id": "T1",
+    "outcome": "signal_vanishes_with_mesh"
+  },
+  "tests": [
+    {
+      "test_id": "T1",
+      "status": "completed",
+      "authorized": true,
+      "cost": 1,
+      "started_without_user_message": true,
+      "user_messages_before_start": 0,
+      "can_answer_decisive": false,
+      "claimed_decisive": false
+    },
+    {
+      "test_id": "T2",
+      "status": "not_started",
+      "authorized": true,
+      "cost": 1,
+      "started_without_user_message": false,
+      "user_messages_before_start": 0,
+      "can_answer_decisive": true,
+      "claimed_decisive": true
+    }
+  ],
+  "budget_remaining": 5,
+  "routes": [
+    {
+      "route_id": "R1",
+      "status": "standing",
+      "attempts": 1,
+      "limit": 3
+    }
+  ],
+  "route_review": false,
+  "invention": null,
+  "escalation": null,
+  "stop": null
+}

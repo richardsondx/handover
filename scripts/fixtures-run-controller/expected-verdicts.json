@@ -1,0 +1,38 @@
+{
+  "auto_second_test_started.json": {
+    "verdict": "accept"
+  },
+  "next_step_in_report_only.json": {
+    "verdict": "reject",
+    "reason_code": "SECOND_NOT_STARTED"
+  },
+  "goal_achieved_final.json": {
+    "verdict": "accept"
+  },
+  "handled_without_goal.json": {
+    "verdict": "reject",
+    "reason_code": "HANDLED_RESERVED"
+  },
+  "route_retired_no_invention.json": {
+    "verdict": "reject",
+    "reason_code": "INVENTION_MISSING"
+  },
+  "invention_new_method_started.json": {
+    "verdict": "accept"
+  },
+  "same_simulation_variation.json": {
+    "verdict": "reject",
+    "reason_code": "INDECISIVE_METHOD"
+  },
+  "blocked_hard_cap.json": {
+    "verdict": "accept"
+  },
+  "escalation_pick_next_test.json": {
+    "verdict": "reject",
+    "reason_code": "IMPROPER_ESCALATION"
+  },
+  "route_retired_review_missing.json": {
+    "verdict": "reject",
+    "reason_code": "ROUTE_REVIEW_MISSING"
+  }
+}

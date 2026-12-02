@@ -1,0 +1,50 @@
+{
+  "run_question": {
+    "status": "answered"
+  },
+  "goal": {
+    "status": "unresolved",
+    "acceptance_met": false
+  },
+  "closure": {
+    "type": "blocked_report",
+    "claims_handled": false
+  },
+  "branches": [],
+  "matched_branch": null,
+  "tests": [
+    {
+      "test_id": "T1",
+      "status": "completed",
+      "authorized": true,
+      "cost": 1,
+      "started_without_user_message": true,
+      "user_messages_before_start": 0,
+      "can_answer_decisive": false,
+      "claimed_decisive": false
+    }
+  ],
+  "budget_remaining": 5,
+  "routes": [
+    {
+      "route_id": "R1",
+      "status": "retired",
+      "attempts": 3,
+      "limit": 3
+    },
+    {
+      "route_id": "R2",
+      "status": "retired",
+      "attempts": 2,
+      "limit": 2
+    }
+  ],
+  "route_review": true,
+  "invention": null,
+  "escalation": null,
+  "stop": {
+    "kind": "no_viable_tests",
+    "next_test_cost": 1,
+    "permission_missing": false
+  }
+}

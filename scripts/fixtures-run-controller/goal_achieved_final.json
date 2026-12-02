@@ -1,0 +1,40 @@
+{
+  "run_question": {
+    "status": "answered"
+  },
+  "goal": {
+    "status": "achieved",
+    "acceptance_met": true
+  },
+  "closure": {
+    "type": "final",
+    "claims_handled": true
+  },
+  "branches": [],
+  "matched_branch": null,
+  "tests": [
+    {
+      "test_id": "T1",
+      "status": "completed",
+      "authorized": true,
+      "cost": 1,
+      "started_without_user_message": true,
+      "user_messages_before_start": 0,
+      "can_answer_decisive": false,
+      "claimed_decisive": false
+    }
+  ],
+  "budget_remaining": 5,
+  "routes": [
+    {
+      "route_id": "R1",
+      "status": "standing",
+      "attempts": 1,
+      "limit": 3
+    }
+  ],
+  "route_review": false,
+  "invention": null,
+  "escalation": null,
+  "stop": null
+}
