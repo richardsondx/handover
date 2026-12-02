@@ -5,7 +5,7 @@ description: Turn a rough prompt into a full plan and orchestration, ask only th
 
 # Handover
 
-Version 8, Nov 19, 2026. Proven Dec 1, 2026.
+Version 8, Nov 19, 2026. Proven Dec 1, 2026; edited Dec 2, 2026, draft pending a new proof run.
 Change in v8: lean core, references, tags, schemas v7. No safety rule changed in meaning. Proof run passed Dec 1, 2026. The record sits in docs/runs/v8-core-proof-2026-12-01/.
 Change Dec 1, 2026: optional Research mode, with route and test records on the existing task graph, a deterministic router, and Lean and biomedical adapters. No safety rule changed. The v8 core proof run passed Dec 1, 2026.
 $2 hard cap per run. Supervised only. A field counts as covered only after its kit passes one real task proof.
@@ -116,6 +116,50 @@ Record the environment and inputs for each result.
 Evidence binds only its recorded target version and digest.
 Bounded evidence stays bounded in every status claim.
 Conditional results stay conditional until assumptions are discharged.
+
+### Close the full path
+
+The checker for assembly records is scripts/check-assembly-gate.py.
+Run the checker on every run record before claiming a run status.
+Pin one terminal assembly obligation in every full-path graph.
+Run its check on the assembled target end to end.
+A conjunction of part checks does not count as assembly evidence.
+Compute root status from the obligation records.
+The coordinator never writes root status.
+Root status is DISCHARGED only under one rule.
+Every obligation must hold passing evidence.
+That evidence must match its pinned kind and scope.
+The assembly obligation counts in that rule.
+Otherwise root status is UNMET.
+Write UNMET with the discharged count, passed over total.
+Tag every intermediate result NARROWING.
+A NARROWING result may add obligations.
+A NARROWING result may simplify obligations.
+A NARROWING result cannot change root status.
+A NARROWING result cannot award credit.
+An undischarged assumption in any evidence record creates a discharge obligation.
+Add an edge from that discharge obligation into the assembly obligation.
+Dependent evidence stays conditional until discharge.
+A stop is invalid under the no-unfunded-stop rule.
+The rule applies while budget covers one attempt on the next open obligation.
+The rule applies while attempts remain on that obligation.
+One exception is a recorded fix-cap hit.
+One exception is a dead end after 3 distinct approaches.
+One exception is explicit user acceptance.
+Every non-success exit uses the dead-end template.
+Head that template "Target not met".
+Give that template a verified artifacts section.
+Verified artifacts hand over partial value.
+Verified artifacts upgrade no claim.
+Verified artifacts upgrade no root status.
+Generate the first line of the final report from the obligation record.
+Coordinator prose cannot soften that first line.
+Stage 1 of every full-path run includes an independent pin-fidelity check.
+A reviewer who is not the coordinator runs that check.
+The reviewer compares the pinned target against the user's original words.
+The reviewer compares the assembly check against the user's original words.
+The coordinator cannot self-certify the pin.
+Resolve every mismatch before the run leaves Stage 1.
 
 ### Status caps
 
