@@ -58,6 +58,127 @@ Registry: router/router-registry.md. Rules: router/router-rules-v02.md, router/r
 - Write one call line before each Discovery skill call: what it saw, which trigger fired, why this skill. A call without a line does not happen. [Harness-enforced: scripts/check-handover.sh checks call lines and handoff records after the run]
 - Record each handoff after the call, in that skill's own format. A handoff with a missing field is not complete. [Harness-enforced: scripts/check-handover.sh checks handoff records after the run]
 
+## Adaptive acceptance gate
+
+Pin the exact target before planning any work.
+The gate extends the existing router and research graph.
+The gate adds no parallel ledger.
+The gate adds no new skill.
+The checker for gate records is scripts/check-acceptance-gate.py.
+Its fixtures live in scripts/fixtures-acceptance-gate/.
+Run the checker on every gate record before claiming progress.
+
+### Obligation record
+
+Split the pinned target into obligations without weakening it.
+Each obligation record holds these fields:
+- obligation_id: one stable name for this obligation.
+- clause_id: the target clause this obligation covers.
+- exact_claim: the claim copied without weakening.
+- quantifiers: the quantifiers copied from that clause.
+- assumptions: the assumptions copied from that clause.
+- dependencies: the obligations this one needs first.
+The target record holds version, digest, and clauses.
+Copy clause fields from the pinned target record.
+Use an empty list for an explicitly unquantified clause.
+
+### Discriminating check
+
+Attach exactly one active check to each obligation.
+Each check names its method before it runs.
+Each check holds these fields:
+- check_id: one stable name for this check.
+- obligation_id: the obligation this check tests.
+- method: the method the check will run.
+- outcomes: every outcome mapped before the run.
+Each outcome holds result_predicate, effect, and next_action.
+Effects are proves, refutes, narrows, or inconclusive.
+Each outcome states what it establishes.
+Each outcome states what changes next.
+Every check includes one inconclusive fallback outcome.
+If every outcome gives the same next action, the check shows no progress.
+Keep earlier research checks as history only.
+
+### Evidence record
+
+Each evidence record holds these fields:
+- evidence_id: one stable name for this evidence.
+- check_id: the check that produced this evidence.
+- target_version: the target version tested.
+- target_digest: the target digest tested.
+- evidence_kind: the kind named in the status caps table.
+- scope_limit: the scope this evidence covers.
+- open_assumptions: assumptions not yet discharged.
+- result: the result the check produced.
+- matched_outcome: the declared outcome this result matches.
+Record the artifact or command behind each result.
+Record the environment and inputs for each result.
+Evidence binds only its recorded target version and digest.
+Bounded evidence stays bounded in every status claim.
+Conditional results stay conditional until assumptions are discharged.
+
+### Status caps
+
+A status claim never exceeds its evidence cap.
+Partial coverage gives partial status only.
+Name the next uncovered obligation and its planned check.
+
+| Evidence kind | Strongest permitted wording |
+| --- | --- |
+| Numerical probe | Observed on specified inputs within recorded bounds |
+| Model vote | Models agreed; unverified |
+| Schema or structure pass | Structurally valid only |
+| Software test run | Passed specified tests in recorded environment |
+| Lean kernel plus axiom check | Proved exact bound proposition under listed permitted axioms |
+| Human observation | Observer witnessed specified state under recorded conditions |
+| Independent substance review | Reviewer accepted answer against specified obligations |
+
+Never promote agreement into proof.
+Preserve scope limits and open assumptions in every status.
+
+### History rule
+
+Append corrections inside the existing research graph.
+Never overwrite a failed attempt.
+Each history node holds these fields:
+- node_id: one stable name for this node.
+- attempt_key: the key derived from claim, assumptions, and method.
+- disposition: accepted, refuted, or corrected.
+- support_attempt_keys: attempt keys this node cites as support.
+Derive attempt_key from claim, assumptions, and method only.
+Exclude display names and run identifiers from attempt_key.
+A correction adds a new node linked to its predecessor.
+The checker blocks revival of a refuted attempt_key.
+An accepted node cannot cite a refuted attempt_key as support.
+Consult refuted attempts before reusing any earlier approach.
+
+### Three acceptance kinds
+
+Acceptance has three kinds.
+Never substitute one kind for another.
+- Formal correctness: the designated verifier validates the exact proposition or contract.
+- Answer substance: an independent reviewer checks the answer resolves the obligation.
+- Observed task state: the requested postcondition gets inspected directly.
+The substance reviewer stays distinct from the author.
+Routine state changes require observed task state.
+Routine contract checks require formal correctness.
+Research requires independent substance review.
+Research proof obligations also require formal correctness.
+Research delivery obligations also require observed task state.
+Completion requires every kind in the pinned task profile.
+
+### Routing rule
+
+The existing router chooses the gate path.
+Routine tasks take the light path.
+Routine tasks get one short internal gate check only.
+Force no research graph onto routine tasks.
+Research tasks take the full path.
+Route unresolved interpretation into the research path.
+Route novel inference into the research path.
+Route inconclusive routine checks into the research path.
+Route disputed scope into the research path.
+
 ## First Principles Questions (required step)
 
 Run the First Principles ladder before a unit acts, whenever the unit's plan may rest on a wrong claim. The ladder lives in its own skill, not here. [Advisory until Stage 2 harness ships]

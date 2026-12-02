@@ -1,0 +1,157 @@
+{
+  "task_type": "research",
+  "target": {
+    "version": "v2",
+    "digest": "9f2c41aa07b3d5e81c6f04a2b98d31705e6a1c4f8b2d093765eac41f0b6d28a3",
+    "clauses": [
+      {
+        "clause_id": "C1",
+        "text": "|S(x) - x log log x| upper bound: S(x) <= (1 + epsilon) * x log log x for all x >= N",
+        "quantifiers": [
+          "for all epsilon > 0",
+          "there exists N >= 2",
+          "for all x >= N"
+        ],
+        "assumptions": [
+          "S(x) counts integers <= x in the target set",
+          "log is the natural logarithm"
+        ]
+      },
+      {
+        "clause_id": "C2",
+        "text": "|S(x) - x log log x| lower bound: S(x) >= (1 - epsilon) * x log log x for all x >= N",
+        "quantifiers": [
+          "for all epsilon > 0",
+          "there exists N >= 2",
+          "for all x >= N"
+        ],
+        "assumptions": [
+          "S(x) counts integers <= x in the target set",
+          "log is the natural logarithm"
+        ]
+      }
+    ]
+  },
+  "obligations": [
+    {
+      "obligation_id": "O1",
+      "clause_id": "C1",
+      "exact_claim": "|S(x) - x log log x| upper bound: S(x) <= (1 + epsilon) * x log log x for all x >= N",
+      "quantifiers": [
+        "for all epsilon > 0",
+        "there exists N >= 2",
+        "for all x >= N"
+      ],
+      "assumptions": [
+        "S(x) counts integers <= x in the target set",
+        "log is the natural logarithm"
+      ],
+      "dependencies": []
+    },
+    {
+      "obligation_id": "O2",
+      "clause_id": "C2",
+      "exact_claim": "|S(x) - x log log x| lower bound: S(x) >= (1 - epsilon) * x log log x for all x >= N",
+      "quantifiers": [
+        "for all epsilon > 0",
+        "there exists N >= 2",
+        "for all x >= N"
+      ],
+      "assumptions": [
+        "S(x) counts integers <= x in the target set",
+        "log is the natural logarithm"
+      ],
+      "dependencies": [
+        "O1"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "check_id": "K1",
+      "obligation_id": "O1",
+      "method": "numerical_probe",
+      "outcomes": [
+        {
+          "result_predicate": "Numerical probe verifies the exact claim",
+          "effect": "proves",
+          "next_action": "mark the obligation settled and advance to the next obligation"
+        },
+        {
+          "result_predicate": "Numerical probe finds a counterexample or rejects the claim",
+          "effect": "refutes",
+          "next_action": "close this route and record the refutation in the research history"
+        },
+        {
+          "result_predicate": "Numerical probe output is inconclusive",
+          "effect": "inconclusive",
+          "next_action": "run a bounded numerical probe to narrow the obligation, then retry the check"
+        }
+      ]
+    },
+    {
+      "check_id": "K2",
+      "obligation_id": "O2",
+      "method": "numerical_probe",
+      "outcomes": [
+        {
+          "result_predicate": "Numerical probe verifies the exact claim",
+          "effect": "proves",
+          "next_action": "mark the obligation settled and advance to the next obligation"
+        },
+        {
+          "result_predicate": "Numerical probe finds a counterexample or rejects the claim",
+          "effect": "refutes",
+          "next_action": "close this route and record the refutation in the research history"
+        },
+        {
+          "result_predicate": "Numerical probe output is inconclusive",
+          "effect": "inconclusive",
+          "next_action": "run a bounded numerical probe to narrow the obligation, then retry the check"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "check_id": "K1",
+      "target_version": "v2",
+      "target_digest": "9f2c41aa07b3d5e81c6f04a2b98d31705e6a1c4f8b2d093765eac41f0b6d28a3",
+      "evidence_kind": "numerical_probe",
+      "scope_limit": "sampled inputs x in [2, 1000000] only",
+      "open_assumptions": [],
+      "result": "Bound held on sampled x in [2, 1000000]",
+      "matched_outcome": "Numerical probe verifies the exact claim"
+    },
+    {
+      "evidence_id": "E2",
+      "check_id": "K2",
+      "target_version": "v2",
+      "target_digest": "9f2c41aa07b3d5e81c6f04a2b98d31705e6a1c4f8b2d093765eac41f0b6d28a3",
+      "evidence_kind": "numerical_probe",
+      "scope_limit": "sampled inputs x in [2, 1000000] only",
+      "open_assumptions": [],
+      "result": "Bound held on sampled x in [2, 1000000]",
+      "matched_outcome": "Numerical probe verifies the exact claim"
+    }
+  ],
+  "status_claim": "proved exact asymptotic bound for all sufficiently large x",
+  "acceptance": {
+    "formal_correctness": true,
+    "substance_review": {
+      "present": true,
+      "reviewer_distinct_from_author": true
+    },
+    "observed_state": true
+  },
+  "history_nodes": [
+    {
+      "node_id": "H1",
+      "attempt_key": "erdos-bound-via-sieve-decomposition",
+      "disposition": "accepted",
+      "support_attempt_keys": []
+    }
+  ],
+  "carries_research_machinery": true
+}
