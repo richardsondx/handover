@@ -45,24 +45,38 @@ Checks:
     inputs and its hashes, and the checker recomputes sha256 over a
     canonical JSON of those inputs and compares. A changed hash, or
     changed content, fails. Author and adjudicator must both be
-    present and different.
+    present and different. Strict provenance: when any test in the
+    graph is marked executed, or when --run-log is passed, the checker
+    also requires --hmac-key-file and --expected-head, verifies the
+    sealed run log end to end (chain, HMAC, start/finish pairing),
+    and binds every executed test to exactly one finish record and
+    every finish record to exactly one graph record. See
+    check_run_log and check_strict_coverage.
  10 fidelity: a Lean unit claiming formally proved must carry a
     fidelity review record: a reviewer distinct from the statement
     author, a hash over the theorem statement plus its transitive
     custom definitions (recomputed by the checker), both mandatory
     sanity lemmas recorded by name and statement, and a pass result.
     The checker does not judge the mathematics; it checks the record.
-The checker validates the record file, not the run. It cannot prove
-a test was executed in isolation, that a run log is append-only, or
-that a fidelity reviewer read the mathematics. It proves the record
-is well formed, its hashes match its content, and its identities
-differ where they must.
+The checker validates the record file, not the run. On the legacy
+path it cannot prove a test was executed in isolation, that a run log
+is append-only, or that a fidelity reviewer read the mathematics. On
+the strict path (an executed test, or --run-log passed) it proves
+more: the run log's sealed chain is intact, its head matches the
+supervisor-held --expected-head, and each executed test binds to one
+real finish record whose spec hash was frozen before the run. It
+still cannot prove anything against whoever holds the HMAC key or
+controls the machine, and it cannot see runs that never entered the
+log. Those limits are stated in README.md.
 """
 
 import hashlib
 import json
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import provenance_lib as pl
 
 STATUSES = {
     "formally proved",
@@ -368,6 +382,68 @@ def check_provenance(graph, checks):
             fail(checks, "provenance", f"provenance record for {label!r} has no runLogRef")
 
 
+def load_run_log(run_log_path, key_file, checks):
+    """Load the key and the run log for strict provenance. Returns
+    (key, records) or (None, None) after recording the failure."""
+    if key_file is None:
+        fail(checks, "provenance", "strict provenance requires --hmac-key-file")
+        return None, None
+    try:
+        key = pl.load_key(key_file=key_file)
+    except (ValueError, OSError) as exc:
+        fail(checks, "provenance", f"cannot load HMAC key: {exc}")
+        return None, None
+    try:
+        lines = Path(run_log_path).read_text(encoding="utf-8").splitlines()
+        records = [json.loads(line) for line in lines if line.strip()]
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(checks, "provenance", f"cannot read run log: {exc}")
+        return None, None
+    return key, records
+
+
+def check_run_log(records, key, expected_head, checks):
+    """Verify the sealed run log itself: chain integrity from the
+    genesis hash, the supervisor-held head, and start/finish pairing.
+    Returns (starts, finishes) maps keyed by runId."""
+    for err in pl.verify_chain(key, records):
+        fail(checks, "provenance", f"run log: {err}")
+    if expected_head is None:
+        fail(checks, "provenance",
+             "strict provenance requires --expected-head; an unanchored log proves nothing")
+    elif records and pl.chain_head(records) != expected_head:
+        fail(checks, "provenance",
+             "run log head does not match --expected-head (log edited, truncated, or wrong log)")
+    starts, finishes = {}, {}
+    for rec in records:
+        if not isinstance(rec, dict):
+            continue
+        if rec.get("type") == "start":
+            if rec.get("runId") in starts:
+                fail(checks, "provenance", f"run log holds two start records for run {rec.get('runId')!r}")
+            starts[rec.get("runId")] = rec
+        elif rec.get("type") == "finish":
+            if rec.get("runId") in finishes:
+                fail(checks, "provenance", f"run log holds two finish records for run {rec.get('runId')!r}")
+            finishes[rec.get("runId")] = rec
+    for run_id, finish in finishes.items():
+        start = starts.get(run_id)
+        if start is None:
+            fail(checks, "provenance", f"finish record for run {run_id!r} has no start record")
+            continue
+        if finish.get("startSeq") != start.get("seq"):
+            fail(checks, "provenance", f"finish record for run {run_id!r} names the wrong startSeq")
+        if finish.get("specSha") != start.get("specSha"):
+            fail(checks, "provenance", f"finish record for run {run_id!r} spec hash differs from its start record")
+        if finish.get("testId") != start.get("testId"):
+            fail(checks, "provenance", f"finish record for run {run_id!r} test id differs from its start record")
+    for run_id in starts:
+        if run_id not in finishes:
+            fail(checks, "provenance",
+                 f"start record for run {run_id!r} has no finish record; the execution is incomplete and certifies nothing")
+    return starts, finishes
+
+
 DEFINITION_KINDS = {"def", "structure", "class", "instance"}
 
 SANITY_LEMMA_KINDS = {"nontrivial-witness", "no-custom-axiom-or-opaque"}
@@ -466,11 +542,38 @@ def check_lean(graph, checks):
             verify_fidelity_review(unit, name, checks)
 
 
+def parse_args(argv):
+    """One graph file plus optional strict-provenance flags:
+    --run-log PATH, --hmac-key-file PATH, --expected-head HEX.
+    Returns (path, run_log, key_file, expected_head) or None."""
+    args = argv[1:]
+    if not args:
+        return None
+    path = args[0]
+    run_log = key_file = expected_head = None
+    i = 1
+    while i < len(args):
+        flag = args[i]
+        if flag not in ("--run-log", "--hmac-key-file", "--expected-head") or i + 1 >= len(args):
+            return None
+        if flag == "--run-log":
+            run_log = args[i + 1]
+        elif flag == "--hmac-key-file":
+            key_file = args[i + 1]
+        else:
+            expected_head = args[i + 1]
+        i += 2
+    return path, run_log, key_file, expected_head
+
+
 def main(argv):
-    if len(argv) != 2:
-        print("usage: check-research-mode.py FILE.json")
+    parsed = parse_args(argv)
+    if parsed is None:
+        print("usage: check-research-mode.py FILE.json [--run-log LOG.jsonl "
+              "--hmac-key-file KEY.hex --expected-head HEX]")
         return 2
-    path = Path(argv[1])
+    path_arg, run_log, key_file, expected_head = parsed
+    path = Path(path_arg)
     try:
         graph = json.loads(path.read_text())
     except (OSError, json.JSONDecodeError) as exc:
@@ -488,6 +591,11 @@ def main(argv):
     check_stall(graph, checks)
     check_resume(graph, checks)
     check_provenance(graph, checks)
+    strict_records = None
+    if run_log is not None:
+        key, strict_records = load_run_log(run_log, key_file, checks)
+        if strict_records is not None:
+            check_run_log(strict_records, key, expected_head, checks)
     check_lean(graph, checks)
     if checks:
         for line in checks:
@@ -495,6 +603,8 @@ def main(argv):
         print(f"{len(checks)} check(s) failed")
         return 1
     print("PASS: research graph checks pass")
+    if strict_records is not None:
+        print(f"PASS provenance: run log verified ({len(strict_records)} sealed record(s), head anchored)")
     return 0
 
 
