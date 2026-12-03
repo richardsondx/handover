@@ -30,5 +30,9 @@
   "valid_hard_cap_stop.json": {
     "outcome": "blocked_report",
     "exit_code": 0
+  },
+  "missing_next_test_spec.json": {
+    "outcome": "blocked",
+    "exit_code": 2
   }
 }

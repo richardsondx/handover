@@ -8,5 +8,15 @@
     "checker": "assembly",
     "verdict": "reject",
     "reason_code": "EARLY_STOP"
+  },
+  "bare_receipt_string_controller.json": {
+    "checker": "controller",
+    "verdict": "reject",
+    "reason_code": "START_UNPROVEN"
+  },
+  "handwritten_launch_controller.json": {
+    "checker": "controller",
+    "verdict": "reject",
+    "reason_code": "LOG_UNVERIFIED"
   }
 }

@@ -160,7 +160,20 @@
         "defined_before_test": true,
         "triggers_test": "T-alpha-2"
       }
-    ]
+    ],
+    "spec": {
+      "command": [
+        "python3",
+        "-c",
+        "open('out.txt','w').write('linked\\n')"
+      ],
+      "inputs": {},
+      "artifacts": [
+        "out.txt"
+      ],
+      "timeoutSec": 30,
+      "author": "fixture-author"
+    }
   },
   "case_label": "research case, neutral names"
 }

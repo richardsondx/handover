@@ -7,7 +7,8 @@
     "reason_code": "SECOND_NOT_STARTED"
   },
   "goal_achieved_final.json": {
-    "verdict": "accept"
+    "verdict": "reject",
+    "reason_code": "EVIDENCE_INCOMPLETE"
   },
   "handled_without_goal.json": {
     "verdict": "reject",
@@ -25,7 +26,8 @@
     "reason_code": "INDECISIVE_METHOD"
   },
   "blocked_hard_cap.json": {
-    "verdict": "accept"
+    "verdict": "reject",
+    "reason_code": "EVIDENCE_INCOMPLETE"
   },
   "escalation_pick_next_test.json": {
     "verdict": "reject",

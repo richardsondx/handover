@@ -1,0 +1,1 @@
+fixture input for the triggered test

@@ -1,0 +1,59 @@
+{
+  "time_seconds": 10,
+  "cost": 0,
+  "attempts": 1,
+  "run_question": {
+    "status": "answered"
+  },
+  "goal": {
+    "status": "active",
+    "acceptance_met": false
+  },
+  "closure": {
+    "type": "progress_update",
+    "claims_handled": false
+  },
+  "branches": [],
+  "matched_branch": null,
+  "tests": [
+    {
+      "test_id": "T-x",
+      "status": "started",
+      "authorized": true,
+      "cost": 1,
+      "started_without_user_message": true,
+      "user_messages_before_start": 0,
+      "can_answer_decisive": true,
+      "claimed_decisive": false,
+      "launch_receipt": {
+        "run_id": "00000000000000000000000000000000",
+        "run_log_ref": "1:0000000000000000000000000000000000000000000000000000000000000000",
+        "head": "0000000000000000000000000000000000000000000000000000000000000000",
+        "spec_sha": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "launch_evidence": {
+        "log_file": "no-such-log.jsonl",
+        "key_file": "no-such-key.hex",
+        "expected_head": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "spec": {
+        "command": [
+          "python3",
+          "-c",
+          "pass"
+        ],
+        "inputs": {},
+        "artifacts": [],
+        "timeoutSec": 30,
+        "author": "fixture-author"
+      },
+      "spec_sha": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "budget_remaining": 5,
+  "routes": [],
+  "route_review": false,
+  "invention": null,
+  "escalation": null,
+  "stop": null
+}

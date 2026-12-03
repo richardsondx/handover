@@ -41,7 +41,32 @@
       "started_without_user_message": true,
       "user_messages_before_start": 0,
       "can_answer_decisive": true,
-      "claimed_decisive": true
+      "claimed_decisive": true,
+      "spec": {
+        "command": [
+          "python3",
+          "-c",
+          "print('triggered test ran')"
+        ],
+        "inputs": {
+          "t2_input.txt": "t2_input.txt"
+        },
+        "artifacts": [],
+        "timeoutSec": 30,
+        "author": "fixture-author"
+      },
+      "spec_sha": "587bd53bc5addcc06f429218728cf8ff1a2eef338576e585f2022ad4d5d86202",
+      "launch_receipt": {
+        "run_id": "f81fab5659a84d458f62b460f1e6436b",
+        "run_log_ref": "1:1b2ac2c4704f270a463fd566d6ea1b0caaad0b1caa387e43abdb69c2e2a318d9",
+        "head": "1b2ac2c4704f270a463fd566d6ea1b0caaad0b1caa387e43abdb69c2e2a318d9",
+        "spec_sha": "587bd53bc5addcc06f429218728cf8ff1a2eef338576e585f2022ad4d5d86202"
+      },
+      "launch_evidence": {
+        "log_file": "auto-log.jsonl",
+        "key_file": "controller-key.hex",
+        "expected_head": "1b2ac2c4704f270a463fd566d6ea1b0caaad0b1caa387e43abdb69c2e2a318d9"
+      }
     }
   ],
   "budget_remaining": 5,
@@ -56,5 +81,8 @@
   "route_review": false,
   "invention": null,
   "escalation": null,
-  "stop": null
+  "stop": null,
+  "time_seconds": 60,
+  "cost": 1,
+  "attempts": 2
 }
