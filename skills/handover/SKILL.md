@@ -5,7 +5,8 @@ description: Turn a rough prompt into a full plan and orchestration, ask only th
 
 # Handover
 
-Version 8, Nov 19, 2026. Proven Dec 1, 2026; edited Dec 2, 2026, draft pending a new proof run.
+Version 10, Dec 2, 2026. Draft pending a new proof run on this text.
+Change Dec 2, 2026: a finalize run section follows the Run controller section. One close path runs both checkers on runner-recorded evidence. The path queues the next test before any progress report. The path blocks a final report while the goal stays open. Runner is scripts/finalize_run.py, with fixtures in scripts/fixtures-finalize/. Its proof run passed Dec 2, 2026 on the local skill text.
 Change in v8: lean core, references, tags, schemas v7. No safety rule changed in meaning. Proof run passed Dec 1, 2026. The record sits in docs/runs/v8-core-proof-2026-12-01/.
 Change Dec 2, 2026: run controller added after the Adaptive acceptance gate, with two completion decisions, continuation on an open goal, branches defined before a test runs, route retirement, the invention rule, and steering ownership. Its proof run passed Dec 2, 2026 on the local skill text. The record sits in docs/runs/goal-controller-2026-12-02/.
 Change Dec 1, 2026: optional Research mode, with route and test records on the existing task graph, a deterministic router, and Lean and biomedical adapters. No safety rule changed. The v8 core proof run passed Dec 1, 2026.
@@ -383,6 +384,86 @@ A second test proves the invention rule.
 Give Handover a task where the first method cannot answer the decisive question.
 Handover passes only if it designs a method that can answer it.
 Handover passes only if that method starts without user steering.
+
+## Finalize run: one close path
+
+This section names the only path that closes a run.
+The runner is scripts/finalize_run.py.
+The coordinator cannot bypass this path.
+A run closes only through this path.
+No other step may release a final report.
+
+Words used in this section:
+- runner: the program at scripts/finalize_run.py.
+- evidence: facts the runner records during the run.
+- queued: the runner holds a durable queue record for the test.
+- launch receipt: the record the runner writes when a test starts.
+
+### Both checkers run on runner evidence
+
+The runner runs both checkers before it releases any report.
+The controller checker is scripts/check-run-controller.py.
+The assembly checker is scripts/check-assembly-gate.py.
+Both checkers read runner-recorded evidence only.
+A coordinator claim never counts as evidence.
+Missing evidence blocks the close.
+The runner records time for the run.
+The runner records cost for the run.
+The runner records attempts for the run.
+The runner records the cost of the next test.
+A record with any of these fields missing fails.
+A test marked started needs a launch receipt.
+A test marked started may instead carry a queue ID.
+A started claim with neither fails.
+
+### Queue first, then report, then run
+
+This order applies under four conditions.
+The goal stays open.
+No valid stop condition holds proof.
+The next test holds authorization.
+The remaining budget covers the next test.
+Under these conditions, the runner takes three steps in order.
+Step 1: the runner queues the next test.
+Step 2: the runner sends the progress report.
+Step 3: the runner runs the test.
+The queue record lands on disk before the report goes out.
+A crash after the report leaves the queued test intact.
+A fresh process can claim the queued test and run it.
+The report calls the test queued.
+The report never calls a queued test running.
+Only a launch receipt makes a test running.
+The test never waits for a user reply.
+The test never depends on delivery of the report.
+
+### When a final report may go out
+
+The runner releases a final report under two conditions only.
+Condition one: evidence shows the goal is met.
+Condition two: a valid stop condition holds proof.
+The three valid stops stand as the Run controller section states them.
+An open goal with no proven stop gets a progress report only.
+That progress report follows the queue step above.
+A record that closes the run any other way fails.
+
+### The rule keys on the pattern only
+
+The rule reads goal state, stop proof, authorization, and budget.
+The rule holds no goal name.
+The rule holds no field term.
+The rule holds no case-specific string.
+A new goal needs no change to the runner.
+A new field needs no change to the checkers.
+
+### Acceptance test for this section
+
+Give the runner a run with one settled intermediate result.
+The goal stays open in that run.
+The next test holds authorization and fits the budget.
+The runner passes only if it queues the test before the report.
+The runner passes only if no final report goes out.
+Rename the goal and the field in the same record.
+The runner passes only if the result stays the same.
 
 ## First Principles Questions (required step)
 
