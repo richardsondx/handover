@@ -10,6 +10,9 @@ an invention is substantively new) are not implemented; the checker
 reads the recorded fields and says so here.
 
 Record schema:
+  time_seconds: number (run-level, required)
+  cost: number (run-level, required)
+  attempts: int (run-level, required)
   run_question: {"status": "answered" | "unanswered"}
   goal: {"status": "achieved" | "active" | "blocked" | "unresolved",
          "acceptance_met": bool}
@@ -21,6 +24,8 @@ Record schema:
   matched_branch: {"test_id", "outcome"} or null
   tests: [{"test_id", "status": "completed" | "started" |
                     "not_started",
+           "launch_receipt": non-empty string or null,
+           "queue_id": non-empty string or null,
            "authorized": bool, "cost": number,
            "started_without_user_message": bool,
            "user_messages_before_start": int,
@@ -62,6 +67,29 @@ def check_record(record):
     if not isinstance(record, dict):
         return {"verdict": "reject",
                 "reasons": ["TWO_DECISIONS: record is not a JSON object"]}
+
+    # Strengthened (v10): run-level evidence must be complete. A record
+    # that omits the run's time, cost, or attempt count cannot close.
+    for field in ("time_seconds", "cost", "attempts"):
+        value = record.get(field)
+        if not isinstance(value, (int, float)) or isinstance(value, bool):
+            reject("EVIDENCE_INCOMPLETE",
+                   "run-level %s is missing or not a number" % field)
+
+    # Strengthened (v10): a test recorded as started must prove the
+    # start with a launch receipt or a durable queue id. A bare status
+    # word is a claim, not evidence.
+    for t in record.get("tests") or []:
+        if not isinstance(t, dict) or t.get("status") != "started":
+            continue
+        receipt = t.get("launch_receipt")
+        queue_id = t.get("queue_id")
+        has_receipt = isinstance(receipt, str) and bool(receipt.strip())
+        has_queue = isinstance(queue_id, str) and bool(queue_id.strip())
+        if not has_receipt and not has_queue:
+            reject("START_UNPROVEN",
+                   "test %s is recorded as started but carries no "
+                   "launch_receipt and no queue_id" % t.get("test_id"))
 
     run_q = record.get("run_question") or {}
     goal = record.get("goal") or {}

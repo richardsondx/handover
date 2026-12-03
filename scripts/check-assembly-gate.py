@@ -362,7 +362,15 @@ def check_record(record):
             cost = (record.get("attempt_cost") or {}).get(first_open)
             left = (record.get("attempts_left") or {}).get(first_open)
             budget = record.get("budget_remaining")
-            if cost is not None and left is not None and budget is not None \
+            # Strengthened (v10): a stop with the next open obligation's
+            # test cost missing cannot be checked against the budget, so
+            # it rejects on its own. The baseline rule silently let a
+            # missing cost through because it only fired when a cost was
+            # present and covered.
+            if cost is None:
+                reject("EARLY_STOP", "stop while obligation %s is open and its next test cost is missing from attempt_cost, so the stop cannot be shown to be unfunded"
+                       % first_open)
+            elif left is not None and budget is not None \
                     and budget >= cost and left > 0 and not any_exception:
                 reject("EARLY_STOP", "stop while obligation %s is open, budget %s covers cost %s, attempts_left %s, and no recorded exception"
                        % (first_open, budget, cost, left))
