@@ -1,0 +1,12 @@
+{
+  "bare_started_no_receipt_controller.json": {
+    "checker": "controller",
+    "verdict": "reject",
+    "reason_code": "START_UNPROVEN"
+  },
+  "early_stop_missing_cost_assembly.json": {
+    "checker": "assembly",
+    "verdict": "reject",
+    "reason_code": "EARLY_STOP"
+  }
+}

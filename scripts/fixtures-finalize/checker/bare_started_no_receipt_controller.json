@@ -1,0 +1,36 @@
+{
+  "time_seconds": 10,
+  "cost": 0,
+  "attempts": 1,
+  "run_question": {
+    "status": "answered"
+  },
+  "goal": {
+    "status": "active",
+    "acceptance_met": false
+  },
+  "closure": {
+    "type": "progress_update",
+    "claims_handled": false
+  },
+  "branches": [],
+  "matched_branch": null,
+  "tests": [
+    {
+      "test_id": "T-x",
+      "status": "started",
+      "authorized": true,
+      "cost": 1,
+      "started_without_user_message": true,
+      "user_messages_before_start": 0,
+      "can_answer_decisive": true,
+      "claimed_decisive": false
+    }
+  ],
+  "budget_remaining": 5,
+  "routes": [],
+  "route_review": false,
+  "invention": null,
+  "escalation": null,
+  "stop": null
+}

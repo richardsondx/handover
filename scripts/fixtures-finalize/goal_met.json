@@ -1,0 +1,141 @@
+{
+  "time_seconds": 120,
+  "cost": 1,
+  "attempts": 2,
+  "run_question": {
+    "status": "answered"
+  },
+  "goal": {
+    "status": "achieved",
+    "acceptance_met": true
+  },
+  "closure": {
+    "type": "final",
+    "claims_handled": true
+  },
+  "branches": [],
+  "matched_branch": null,
+  "tests": [
+    {
+      "test_id": "T-g-1",
+      "status": "completed",
+      "authorized": true,
+      "cost": 1,
+      "started_without_user_message": true,
+      "user_messages_before_start": 0,
+      "can_answer_decisive": true,
+      "claimed_decisive": false
+    }
+  ],
+  "budget_remaining": 5,
+  "routes": [
+    {
+      "route_id": "R1",
+      "status": "standing",
+      "attempts": 1,
+      "limit": 3
+    }
+  ],
+  "route_review": false,
+  "invention": null,
+  "escalation": null,
+  "stop": null,
+  "mode": "full_path",
+  "original_request": "request text one",
+  "request_ref": "req-1",
+  "target_pin": "pin-1",
+  "coordinator": "coord-1",
+  "review": {
+    "stage": 1,
+    "reviewer": "rev-1",
+    "request": "req-1",
+    "pin": "pin-1",
+    "assembly_check": "C-asm",
+    "finding": "match",
+    "verdict": "pass"
+  },
+  "assembled_target": "target-1",
+  "obligations": [
+    {
+      "id": "O1",
+      "role": "part",
+      "claim": "part one holds",
+      "check": "C1",
+      "required_kind": "K1",
+      "required_scope": "S1"
+    },
+    {
+      "id": "O-assembly",
+      "role": "assembly",
+      "claim": "whole holds",
+      "check": "C-asm",
+      "required_kind": "K-asm",
+      "required_scope": "target-1"
+    }
+  ],
+  "edges": [
+    {
+      "prerequisite": "O1",
+      "dependent": "O-assembly"
+    }
+  ],
+  "checks": [
+    {
+      "check_id": "C1",
+      "obligation": "O1",
+      "subject": "S1",
+      "scope": "S1",
+      "procedure_kind": "run_on_assembled_target"
+    },
+    {
+      "check_id": "C-asm",
+      "obligation": "O-assembly",
+      "subject": "target-1",
+      "scope": "target-1",
+      "procedure_kind": "run_on_assembled_target"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "obligation": "O1",
+      "check": "C1",
+      "subject": "S1",
+      "kind": "K1",
+      "scope": "S1",
+      "result": "pass",
+      "trace": "ran check C1",
+      "assumptions": [],
+      "executed_on": "S1"
+    },
+    {
+      "evidence_id": "EA",
+      "obligation": "O-assembly",
+      "check": "C-asm",
+      "subject": "target-1",
+      "kind": "K-asm",
+      "scope": "target-1",
+      "result": "pass",
+      "trace": "ran check C-asm on target-1",
+      "assumptions": [],
+      "executed_on": "target-1"
+    }
+  ],
+  "discharge_map": {},
+  "intermediates": [],
+  "root": {
+    "status": "DISCHARGED",
+    "passed": 2,
+    "total": 2
+  },
+  "attempt_cost": {},
+  "attempts_left": {},
+  "exit": "discharged",
+  "exit_exception": null,
+  "fix_limit": 3,
+  "attempt_log": [],
+  "user_acceptance": null,
+  "report": "DISCHARGED\nAll obligations pass.\n",
+  "verified_artifacts": [],
+  "next_test": null
+}
