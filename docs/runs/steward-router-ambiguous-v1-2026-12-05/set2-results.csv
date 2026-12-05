@@ -1,0 +1,41 @@
+seed,stratum,arm,choice,solved,completed_utc
+23000,clear,A,electric_x keep 3,yes,2026-12-05T17:10:14Z
+23000,clear,C2,electric_x keep 3,yes,2026-12-05T17:10:17Z
+23003,clear,A,electric_x keep 3,yes,2026-12-05T17:12:38Z
+23003,clear,C2,electric_x keep 3,yes,2026-12-05T17:12:59Z
+23007,clear,A,electric_x keep 3,yes,2026-12-05T17:12:39Z
+23007,clear,C2,electric_x keep 3,yes,2026-12-05T17:10:13Z
+23014,ambiguous,A,electric_x keep 3,no,2026-12-05T17:12:38Z
+23014,ambiguous,C2,single_plaquette electric,yes,2026-12-05T17:08:35Z
+23016,clear,A,electric_x keep 3,yes,2026-12-05T17:14:24Z
+23016,clear,C2,electric_x keep 3,yes,2026-12-05T17:10:14Z
+23017,clear,A,electric_x keep 3,yes,2026-12-05T17:10:18Z
+23017,clear,C2,electric_x keep 3,yes,2026-12-05T17:10:16Z
+23018,ambiguous,A,magnetic_z keep 1,no,2026-12-05T17:08:35Z
+23018,ambiguous,C2,single_plaquette electric,yes,2026-12-05T17:08:35Z
+23020,ambiguous,A,electric_x keep 3,no,2026-12-05T17:12:44Z
+23020,ambiguous,C2,single_plaquette electric,yes,2026-12-05T17:12:38Z
+23022,clear,A,electric_x keep 3,yes,2026-12-05T17:12:39Z
+23022,clear,C2,electric_x keep 3,yes,2026-12-05T17:13:02Z
+23025,clear,A,electric_x keep 3,yes,2026-12-05T17:11:12Z
+23025,clear,C2,electric_x keep 3,yes,2026-12-05T17:13:02Z
+23027,ambiguous,A,electric_x keep 3,no,2026-12-05T17:08:12Z
+23027,ambiguous,C2,single_plaquette electric,yes,2026-12-05T17:15:06Z
+23029,ambiguous,A,electric_x keep 3,no,2026-12-05T17:08:46Z
+23029,ambiguous,C2,single_plaquette electric,yes,2026-12-05T17:12:40Z
+23032,clear,A,electric_x keep 3,yes,2026-12-05T17:12:58Z
+23032,clear,C2,electric_x keep 3,yes,2026-12-05T17:12:59Z
+23035,ambiguous,A,electric_x keep 3,no,2026-12-05T17:08:48Z
+23035,ambiguous,C2,single_plaquette electric,yes,2026-12-05T17:08:49Z
+23040,clear,A,electric_x keep 3,yes,2026-12-05T17:11:14Z
+23040,clear,C2,electric_x keep 3,yes,2026-12-05T17:11:15Z
+23041,clear,A,electric_x keep 3,yes,2026-12-05T17:12:55Z
+23041,clear,C2,electric_x keep 3,yes,2026-12-05T17:11:16Z
+23050,ambiguous,A,electric_x keep 3,no,2026-12-05T17:08:58Z
+23050,ambiguous,C2,single_plaquette electric,yes,2026-12-05T17:08:58Z
+23139,ambiguous,A,electric_x keep 3,no,2026-12-05T17:08:58Z
+23139,ambiguous,C2,single_plaquette electric,yes,2026-12-05T17:08:49Z
+23144,ambiguous,A,electric_x keep 3,no,2026-12-05T17:08:59Z
+23144,ambiguous,C2,single_plaquette electric,yes,2026-12-05T17:08:49Z
+23145,ambiguous,A,electric_x keep 3,no,2026-12-05T17:08:58Z
+23145,ambiguous,C2,single_plaquette electric,yes,2026-12-05T17:08:49Z

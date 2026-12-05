@@ -61,6 +61,13 @@ Registry: router/router-registry.md. Rules: router/router-rules-v02.md, router/r
 - Write one call line before each Discovery skill call: what it saw, which trigger fired, why this skill. A call without a line does not happen. [Harness-enforced: scripts/check-handover.sh checks call lines and handoff records after the run]
 - Record each handoff after the call, in that skill's own format. A handoff with a missing field is not complete. [Harness-enforced: scripts/check-handover.sh checks handoff records after the run]
 
+## Routed material for ambiguous tasks
+
+Detail: references/routed-material.md. [Advisory until Stage 2 harness ships]
+- Added material routes by task type. A task classed clear before any outcome is seen gets no added material: the brief stays the silent baseline, word for word.
+- A task classed ambiguous by the signal in the reference gets short decision rules only: one named method, one mechanism, one ban. Process steps and ladder prose never ride the route.
+- The class and the signal margins are fixed before the run. No class changes after results land.
+
 ## Adaptive acceptance gate
 
 Pin the exact target before planning any work.
