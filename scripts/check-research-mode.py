@@ -58,6 +58,8 @@ Checks:
     custom definitions (recomputed by the checker), both mandatory
     sanity lemmas recorded by name and statement, and a pass result.
     The checker does not judge the mathematics; it checks the record.
+ 11 research checks: versioned graphs require scoped frontier audits and
+    resolved ambiguity records for settled obligations.
 The checker validates the record file, not the run. On the legacy
 path it cannot prove a test was executed in isolation, that a run log
 is append-only, or that a fidelity reviewer read the mathematics. On
@@ -630,6 +632,79 @@ def check_lean(graph, checks):
             verify_fidelity_review(unit, name, checks)
 
 
+def check_research_checks(graph, obligations, checks):
+    if "researchChecksVersion" not in graph:
+        return  # Legacy graphs retain their original validation.
+    if type(graph["researchChecksVersion"]) is not int or graph["researchChecksVersion"] != 1:
+        fail(checks, "research checks", "unsupported researchChecksVersion")
+        return
+
+    target = graph.get("target")
+    version = target.get("version") if isinstance(target, dict) else None
+
+    def filled(record, *keys):
+        return isinstance(record, dict) and all(
+            isinstance(record.get(k), str) and record[k].strip() for k in keys
+        )
+
+    def audit_attack(unit, required, resolved_required):
+        attack = unit.get("ambiguityAttack")
+        label = f"{unit.get('id')} ambiguityAttack"
+        if attack is None and not required:
+            return
+        if not filled(attack, "targetVersion", "evidenceRef", "inference", "verdict", "basis"):
+            fail(checks, "research checks", f"{label} is missing required details")
+            return
+        if attack["targetVersion"] != version:
+            fail(checks, "research checks", f"{label} is for a stale target")
+        if attack["verdict"] not in ("resolved", "open", "inconclusive"):
+            fail(checks, "research checks", f"{label} has an unknown verdict")
+        elif resolved_required and attack["verdict"] != "resolved":
+            fail(checks, "research checks", f"{label} leaves a settled obligation undecided")
+        elif attack["verdict"] != "resolved" and not filled(attack, "nextAction"):
+            fail(checks, "research checks", f"{label} needs a next action")
+
+    known = [o.get("id") for o in obligations if isinstance(o, dict)]
+    routes = graph.get("routes", [])
+    for route in routes if isinstance(routes, list) else []:
+        if not isinstance(route, dict):
+            continue
+        rid = route.get("id")
+        audit = route.get("frontierAudit")
+        if not filled(audit, "targetVersion", "obligationId", "coverage", "decision", "nextAction"):
+            fail(checks, "research checks", f"route {rid} lacks a complete frontierAudit")
+        else:
+            if audit["targetVersion"] != version or audit["obligationId"] not in known:
+                fail(checks, "research checks", f"route {rid} audit needs the current target and a known obligation")
+            if audit["coverage"] not in ("checked", "limited"):
+                fail(checks, "research checks", f"route {rid} audit has unknown coverage")
+            elif audit["coverage"] == "limited" and not filled(audit, "coverageNote"):
+                fail(checks, "research checks", f"route {rid} limited audit needs a coverage note")
+            decision = audit["decision"]
+            if decision not in ("reuse", "adapt", "drop", "continue"):
+                fail(checks, "research checks", f"route {rid} audit has an unknown decision")
+            sources = audit.get("sources")
+            if not isinstance(sources, list):
+                fail(checks, "research checks", f"route {rid} audit needs a source list")
+            else:
+                checked_source = False
+                for source in sources:
+                    if not filled(source, "pin", "locator", "scope", "inspection") or source["inspection"] not in (
+                        "abstract", "statement", "proof-or-replay"
+                    ):
+                        fail(checks, "research checks", f"route {rid} audit has an unpinned or unscoped source")
+                    elif source["inspection"] != "abstract":
+                        checked_source = True
+                if (audit["coverage"] == "checked" or decision in ("reuse", "adapt", "drop")) and not checked_source:
+                    fail(checks, "research checks", f"route {rid} audit needs a source checked beyond its abstract")
+        audit_attack(route, required=False, resolved_required=False)
+
+    for obligation in obligations:
+        if isinstance(obligation, dict):
+            settled = obligation.get("status") in ("formally proved", "refuted within scope")
+            audit_attack(obligation, required=settled, resolved_required=settled)
+
+
 def parse_args(argv):
     """One graph file plus optional strict-provenance flags:
     --run-log PATH, --hmac-key-file PATH, --expected-head HEX.
@@ -676,6 +751,7 @@ def main(argv):
     check_closure(graph, obligations, checks)
     route_ids = check_routes(graph, checks)
     check_tests(graph, route_ids, checks)
+    check_research_checks(graph, obligations, checks)
     check_stall(graph, checks)
     check_resume(graph, checks)
     check_provenance(graph, checks)

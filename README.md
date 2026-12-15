@@ -141,7 +141,7 @@ The rules in the skill are backed by scripts that pass or fail the same way ever
 | Handover check | `scripts/check-handover.sh` | Stage 2 manifests against the schema, budget ledger reconciliation, router call lines, handoff records | pass |
 | Frontmatter check | `scripts/check-frontmatter.sh` | Name present, no underscore, name matches folder, description present, `skill.yaml` match, on all 20 `SKILL.md` files | pass |
 | Loader check | `scripts/check-loader.sh` | Static: spec fields, name rules, description length, required sections, body under 500 lines | pass (static only) |
-| Research-mode checker | `scripts/check-research-mode.py` | 10 check groups: target, obligations, closure, routes, tests, stall, resume, Lean, provenance, fidelity | not run on its own in the Dec 1 pass |
+| Research-mode checker | `scripts/check-research-mode.py` | 11 check groups: target, obligations, closure, routes, tests, stall, resume, Lean, provenance, fidelity, research checks | not run on its own in the Dec 1 pass |
 | Assembly gate checker | `scripts/check-assembly-gate.py` | Root status computation, stop validity including a missing next test cost, assembly scope, discharge obligations, pin-fidelity record | 9 fixtures: 4 rejects, 5 accepts |
 | Run controller checker | `scripts/check-run-controller.py` | Two completion decisions, continuation on an open goal, branches defined before a test runs, route retirement, invention record, steering ownership, stop validity, plus launch proof for started tests and complete run evidence | 10 fixtures: 6 match outright; 4 changed under the new proof rules, each documented in the run record, and adding only the proof fields restores each old verdict |
 | Finalize run runner | `scripts/finalize_run.py` | One close path for a run: runs the run controller and assembly checkers on runner-recorded evidence, requires time, cost, attempts, and the next test cost, queues the next test before a progress report, blocks a final report on an open goal | 8 finalize fixtures and 2 checker fixtures in `scripts/fixtures-finalize/`: all match expected outcomes, including queue order and the crash case |
@@ -225,6 +225,10 @@ Research mode uses a single canonical list of 9 statuses, and `scripts/check-res
 
 - **Lean** (`references/lean-adapter.md`): a unit with `sorry` never counts as proved. It records unverified, or the status its evidence supports short of proved, plus the sorry flag. A compile alone never counts as proved either: it proves only the encoded theorem under the axioms it used, so compile-only evidence needs an axiom audit.
 - **Biomedical** (`references/biomedical-adapter.md`): DRAFT and EXPERIMENTAL, pending its own proof run. No claim in it is proven. Literature and computation never count as a validated discovery.
+
+### Before and after a research result
+
+[Frontier Audit and Posterior Ambiguity Attack](skills/handover/references/research-checks.md) are checks inside Research mode. Before committing to a route, pin the strongest applicable prior result and what it leaves open. Before accepting a decision-changing inference, try to rule out an alternative that fits the same evidence. Both checks use the existing research graph. Run the structural regression tests with `python3 scripts/test_research_checks.py`. This tests the record rules, not research decision quality.
 
 ### A worked ledger: Yang-Mills
 

@@ -39,7 +39,7 @@ This file is the core protocol. Detail lives in references/ and is part of the s
 
 ## Research mode (optional)
 
-Detail: references/research-mode.md. Optional route steering: [Proof Navigator](references/proof-navigator.md). Domain adapters: references/lean-adapter.md, references/biomedical-adapter.md. [Advisory until Stage 2 harness ships]
+Detail: references/research-mode.md. Required research checks: [Frontier Audit and Posterior Ambiguity Attack](references/research-checks.md). Optional route steering: [Proof Navigator](references/proof-navigator.md). Domain adapters: references/lean-adapter.md, references/biomedical-adapter.md. [Advisory until Stage 2 harness ships]
 - Research mode is opt-in, for multi-run research or closure work. It is a route inside Discovery, not a new skill. Ordinary tasks keep the ordinary workflow.
 - One task graph, with task-specific unit details. Research mode adds fields to the existing graph. It does not create a second graph.
 - Freeze the target: the exact statement or acceptance criterion, its source, and any human-reviewed interpretation. Changing it starts a new target version.

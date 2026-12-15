@@ -89,6 +89,10 @@ Research mode starts only when the task text or the Stage 1 package explicitly s
 
 Once Research mode is selected, the router checks one fact before it starts: a research graph file exists for the target, or Stage 1 creates one and records its path.
 
+### Research checks
+
+Read [Frontier Audit and Posterior Ambiguity Attack](../handover/references/research-checks.md). Audit prior work before committing to a route; after a decision-changing result, try to distinguish an alternative compatible with the same evidence before updating the verdict. Record the checks on the existing graph.
+
 ### Closure mode and exploratory mode
 
 Research mode has two modes. Pick one per pass, and record it.
