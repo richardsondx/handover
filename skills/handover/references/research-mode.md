@@ -10,15 +10,21 @@ flowchart TD
     R -->|No: direct check or routine task| G[Existing Handover task graph]
     R -->|Yes: explicitly selected; a firing trigger is a suggestion the router records<br/>and asks about at Stage 1: the task asks to prove or refute an open technical claim,<br/>the task explicitly continues prior research,<br/>or a cross-run research graph already exists for the target| C[Route controller]
     C --> A[Existing skills propose up to 3 distinct routes]
-    A --> T[Write test contracts with outcome-to-action branches]
+    A --> F[Audit the frontier before committing to a route]
+    F --> T[Write test contracts with outcome-to-action branches]
     T --> S[Select a feasible, target-relevant, discriminating test]
     S --> X[Run existing task units and domain tools]
     X --> V[Independent adjudication through domain adapter]
-    V --> U[Update evidence, route status, and dependent units]
+    V --> P[Attack ambiguity before changing a verdict]
+    P --> U[Update evidence, route status, and dependent units]
     U --> N{Goal reached, useful test remains, or stop?}
     N -->|Continue| T
     N -->|Stop or pivot| O[Report result, uncertainty, and next step]
 ```
+
+## Research checks
+
+Apply [Frontier Audit and Posterior Ambiguity Attack](research-checks.md) inside the approved envelope. Use the audit before committing to a route and the attack before adopting a decision-changing inference. Neither check changes the frozen target or expands permissions.
 
 ## Target
 
