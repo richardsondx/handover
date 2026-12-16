@@ -53,6 +53,12 @@ def impact(previous, graph):
                 "missing proof dependency",
             )
         alternatives[key] = proofs or [dict(id="all", uses=list(deps))]
+    # Reject circular support, including a cycle offered as an independent fallback.
+    pending = {k: set(o["dependsOn"]) for k, o in now.items()}
+    while pending:
+        ready = {k for k, deps in pending.items() if not deps}
+        require(ready, "cyclic proof dependencies")
+        pending = {k: deps - ready for k, deps in pending.items() if k not in ready}
     while True:
         lost = {
             k

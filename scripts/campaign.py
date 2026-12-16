@@ -83,6 +83,13 @@ def audit(paths):
                 digest(row.get("required_scope")),
                 norm(text(row, "fingerprint")),
             )
+            if "campaign" in row:
+                c = row["campaign"]
+                signature = (
+                    b,
+                    digest(row["test_scope"]),
+                    *(norm(text(c, k)) for k in ("claim", "mechanism", "input")),
+                )
             if signature in examples:
                 repeated.append([examples[signature], key])
             else:
@@ -172,6 +179,8 @@ def review(row, trust, root):
     for scope in ("required_scope", "test_scope"):
         for k in ("law", "quantifier", "regime", "limit_order"):
             text(row[scope], k)
+    text(p, "decision")
+    text(p, "run_id")
     require(c["next_action"] == row.get("next_action"), "inconsistent next action")
     proof = artifact(root, c["evidence"])
     require(
@@ -216,6 +225,8 @@ def review(row, trust, root):
             and c["maturity"] in ("proof", "refutation"),
             "unproved or mismatched bridge",
         )
+    if relation in ("strictly_simplified", "transferred", "equivalent"):
+        require(c["maturity"] == "proof", "positive bridge needs proof")
     if relation == "discharged":
         require(
             c["maturity"]
@@ -226,8 +237,22 @@ def review(row, trust, root):
         bool(row.get("close_leaf")) == (relation == "discharged"), "closure mismatch"
     )
     if row.get("close_leaf"):
+        require(row["implication"] == c["implication"], "closure implication mismatch")
+        require(
+            row.get("evidence_type")
+            in ("proof", "counterexample", "certified_enclosure"),
+            "invalid settlement evidence",
+        )
         require(row.get("independent_verification") == reviewer, "reviewer mismatch")
     if row.get("verified_goal"):
+        require(
+            row["verified_goal"]["target_id"] == trust["target"] == row["goal_id"],
+            "assembly targets another goal",
+        )
+        require(
+            row["verified_goal"]["verdict"] in ("proved", "disproved"),
+            "invalid parent outcome",
+        )
         require(
             relation == "discharged"
             and row["verified_goal"]["independent_verifier"] == reviewer,
@@ -244,7 +269,9 @@ def replay(rows, policy, root):
     """Fold a trusted ordered history. A run ID is not a new campaign."""
     root = Path(root).resolve(strict=True)
     require(
-        policy["version"] == 1 and isinstance(policy["reviewers"], list),
+        type(policy["version"]) is int
+        and policy["version"] == 1
+        and isinstance(policy["reviewers"], list),
         "bad supervisor policy",
     )
     require(rows and digest(rows) == policy["head"], "unanchored or truncated history")
@@ -262,6 +289,7 @@ def replay(rows, policy, root):
         )
     seen, receipts, work, settled = set(), set(), {}, {}
     passes, routes, stalls, classes = {}, Counter(), Counter(), Counter()
+    frontier, conclusions, receipts_by_claim = {}, {}, {}
     total, controls, stagnant = 0, 0, 0
     batches, sizes, discriminators = Counter(), Counter(), set()
     budget = policy.get("pass_cap", 15)
@@ -308,6 +336,28 @@ def replay(rows, policy, root):
             "duplicate research: consolidate with " + work.get(signature, ""),
         )
         work[signature] = key
+        # Compress repeated claims without discarding the original ledger or minority findings.
+        receipts_by_claim.setdefault((blocker, claim), []).append(key)
+        if relation in (
+            "discharged",
+            "strictly_simplified",
+            "transferred",
+            "equivalent",
+        ):
+            conclusions.setdefault((blocker, claim), set()).add(
+                c.get("verdict", relation)
+            )
+        frontier[blocker] = dict(
+            id=key,
+            claim=claim,
+            finding=c["after"],
+            relation=relation,
+            remaining=c.get("residual"),
+            next_action=c["next_action"],
+            maturity=c["maturity"],
+            evidence=receipt,
+            route=c["route"],
+        )
         require(blocker not in settled, "settled blocker needs dependency review")
         n = c["pass"]
         require(type(n) is int and n > 0, "invalid pass")
@@ -359,6 +409,16 @@ def replay(rows, policy, root):
         blocker_stalls=dict(stalls),
         route_passes=[
             dict(blocker=b, route=r, passes=n) for (b, r), n in routes.items()
+        ],
+        frontier=frontier,
+        claim_groups=[
+            dict(
+                blocker=b,
+                claim=k,
+                checkpoints=ids,
+                reviewed_relations=sorted(conclusions.get((b, k), set())),
+            )
+            for (b, k), ids in receipts_by_claim.items()
         ],
         batch_research=batches,
         research=total,

@@ -20,6 +20,8 @@ It works in Muse, Codex, and Claude Code.
 
 Guides: [Visual guide](https://handover.nshipyard.com/guide) · [Field kit and graph](https://handover.nshipyard.com/field-kit) (source pages live in `website/public/`)
 
+[Campaign review](skills/handover/references/campaign.md) adds version 2 research graphs, replay across batches and dependency review for Forge campaigns.
+
 ## Contents
 
 - [The short version](#the-short-version)

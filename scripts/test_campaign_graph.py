@@ -60,6 +60,17 @@ class Graph(unittest.TestCase):
             ]
             result = subprocess.run(cmd, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stdout)
+            prior = snapshot(g)
+            prior["wilson-transfer"]["claim"] = "superseded version"
+            config.write_text(json.dumps(dict(trust, basis=prior)))
+            self.assertIn(
+                b"stale dependency", subprocess.run(cmd, capture_output=True).stdout
+            )
+            audit = g["routes"][0].pop("frontierAudit")
+            graph.write_text(json.dumps(g))
+            config.write_text(json.dumps(dict(trust, graph=digest(g))))
+            self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+            g["routes"][0]["frontierAudit"] = audit
             g["researchPasses"] = 0
             graph.write_text(json.dumps(g))
             config.write_text(json.dumps(dict(trust, graph=digest(g))))

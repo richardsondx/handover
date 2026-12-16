@@ -24,6 +24,8 @@ flowchart TD
 
 ## Research checks
 
+For multi-batch Forge campaigns, use [campaign review](campaign.md) before adopting a new route or carrying evidence across runs.
+
 Apply [Frontier Audit and Posterior Ambiguity Attack](research-checks.md) inside the approved envelope. Use the audit before committing to a route and the attack before adopting a decision-changing inference. Neither check changes the frozen target or expands permissions.
 
 ## Target

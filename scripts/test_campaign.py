@@ -187,3 +187,52 @@ class Replay(unittest.TestCase):
         self.assertEqual(audit([a, b])["shared_rows"], 1)
         b.write_text(json.dumps(dict(r, leaf="other")))
         self.assertIsNone(audit([a, b])["declared"])
+
+    def test_control_and_settlement(self):
+        control, r = self.rows[:2]
+        control["progress"].update(
+            kind="control", counts=dict(research_completed=0, controls_completed=1)
+        )
+        control["campaign"].update(maturity="control")
+        r["campaign"].update(
+            relation="discharged",
+            implication="full implication",
+            verdict="formally proved",
+            maturity="proof",
+        )
+        r["campaign"]["pass"] = 1
+        r["progress"].pop("delta")
+        r.update(
+            close_leaf=True,
+            evidence_type="proof",
+            independent_verification="B",
+            implication="full implication",
+            evidence="argument",
+        )
+        report = self.run_rows([control, r])
+        self.assertEqual(
+            (report["research"], report["controls"], report["stagnant"]), (1, 1, 0)
+        )
+        self.assertEqual(report["settled"], {"spectral-gap": "formally proved"})
+        r["test_scope"]["law"] = "wrong law"
+        with self.assertRaisesRegex(ValueError, "bridge"):
+            self.run_rows([control, r])
+
+    def test_migration(self):
+        rows = self.rows[:2]
+        old = rows[0]
+        old.pop("campaign")
+        trust = dict(
+            policy(rows),
+            legacy_count=1,
+            legacy_hash=digest(rows[:1]),
+            migration_review="reviewed old scope",
+            migration_reviewer="B",
+        )
+        rows[1]["campaign"]["pass"] = 1
+        trust.update(head=digest(rows), reviews=policy(rows)["reviews"])
+        self.assertEqual(replay(rows, trust, self.root)["historical_uncredited"], 1)
+        old["leaf"] = "rewrite"
+        trust["head"] = digest(rows)
+        with self.assertRaisesRegex(ValueError, "prefix"):
+            replay(rows, trust, self.root)
