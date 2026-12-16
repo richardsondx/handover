@@ -39,3 +39,7 @@ A changed claim, scope, assumption, status, evidence, dependency or proof list r
 For each affected ID, including removals, supply policy.rechecks keyed by ID with graph digest, reviewer and ruling. Set policy.graph_author and obtain a different authorized reviewer. Reconsider each affected stalled or abandoned route and record the outcome in policy.route_decisions keyed by route ID. Update statuses or withdraw the dependent claims before approving. Supervisor rulings are external facts. The checker cannot judge their mathematics.
 
 At handoff retain the target, head, frontier, claim groups, surviving alternatives, failed discriminators, review decisions and next action. Keep the underlying graph, ledger, policies and artifacts. On a new project, reproduce the smallest pass and fail, inventory changed hypotheses and reopen every dependent assertion before reuse.
+
+### First launch on a historical ledger
+
+A ledger consisting entirely of an authenticated legacy prefix requires an explicit opening_review in the external policy. Bind head and target, record prior_stalls, budget_ruling and new_discriminator, and obtain accepted true from an allowed reviewer different from graph_author. This opening earns zero research credit. Remove opening_review as soon as a reviewed record exists. Do not grant a fresh budget for a renamed task. Authorize launches separately, bind the exact command and reject reuse of a launch approval.

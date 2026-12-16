@@ -276,9 +276,23 @@ def replay(rows, policy, root):
     )
     require(rows and digest(rows) == policy["head"], "unanchored or truncated history")
     legacy = policy.get("legacy_count", 0)
+    opening = policy.get("opening_review")
+    require(type(legacy) is int and 0 <= legacy <= len(rows), "bad legacy boundary")
     require(
-        type(legacy) is int and 0 <= legacy < len(rows), "need a new reviewed record"
+        (legacy == len(rows)) == (opening is not None),
+        "need a new reviewed record or approved opening",
     )
+    if opening is not None:
+        require(
+            opening["head"] == policy["head"]
+            and opening["target"] == policy["target"]
+            and opening["reviewer"] in policy["reviewers"]
+            and opening["reviewer"] != text(policy, "graph_author")
+            and opening["accepted"] is True,
+            "invalid opening review",
+        )
+        for k in ("prior_stalls", "budget_ruling", "new_discriminator"):
+            text(opening, k)
     if legacy:
         require(
             digest(rows[:legacy]) == policy["legacy_hash"], "historical prefix changed"
@@ -394,6 +408,19 @@ def replay(rows, policy, root):
             settled[blocker] = c["verdict"]
             stalls[blocker] = 0
             stagnant = 0
+    if opening is not None:
+        return dict(
+            target=policy["target"],
+            head=policy["head"],
+            historical_uncredited=legacy,
+            passes=0,
+            stagnant=0,
+            route_passes=[],
+            research=0,
+            controls=0,
+            settled={},
+            decision="reviewed_opening",
+        )
     require(total > 0, "no current research pass")
     decision = (
         "stop_and_report"

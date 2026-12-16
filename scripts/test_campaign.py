@@ -236,3 +236,31 @@ class Replay(unittest.TestCase):
         trust["head"] = digest(rows)
         with self.assertRaisesRegex(ValueError, "prefix"):
             replay(rows, trust, self.root)
+
+    def test_no_automatic_reset_at_migration(self):
+        rows = self.rows[:1]
+        t = policy(rows)
+        rows[0].pop("campaign")
+        t.update(
+            head=digest(rows),
+            legacy_count=1,
+            legacy_hash=digest(rows),
+            graph_author="A",
+            migration_review="prior history",
+            migration_reviewer="B",
+        )
+        with self.assertRaisesRegex(ValueError, "opening"):
+            replay(rows, t, self.root)
+        t["opening_review"] = dict(
+            head=t["head"],
+            target=t["target"],
+            reviewer="B",
+            accepted=True,
+            prior_stalls="two",
+            budget_ruling="new distinct task authorized",
+            new_discriminator="fresh observation",
+        )
+        self.assertEqual(replay(rows, t, self.root)["research"], 0)
+        t["opening_review"]["reviewer"] = "A"
+        with self.assertRaisesRegex(ValueError, "opening"):
+            replay(rows, t, self.root)
