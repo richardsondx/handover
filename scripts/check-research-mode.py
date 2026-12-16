@@ -635,7 +635,7 @@ def check_lean(graph, checks):
 def check_research_checks(graph, obligations, checks):
     if "researchChecksVersion" not in graph:
         return  # Legacy graphs retain their original validation.
-    if type(graph["researchChecksVersion"]) is not int or graph["researchChecksVersion"] != 1:
+    if type(graph["researchChecksVersion"]) is not int or graph["researchChecksVersion"] not in (1, 2):
         fail(checks, "research checks", "unsupported researchChecksVersion")
         return
 
@@ -730,7 +730,12 @@ def parse_args(argv):
 
 
 def main(argv):
-    parsed = parse_args(argv)
+    import argparse
+    extra = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    for option in ("--campaign-policy", "--ledger", "--artifacts"):
+        extra.add_argument(option)
+    opts, remaining = extra.parse_known_args(argv[1:])
+    parsed = parse_args([argv[0], *remaining])
     if parsed is None:
         print("usage: check-research-mode.py FILE.json [--run-log LOG.jsonl "
               "--hmac-key-file KEY.hex --expected-head HEX]")
@@ -767,11 +772,24 @@ def main(argv):
             starts, finishes = check_run_log(strict_records, key, expected_head, checks)
             check_strict_coverage(graph, starts, finishes, checks)
     check_lean(graph, checks)
+    campaign_report = None
+    if graph.get("researchChecksVersion") == 2 or any(vars(opts).values()) or "campaign" in graph:
+        if graph.get("researchChecksVersion") != 2 or not all(vars(opts).values()):
+            fail(checks, "campaign", "require version 2, --campaign-policy, --ledger and --artifacts")
+        elif not checks:
+            import campaign_graph
+            try:
+                campaign_report = campaign_graph.validate(
+                    graph, campaign_graph.load(opts.campaign_policy), opts.ledger, opts.artifacts)
+            except (OSError, ValueError, TypeError, AttributeError, KeyError) as exc:
+                fail(checks, "campaign", str(exc))
     if checks:
         for line in checks:
             print(line)
         print(f"{len(checks)} check(s) failed")
         return 1
+    if campaign_report:
+        print(json.dumps(campaign_report))
     print("PASS: research graph checks pass")
     if strict_records is not None:
         print(f"PASS provenance: {len(executed)} executed test(s) verified against the run log "

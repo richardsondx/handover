@@ -1,0 +1,68 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from campaign_graph import impact, snapshot, digest
+from test_campaign import sample, policy
+import test_research_checks as legacy
+
+
+class Graph(unittest.TestCase):
+    def test_dependency_change(self):
+        def node(key, *deps):
+            return dict(id=key, dependsOn=list(deps), status="unverified")
+
+        a, b, c, d = node("a"), node("b", "a"), node("c", "b"), node("d", "a", "e")
+        d["proofs"] = [dict(id=k, uses=[k], evidence="checked") for k in ("a", "e")]
+        graph = dict(
+            obligations=[a, b, c, d, node("e")],
+            routes=[dict(id="r", status="abandoned", dependencies=["b"])],
+        )
+        old = snapshot(graph)
+        a["claim"] = "corrected theorem"
+        change = impact(old, graph)
+        self.assertEqual(change["review"], ["a", "b", "c"])
+        self.assertEqual(change["reopen"], ["r"])
+        self.assertEqual(change["surviving"], {"d": ["e"]})
+
+    def test_runner(self):
+        case = legacy.ResearchChecks()
+        case.setUp()
+        g = case.graph
+        g.update(
+            researchChecksVersion=2, researchPasses=1, passesWithoutObligationChange=1
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            rows = [sample(root, target=digest(g["target"]))]
+            trust = dict(policy(rows), graph=digest(g), basis=snapshot(g))
+            ledger = root / "ledger"
+            graph = root / "graph"
+            config = root / "policy"
+            ledger.write_text(json.dumps(rows[0]))
+            graph.write_text(json.dumps(g))
+            config.write_text(json.dumps(trust))
+            cmd = [
+                sys.executable,
+                str(Path(__file__).with_name("check-research-mode.py")),
+                str(graph),
+            ]
+            self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+            cmd += [
+                "--ledger",
+                str(ledger),
+                "--artifacts",
+                folder,
+                "--campaign-policy",
+                str(config),
+            ]
+            result = subprocess.run(cmd, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            g["researchPasses"] = 0
+            graph.write_text(json.dumps(g))
+            config.write_text(json.dumps(dict(trust, graph=digest(g))))
+            self.assertIn(
+                b"counters disagree", subprocess.run(cmd, capture_output=True).stdout
+            )
