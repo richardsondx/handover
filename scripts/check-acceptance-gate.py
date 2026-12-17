@@ -293,8 +293,27 @@ def check_record(record):
                 and substance.get("reviewer_distinct_from_author")):
             reject("research completion lacks independent substance review")
     if completion and task_type == "routine":
-        if not (isinstance(acceptance, dict) and acceptance.get("observed_state")):
+        if not (isinstance(acceptance, dict) and acceptance.get("observed_state") is True):
             reject("routine completion lacks observed task state")
+
+    if task_type == "routine" and (completion or
+            isinstance(acceptance, dict) and acceptance.get("observed_state") is True):
+        if not evidence or not obligations:
+            reject("missing routine observations")
+        for item in evidence:
+            if not isinstance(item, dict):
+                continue
+            check = checks_by_id.get(item.get("check_id"), {})
+            expected = check.get("expected_result")
+            matches = [o for o in check.get("outcomes", []) if isinstance(o, dict)
+                       and o.get("result_predicate") == item.get("matched_outcome")]
+            if (not isinstance(expected, str) or not expected.strip()
+                    or item.get("result") != expected or item.get("open_assumptions")
+                    or len(matches) != 1 or matches[0].get("effect") != "proves"):
+                reject("routine result does not prove the pinned expected result")
+        for oid in obligation_ids:
+            if oid not in obligations_with_evidence:
+                reject("missing routine observation for %s" % oid)
 
     history = record["history_nodes"] if isinstance(record["history_nodes"], list) else []
     if not isinstance(record["history_nodes"], list):
@@ -431,6 +450,7 @@ def base_routine():
             "check_id": "k1",
             "obligation_id": "o1",
             "method": "direct observation",
+            "expected_result": "setting observed enabled",
             "outcomes": [
                 {"result_predicate": "setting_on", "effect": "proves",
                  "next_action": "record state"},

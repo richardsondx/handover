@@ -69,18 +69,7 @@ A firing trigger is a suggestion: the router records it and asks about it at Sta
 
 ### The obligation ledger
 
-```mermaid
-flowchart TB
-    T["Frozen target, version N"] --> O["Blocking obligations: exact claim, dependencies, evidence, status"]
-    T -.->|"target change"| V["New version N+1: reapproval needed, old verdicts void"]
-    S["Side results: kept apart, never satisfy an obligation"]
-    R["Up to 3 rival routes: active, stalled, abandoned, done"] --> K["Test contract written before the run"]
-    K --> K2["Routes distinguished, protocol, cost cap, scope, outcomes incl. inconclusive and execution error, action per outcome"]
-    K2 --> O
-    O --> Q{"Every blocking obligation proved or refuted within scope?"}
-    Q -->|yes| D["targetComplete = true, target.settlement names each terminal state"]
-    Q -->|no| N["Target stays incomplete"]
-```
+![Each required claim needs a proof or refutation.](images/evidence-route.svg)
 
 The rules behind the diagram, from `skills/handover/references/research-mode.md`:
 
@@ -110,15 +99,7 @@ Research mode uses a single canonical list of 9 statuses, and `scripts/check-res
 
 ### A worked ledger: Yang-Mills
 
-```mermaid
-flowchart LR
-    T["Target: Yang-Mills, frozen"] --> B["Blocking: uniform spectral-gap estimate"]
-    B --> BS["Status: unverified"]
-    T -.-> S["Side result: coupling divergence lemma"]
-    S --> SS["Status: formally proved"]
-    BS --> R["Target stays incomplete"]
-    SS -.->|"cannot satisfy a blocking obligation"| R
-```
+![The side result leaves the spectral gap estimate open.](images/evidence-example.svg)
 
 A formally proved side result sits in the ledger next to an unverified blocking obligation, and the target stays incomplete. The fixture is `skills/handover/examples/research-evals/research-mode/fixtures/valid-yang-mills.json`.
 

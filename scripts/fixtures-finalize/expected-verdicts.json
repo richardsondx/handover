@@ -24,8 +24,8 @@
     "exit_code": 2
   },
   "goal_met.json": {
-    "outcome": "final",
-    "exit_code": 0
+    "outcome": "blocked",
+    "exit_code": 2
   },
   "valid_hard_cap_stop.json": {
     "outcome": "blocked_report",

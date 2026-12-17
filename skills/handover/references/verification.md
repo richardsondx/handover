@@ -53,3 +53,7 @@ A kit is proven, not just written, when all of these pass for that field. These 
 - Comprehension test passes: a user who does not know the answer can state back, in plain words, what was approved, what will be checked, and what limit applies, without reading the full package, including a rejection case, a delegation boundary case, both approval stages, and a dead-end or gated action case.
 - A real generated skill loads through the actual Muse loader, including invalid frontmatter, name collisions, precedence against user skills, reload behavior, and a restart.
 Until those pass for a field, do not claim unattended operation, live data operation, or coverage of that field. Do not copy Cursor commands, paths, model slugs, or loop assumptions. Do not present a todo list as demonstrated execution. Do not present agent agreement as human verification.
+
+## Web UI evidence
+
+Follow the [app inspection playbook](../app-inspection/README.md). Compare each expected observation with the actual result. Include scenario digest, artifact revision, failed step, evidence paths and any untested effects. The verifier must check the original goal independently.

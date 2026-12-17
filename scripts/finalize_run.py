@@ -28,8 +28,9 @@ through this module, which:
          runId, runLogRef, head, and the spec hash the runner sealed.
          This module holds no code path that writes a launch record
          on its own.
-       final: the goal is met, or a valid stop is proven, and both
-         checkers accept. A final report is written.
+       final: the goal is met, both checkers accept and verify_run
+         validates independent evidence. A valid stop without completion
+         can only produce a blocked_report.
        blocked: anything else. Exit code 2, no report file of any
          kind, and a JSON verdict on stdout naming the reasons.
   4. with --resume <state-dir> --key-file <key>, a fresh process
@@ -66,6 +67,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import provenance_lib as pl
+import verify_run
 
 STOP_KINDS = ("hard_cap", "permission_required", "no_viable_tests")
 # Controller reasons that record the exact condition this runner
@@ -511,6 +513,23 @@ def finalize(record, state_dir, simulate_crash=False, key_file=None,
     # record as recorded. Only here may a final report be written.
     if (goal_met or stop_proven) and controller["verdict"] == "accept" \
             and assembly["verdict"] == "accept":
+        verification_text = ""
+        if goal_met:
+            try:
+                receipt = verify_run.validate(state_dir, record, key_file)
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                return dict(base, outcome="blocked", reasons=["verification: " + str(error)]), 2
+            verification_text = (
+                "Independent verification passed in %d attempt(s).\n"
+                "Receipt: verification.json (%s)\nArtifact: %s\n"
+                "Evidence: verification/\n" % (receipt["attempts"], receipt["recordHash"],
+                                                 receipt["artifact_digest"]))
+            for review in receipt["reviews"]:
+                verification_text += "%s passed. %s\n" % (review["role"].capitalize(),
+                                                          review["reason"])
+            for path in sorted(receipt["evidence"]):
+                if path.endswith((".json", ".png", ".webm")):
+                    verification_text += "- [%s](verification/%s)\n" % (path, path)
         seq = Sequencer(state_dir)
         report_seq = seq.next()
         kind = "final" if goal_met else "blocked_report"
@@ -521,7 +540,7 @@ def finalize(record, state_dir, simulate_crash=False, key_file=None,
             "Both checkers accepted the runner-recorded evidence.\n"
             % (kind, report_seq, goal_met, stop_proven))
         name = "final-report.md"
-        write_text_atomic(os.path.join(state_dir, name), report_text)
+        write_text_atomic(os.path.join(state_dir, name), report_text + verification_text)
         result = {"outcome": kind, "report_file": name,
                   "report_seq": report_seq}
         result.update(base)

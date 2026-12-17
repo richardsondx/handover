@@ -47,7 +47,8 @@
           "effect": "inconclusive",
           "next_action": "read the file with a text tool and compare the line byte for byte"
         }
-      ]
+      ],
+      "expected_result": "File opened after the edit shows the exact line 'mode = gate-on'"
     }
   ],
   "evidence": [

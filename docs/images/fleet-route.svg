@@ -1,9 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 164" width="960" height="164" role="img" aria-label="One backlog. Parallel pull requests.">
-<rect width="960" height="164" rx="16" fill="#111118"/>
-<g font-family="Arial, Helvetica, sans-serif" font-weight="bold">
-<text x="34" y="55" fill="#a99aff" letter-spacing="3" font-size="17">HANDOVER / FLEET</text>
-<text x="32" y="109" fill="#fafaff" font-size="29">One backlog. Parallel pull requests.</text>
-<path d="M650 82 H895 M650 82 C730 82 680 36 760 36 H895 M650 82 C730 82 680 128 760 128 H895" stroke="#a99aff" stroke-width="3" fill="none"/><circle cx="650" cy="82" r="9" fill="#a99aff"/><circle cx="895" cy="36" r="10" stroke="#a99aff" stroke-width="3" fill="#111118"/><circle cx="895" cy="36" r="4" fill="#a99aff"/><rect x="770" y="20" width="80" height="32" rx="8" fill="#302950"/><text x="810" y="42" text-anchor="middle" fill="#eeeefa" font-size="17">PR 01</text>
-<circle cx="895" cy="82" r="10" stroke="#a99aff" stroke-width="3" fill="#111118"/><circle cx="895" cy="82" r="4" fill="#a99aff"/><rect x="770" y="66" width="80" height="32" rx="8" fill="#302950"/><text x="810" y="88" text-anchor="middle" fill="#eeeefa" font-size="17">PR 02</text>
-<circle cx="895" cy="128" r="10" stroke="#a99aff" stroke-width="3" fill="#111118"/><circle cx="895" cy="128" r="4" fill="#a99aff"/><rect x="770" y="112" width="80" height="32" rx="8" fill="#302950"/><text x="810" y="134" text-anchor="middle" fill="#eeeefa" font-size="17">PR 03</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="306" viewBox="0 0 760 306" role="img" aria-label="How one backlog becomes separate reviews">
+<rect width="760" height="306" rx="18" fill="#fafbfd"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="42" font-size="26" font-weight="700" fill="#233957">How one backlog becomes separate reviews</text>
+<rect x="20" y="65" width="720" height="61" rx="13" fill="#e9f2ff"/>
+<text x="38" y="102" font-size="19" font-weight="700" fill="#164b98">01   Split</text>
+<text x="218" y="102" font-size="18" font-weight="400" fill="#233957">Give each independent fix its own branch.</text>
+<rect x="20" y="139" width="720" height="61" rx="13" fill="#d9f6f0"/>
+<text x="38" y="176" font-size="19" font-weight="700" fill="#006358">02   Check</text>
+<text x="218" y="176" font-size="18" font-weight="400" fill="#233957">Test every PR. Review failures and a sample of passes.</text>
+<rect x="20" y="213" width="720" height="61" rx="13" fill="#f1eaff"/>
+<text x="38" y="250" font-size="19" font-weight="700" fill="#59329b">03   Decide</text>
+<text x="218" y="250" font-size="18" font-weight="400" fill="#233957">Merge approved fixes individually. Hold the others.</text>
 </g></svg>

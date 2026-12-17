@@ -1,9 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 164" width="960" height="164" role="img" aria-label="Follow the anomaly. Find the test.">
-<rect width="960" height="164" rx="16" fill="#111118"/>
-<g font-family="Arial, Helvetica, sans-serif" font-weight="bold">
-<text x="34" y="55" fill="#ffb66b" letter-spacing="3" font-size="17">HANDOVER / DISCOVERY</text>
-<text x="32" y="109" fill="#fafaff" font-size="29">Follow the anomaly. Find the test.</text>
-<path d="M635 65 H890" stroke="#ffb66b" stroke-width="3"/><circle cx="635" cy="65" r="10" stroke="#ffb66b" stroke-width="3" fill="#111118"/><circle cx="635" cy="65" r="4" fill="#ffb66b"/><text x="635" y="107" text-anchor="middle" fill="#eeeefa" font-size="17">Observe</text>
-<circle cx="760" cy="65" r="10" stroke="#ffb66b" stroke-width="3" fill="#111118"/><circle cx="760" cy="65" r="4" fill="#ffb66b"/><text x="760" y="107" text-anchor="middle" fill="#eeeefa" font-size="17">Explain</text>
-<circle cx="890" cy="65" r="10" stroke="#ffb66b" stroke-width="3" fill="#111118"/><circle cx="890" cy="65" r="4" fill="#ffb66b"/><text x="890" y="107" text-anchor="middle" fill="#eeeefa" font-size="17">Challenge</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="306" viewBox="0 0 760 306" role="img" aria-label="Why did checkout charge twice?">
+<rect width="760" height="306" rx="18" fill="#fafbfd"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="42" font-size="26" font-weight="700" fill="#233957">Why did checkout charge twice?</text>
+<rect x="20" y="65" width="720" height="61" rx="13" fill="#edf1f7"/>
+<text x="38" y="102" font-size="19" font-weight="700" fill="#233957">01   Observe</text>
+<text x="218" y="102" font-size="18" font-weight="400" fill="#233957">One retry produced two charges.</text>
+<rect x="20" y="139" width="720" height="61" rx="13" fill="#e9f2ff"/>
+<text x="38" y="176" font-size="19" font-weight="700" fill="#164b98">02   Compare</text>
+<text x="218" y="176" font-size="18" font-weight="400" fill="#233957">Did the key change, or did the provider ignore it?</text>
+<rect x="20" y="213" width="720" height="61" rx="13" fill="#d9f6f0"/>
+<text x="38" y="250" font-size="19" font-weight="700" fill="#006358">03   Test</text>
+<text x="218" y="250" font-size="18" font-weight="400" fill="#233957">Replay a lost response and compare payment keys.</text>
 </g></svg>

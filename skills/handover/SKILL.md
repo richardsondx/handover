@@ -256,6 +256,14 @@ Words used in this section:
 - sealed log: the hash-chained, HMAC-sealed log scripts/run-test.py appends to.
 - execution receipt: the runId, runLogRef, and head the runner prints after a run.
 
+### Independent verification before successful closure
+
+For every successful final report, follow [the supervisor setup](../../docs/independent-verification.md). At Stage 1 ask whether perfect measurements would prove the actual request. Name a counterexample and the check that distinguishes it. At Stage 2 pin the supervisor plan digest outside the author workspace. Include the verifier, judge or explicit opt-out, measurements, permitted repairs, stronger checks, time and spending limits. Reserve review costs before execution.
+
+The author self-tests. The supervisor runs scripts/verify_run.py on a clean copy of the candidate with a fresh verifier session. A demonstrated failure goes to the author within the approved repair limit. Incomplete evidence or judge rejection may trigger one approved expanded check set. Otherwise replan and obtain approval for changed methods. For adaptive routine records use a nonempty expected_result on each check and match it exactly against the observed result.
+
+The finalizer requires a passing verification.json in the state directory, sealed under the supervisor key, matching the current record, evidence and delivered files. An unavailable review, edited receipt or changed delivery blocks a successful close. Preserve progress and valid stop reports. This gate applies to the whole run. Fleet sampling still applies to individual PRs. [Harness-enforced: scripts/finalize_run.py with scripts/verify_run.py]
+
 ### Both checkers run on runner evidence
 
 The runner runs both checkers before it releases any report.
@@ -452,6 +460,10 @@ Fleet is a fourth effort level. [Advisory until Stage 2 harness ships]
 - The judge samples 1 in 10 PRs. The judge is optional: Stage 1 lets the user turn it off, or run it on a free OpenRouter model instead of a paid model.
 - Auto merge needs all three at once: an allowlisted path, green CI on a rebased head, and a unanimous pass.
 - The $2,000 monthly figure is vision only. It needs a separate approval before any spend.
+
+## Application inspection
+
+For local web UI tasks, load [the app inspection playbook](app-inspection/README.md) at planning time. Pin the scenario, target, permitted interactions, reset procedure, evidence and retry limits in the approved plan and manifest. Drive the real UI, inspect the outcome, repair within limits and replay the unchanged scenario. A fresh verifier replays independently before acceptance on ordinary runs. Preserve Fleet sampling rules. Link before and after evidence in the report. If an interaction or result cannot be observed, record the gap and use only an approved fallback. [Advisory until Stage 2 harness ships]
 
 ## Step 4. Verify, before any claim of done
 

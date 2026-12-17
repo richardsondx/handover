@@ -1,0 +1,11 @@
+{
+  "url": "http://127.0.0.1:8765/guide.html",
+  "viewport": {"width": 390, "height": 844},
+  "steps": [
+    {"visible": "#nav", "expected": false},
+    {"click": "#menu"},
+    {"visible": "#nav", "expected": true},
+    {"press": "Escape"},
+    {"visible": "#nav", "expected": false}
+  ]
+}

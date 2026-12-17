@@ -61,7 +61,11 @@ def content_hash(obj):
 
 def file_hash(path):
     """sha256 hex of a file's raw bytes."""
-    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+    digest = hashlib.sha256()
+    with open(path, "rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def load_key(key_file=None, key_hex=None):

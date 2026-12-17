@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="306" viewBox="0 0 760 306" role="img" aria-label="Why the main question stays open">
+<rect width="760" height="306" rx="18" fill="#fafbfd"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="42" font-size="26" font-weight="700" fill="#233957">Why the main question stays open</text>
+<rect x="20" y="65" width="720" height="61" rx="13" fill="#fff1d9"/>
+<text x="38" y="102" font-size="19" font-weight="700" fill="#8b460a">Required claim</text>
+<text x="218" y="102" font-size="18" font-weight="400" fill="#233957">The uniform spectral gap estimate is still unverified.</text>
+<rect x="20" y="139" width="720" height="61" rx="13" fill="#d9f6f0"/>
+<text x="38" y="176" font-size="19" font-weight="700" fill="#006358">Side result</text>
+<text x="218" y="176" font-size="18" font-weight="400" fill="#233957">The coupling divergence lemma has a formal proof.</text>
+<rect x="20" y="213" width="720" height="61" rx="13" fill="#edf1f7"/>
+<text x="38" y="250" font-size="19" font-weight="700" fill="#233957">Conclusion</text>
+<text x="218" y="250" font-size="18" font-weight="400" fill="#233957">The lemma alone cannot settle the estimate.</text>
+</g></svg>

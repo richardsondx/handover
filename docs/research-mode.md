@@ -14,18 +14,14 @@ Research mode is an optional route inside Discovery, added Dec 1, 2026. It keeps
 
 ```mermaid
 flowchart TD
-    I[Task intake] --> R{Research mode explicitly selected?}
-    R -->|No: direct check or routine task| G[Existing Handover task graph]
-    R -->|Yes: explicitly selected; a firing trigger is a suggestion the router records<br/>and asks about at Stage 1: the task asks to prove or refute an open technical claim,<br/>the task explicitly continues prior research,<br/>or a cross-run research graph already exists for the target| C[Route controller]
-    C --> A[Existing skills propose up to 3 distinct routes]
-    A --> T[Write test contracts with outcome-to-action branches]
-    T --> S[Select a feasible, target-relevant, discriminating test]
-    S --> X[Run existing task units and domain tools]
-    X --> V[Independent adjudication through domain adapter]
-    V --> U[Update evidence, route status, and dependent units]
-    U --> N{Goal reached, useful test remains, or stop?}
-    N -->|Continue| T
-    N -->|Stop or pivot| O[Report result, uncertainty, and next step]
+    A["Router makes a suggestion"] --> B{"Research mode explicitly selected?"}
+    B -->|No| C["Use the standard workflow"]
+    B -->|Yes| D["Check prior work and compare up to three routes"]
+    D --> E["Plan a test and the next action for each outcome"]
+    E --> F["Run the test and review the evidence independently"]
+    F --> G{"What did we learn?"}
+    G -->|More to test| E
+    G -->|Goal settled or limit reached| H["Report findings and gaps"]
 ```
 
 ## Why this shape

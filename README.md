@@ -31,9 +31,23 @@ Your agent will ask what you want to accomplish, check setup, and recommend a wo
 
 ## How a run works
 
+![The author tests the change. A separate verifier replays it. Failed checks return to the author. Incomplete proof needs a better check. The judge reviews a pass before delivery.](docs/images/verification.svg)
+
+**What happens on a retry?** If the mobile menu stays open after Escape, the author gets the failed step and screenshot. If the browser never loaded the page, the result is inconclusive. The coordinator fixes the check before drawing a conclusion.
+
 1. **Approve the plan.** Stage 1 defines the goal, success criteria, budget, and field kit. A field kit contains the playbook and checks for a type of work.
 2. **Approve the limits.** Stage 2 lists the allowed tools, targets, and actions. Reject either stage to stop. Changes to those limits require fresh approval.
 3. **Review the evidence.** A separate verifier checks the work. By default, a judge reviews the evidence in a fresh context. The report identifies what passed, what remains open, and what to try next.
+
+## Inspect a web app
+
+Ask your agent to “Open the mobile menu, press Escape, and show me whether it closes. Capture screenshots and replay the same check after any fix.”
+
+For ordinary runs, the coordinator assigns a fresh verifier agent to rerun the approved scenario independently of the author. The verifier gets the specification, artifact and evidence. The optional judge reviews whether the evidence establishes the goal. Fleet uses scripted checks first and assigns verifier agents to failures and sampled PRs.
+
+The [app inspection kit](skills/handover/app-inspection/README.md) drives a local browser, compares actual and expected UI state, and saves screenshots, a JSON report and optional video.
+
+**For supervisors** — [Set up the independent runner](docs/independent-verification.md) before closing a run. A successful final report now requires a sealed receipt. The runner needs a configured verifier and, by default, a judge. It blocks if either required review is unavailable.
 
 ## Review and spending
 
@@ -84,7 +98,7 @@ Fleet splits independent maintenance fixes into **5 PRs for a pilot** or **20–
 - **Check every PR.** Run lint, types, and tests. A verifier reviews failures and samples. An optional judge samples 1 in 10.
 - **Merge individually.** Authorized auto-merge requires allowlisted paths, green CI after rebase, and unanimous approval.
 
-The [Fleet workflow](skills/handover/SKILL.md#fleet) is supervised and advisory. The [worktree helper](scripts/fleet-worktree.sh) checks one branch at a time. The five-PR pilot passed 15 scripted checks. The kit remains a draft.
+The [Fleet workflow](skills/handover/SKILL.md#fleet) is supervised and advisory. See the [merge rules](docs/images/fleet-flow.svg). The [worktree helper](scripts/fleet-worktree.sh) checks one branch at a time. The five-PR pilot passed 15 scripted checks. The kit remains a draft.
 
 ## Manual setup
 
