@@ -1,7 +1,5 @@
-# Handover
-
 <p align="center">
-  <img src="docs/images/handover-hero.png" alt="Handover banner" width="800">
+  <a href="https://handover.nshipyard.com/"><img src="docs/images/handover-hero.png" alt="Handover — Supervised agent orchestration" width="100%"></a>
 </p>
 
 Handover turns a rough request into a plan your coding agent can execute and independently verify. You approve the goal and the limits before work starts.
@@ -97,9 +95,9 @@ Opt in when a question spans runs. Discovery keeps the original goal, tracks eac
 
 ## Fleet
 
-![Handover Fleet — One backlog. Parallel pull requests.](docs/images/fleet-route.svg)
+![Five agents work on separate pull requests at the same time. PR 03 fails a test and waits for verification while the other four proceed to review.](docs/images/fleet-route.png)
 
-Fleet splits independent maintenance fixes into **5 PRs for a pilot** or **20–50 for a standard batch**. Use it for cleanup, lint and test fixes, dependency bumps with passing tests, or docs updates. Keep features, security work, schema changes, and large refactors separate.
+One coordinator assigns independent fixes to agents working in parallel. Fleet groups these fixes into **5 PRs for a pilot** or **20–50 for a standard batch**. Use it for cleanup, lint and test fixes, dependency bumps with passing tests, or docs updates. Keep features, security work, schema changes, and large refactors separate.
 
 > Plan a five-PR Fleet pilot. Pick two stale docs examples, two lint failures, and one unused helper. Show me the checks for each PR. Keep merging manual.
 

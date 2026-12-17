@@ -963,3 +963,17 @@ footer {
     width: 108vw;
   }
 }
+#verification details {
+  scroll-margin-top: calc(var(--bar) + var(--window, 0px) + 16px);
+}
+#verification summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  .flying:has(#verification) .window {
+    mask: none;
+    background-image: linear-gradient(transparent 77%, #ffefd4), url(/assets/alpine.webp);
+  }
+}

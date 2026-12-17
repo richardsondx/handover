@@ -1,43 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="692" viewBox="0 0 760 692" role="img" aria-label="From goal to verified delivery">
-<rect width="760" height="692" rx="18" fill="#fafbfd"/>
-<g font-family="Arial, Helvetica, sans-serif">
-<text x="28" y="43" font-size="28" font-weight="700" fill="#233957">Who checks the work?</text>
-<rect x="28" y="70" width="355" height="89" rx="13" fill="#edf1f7"/>
-<text x="48" y="105" font-size="22" font-weight="700" fill="#233957">You + coordinator</text>
-<text x="48" y="135" font-size="18" font-weight="400" fill="#233957">Agree on proof and limits.</text>
-<path d="M72 160v25m-6 -6l6 6 6 -6" stroke="#233957" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
-<rect x="28" y="189" width="355" height="89" rx="13" fill="#e9f2ff"/>
-<text x="48" y="224" font-size="22" font-weight="700" fill="#164b98">Author</text>
-<text x="48" y="254" font-size="18" font-weight="400" fill="#233957">Build and test the change.</text>
-<path d="M72 279v25m-6 -6l6 6 6 -6" stroke="#233957" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
-<rect x="28" y="308" width="355" height="89" rx="13" fill="#d9f6f0"/>
-<text x="48" y="343" font-size="22" font-weight="700" fill="#006358">Independent verifier</text>
-<text x="48" y="373" font-size="18" font-weight="400" fill="#233957">Replay on a fresh copy.</text>
-<path d="M72 398v25m-6 -6l6 6 6 -6" stroke="#233957" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
-<rect x="28" y="427" width="355" height="89" rx="13" fill="#f1eaff"/>
-<text x="48" y="462" font-size="22" font-weight="700" fill="#59329b">Judge · on by default</text>
-<text x="48" y="492" font-size="18" font-weight="400" fill="#233957">Does the proof cover the goal?</text>
-<path d="M72 517v25m-6 -6l6 6 6 -6" stroke="#233957" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
-<rect x="28" y="546" width="355" height="89" rx="13" fill="#dcf7e9"/>
-<text x="48" y="581" font-size="22" font-weight="700" fill="#10613f">Deliver with evidence</text>
-<text x="48" y="611" font-size="18" font-weight="400" fill="#233957">Seal the result and check the build.</text>
-<text x="88" y="417" font-size="16" font-weight="700" fill="#006358">Pass</text>
-<text x="88" y="536" font-size="16" font-weight="700" fill="#59329b">Approved</text>
-<rect x="440" y="189" width="296" height="208" rx="13" fill="#ffedeb"/>
-<text x="460" y="224" font-size="21" font-weight="700" fill="#9e3431">Failed check</text>
-<text x="460" y="260" font-size="18" font-weight="400" fill="#233957">Send evidence to the author.</text>
-<text x="460" y="287" font-size="18" font-weight="400" fill="#233957">Fix within approved limits.</text>
-<text x="460" y="314" font-size="18" font-weight="400" fill="#233957">Run the same check again.</text>
-<text x="460" y="367" font-size="17" font-weight="700" fill="#9e3431">No retries left? Stop.</text>
-<path d="M383 348h55m-7 -6l7 6 -7 6M440 232h-55m7 -6l-7 6 7 6" stroke="#9e3431" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
-<rect x="440" y="427" width="296" height="208" rx="13" fill="#fff1d9"/>
-<text x="460" y="462" font-size="21" font-weight="700" fill="#8b460a">Proof is incomplete</text>
-<text x="460" y="492" font-size="18" font-weight="400" fill="#233957">The verifier is unsure or</text>
-<text x="460" y="516" font-size="18" font-weight="400" fill="#233957">the judge rejects the proof.</text>
-<text x="460" y="540" font-size="18" font-weight="400" fill="#233957"></text>
-<text x="460" y="564" font-size="18" font-weight="400" fill="#233957">Try a stronger check.</text>
-<text x="460" y="588" font-size="18" font-weight="400" fill="#233957">Reapprove any new scope,</text>
-<text x="460" y="612" font-size="18" font-weight="400" fill="#233957">then verify again.</text>
-<path d="M383 377h26v90h29m-7 -6l7 6 -7 6M383 494h55m-7 -6l7 6 -7 6" stroke="#8b460a" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
-<text x="30" y="670" font-size="17" font-weight="400" fill="#233957">If you turn off the judge at planning time, the verifier’s pass goes to final checks.</text>
+<rect width="760" height="692" rx="18" fill="#fff7e6"/>
+<g font-family="Manrope, Arial, Helvetica, sans-serif">
+<text x="28" y="43" font-size="28" font-weight="700" fill="#102837">Who checks the work?</text>
+<rect x="28" y="70" width="355" height="89" rx="13" fill="#f3e5ca"/>
+<text x="48" y="105" font-size="22" font-weight="700" fill="#102837">You + coordinator</text>
+<text x="48" y="135" font-size="18" font-weight="400" fill="#102837">Agree on proof and limits.</text>
+<path d="M72 160v25m-6 -6l6 6 6 -6" stroke="#102837" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<rect x="28" y="189" width="355" height="89" rx="13" fill="#e0ebec"/>
+<text x="48" y="224" font-size="22" font-weight="700" fill="#123f56">Author</text>
+<text x="48" y="254" font-size="18" font-weight="400" fill="#102837">Build and test the change.</text>
+<path d="M72 279v25m-6 -6l6 6 6 -6" stroke="#102837" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<rect x="28" y="308" width="355" height="89" rx="13" fill="#d7eee6"/>
+<text x="48" y="343" font-size="22" font-weight="700" fill="#075c54">Independent verifier</text>
+<text x="48" y="373" font-size="18" font-weight="400" fill="#102837">Replay on a fresh copy.</text>
+<path d="M72 398v25m-6 -6l6 6 6 -6" stroke="#102837" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<rect x="28" y="427" width="355" height="89" rx="13" fill="#f7e5cc"/>
+<text x="48" y="462" font-size="22" font-weight="700" fill="#973416">Judge · on by default</text>
+<text x="48" y="492" font-size="18" font-weight="400" fill="#102837">Does the proof cover the goal?</text>
+<path d="M72 517v25m-6 -6l6 6 6 -6" stroke="#102837" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<rect x="28" y="546" width="355" height="89" rx="13" fill="#d8eee3"/>
+<text x="48" y="581" font-size="22" font-weight="700" fill="#095842">Deliver with evidence</text>
+<text x="48" y="611" font-size="18" font-weight="400" fill="#102837">Seal the result and check the build.</text>
+<text x="88" y="417" font-size="16" font-weight="700" fill="#075c54">Pass</text>
+<text x="88" y="536" font-size="16" font-weight="700" fill="#973416">Approved</text>
+<rect x="440" y="189" width="296" height="208" rx="13" fill="#ffe0d0"/>
+<text x="460" y="224" font-size="21" font-weight="700" fill="#a02c0f">Failed check</text>
+<text x="460" y="260" font-size="18" font-weight="400" fill="#102837">Send evidence to the author.</text>
+<text x="460" y="287" font-size="18" font-weight="400" fill="#102837">Fix within approved limits.</text>
+<text x="460" y="314" font-size="18" font-weight="400" fill="#102837">Run the same check again.</text>
+<text x="460" y="367" font-size="17" font-weight="700" fill="#a02c0f">No retries left? Stop.</text>
+<path d="M383 348h55m-7 -6l7 6 -7 6M440 232h-55m7 -6l-7 6 7 6" stroke="#a02c0f" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<rect x="440" y="427" width="296" height="208" rx="13" fill="#ffebbd"/>
+<text x="460" y="462" font-size="21" font-weight="700" fill="#824116">Proof is incomplete</text>
+<text x="460" y="492" font-size="18" font-weight="400" fill="#102837">The verifier is unsure or</text>
+<text x="460" y="516" font-size="18" font-weight="400" fill="#102837">the judge rejects the proof.</text>
+<text x="460" y="540" font-size="18" font-weight="400" fill="#102837"></text>
+<text x="460" y="564" font-size="18" font-weight="400" fill="#102837">Try a stronger check.</text>
+<text x="460" y="588" font-size="18" font-weight="400" fill="#102837">Reapprove any new scope,</text>
+<text x="460" y="612" font-size="18" font-weight="400" fill="#102837">then verify again.</text>
+<path d="M383 377h26v90h29m-7 -6l7 6 -7 6M383 494h55m-7 -6l7 6 -7 6" stroke="#824116" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<text x="30" y="670" font-size="17" font-weight="400" fill="#102837">If you turn off the judge at planning time, the verifier’s pass goes to final checks.</text>
 </g></svg>

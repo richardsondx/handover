@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="454" viewBox="0 0 760 454" role="img" aria-label="Fleet review and merge rules">
-<rect width="760" height="454" rx="18" fill="#fafbfd"/>
-<g font-family="Arial, Helvetica, sans-serif">
-<text x="24" y="42" font-size="26" font-weight="700" fill="#233957">Which changes can merge?</text>
-<rect x="20" y="65" width="720" height="61" rx="13" fill="#edf1f7"/>
-<text x="38" y="102" font-size="19" font-weight="700" fill="#233957">Every PR</text>
-<text x="200" y="102" font-size="18" font-weight="400" fill="#233957">Run lint, type checks and tests in isolation.</text>
-<rect x="20" y="139" width="720" height="61" rx="13" fill="#d9f6f0"/>
-<text x="38" y="176" font-size="19" font-weight="700" fill="#006358">Verifier</text>
-<text x="200" y="176" font-size="18" font-weight="400" fill="#233957">Review failures and a sample of passing PRs.</text>
-<rect x="20" y="213" width="720" height="61" rx="13" fill="#f1eaff"/>
-<text x="38" y="250" font-size="19" font-weight="700" fill="#59329b">Judge</text>
-<text x="200" y="250" font-size="18" font-weight="400" fill="#233957">If enabled, review one in ten PRs.</text>
-<rect x="20" y="287" width="720" height="61" rx="13" fill="#dcf7e9"/>
-<text x="38" y="324" font-size="19" font-weight="700" fill="#10613f">Auto-merge</text>
-<text x="200" y="324" font-size="18" font-weight="400" fill="#233957">Require permission, allowed paths and unanimous approval.</text>
-<rect x="20" y="361" width="720" height="61" rx="13" fill="#fff1d9"/>
-<text x="38" y="398" font-size="19" font-weight="700" fill="#8b460a">After rebase</text>
-<text x="200" y="398" font-size="18" font-weight="400" fill="#233957">Merge only with green CI. Hold anything else.</text>
+<rect width="760" height="454" rx="18" fill="#fff7e6"/>
+<g font-family="Manrope, Arial, Helvetica, sans-serif">
+<text x="24" y="42" font-size="26" font-weight="700" fill="#102837">Which changes can merge?</text>
+<rect x="20" y="65" width="720" height="61" rx="13" fill="#f3e5ca"/>
+<text x="38" y="102" font-size="19" font-weight="700" fill="#102837">Every PR</text>
+<text x="200" y="102" font-size="18" font-weight="400" fill="#102837">Run lint, type checks and tests in isolation.</text>
+<rect x="20" y="139" width="720" height="61" rx="13" fill="#d7eee6"/>
+<text x="38" y="176" font-size="19" font-weight="700" fill="#075c54">Verifier</text>
+<text x="200" y="176" font-size="18" font-weight="400" fill="#102837">Review failures and a sample of passing PRs.</text>
+<rect x="20" y="213" width="720" height="61" rx="13" fill="#f7e5cc"/>
+<text x="38" y="250" font-size="19" font-weight="700" fill="#973416">Judge</text>
+<text x="200" y="250" font-size="18" font-weight="400" fill="#102837">If enabled, review one in ten PRs.</text>
+<rect x="20" y="287" width="720" height="61" rx="13" fill="#d8eee3"/>
+<text x="38" y="324" font-size="19" font-weight="700" fill="#095842">Auto-merge</text>
+<text x="200" y="324" font-size="18" font-weight="400" fill="#102837">Require permission, allowed paths and unanimous approval.</text>
+<rect x="20" y="361" width="720" height="61" rx="13" fill="#ffebbd"/>
+<text x="38" y="398" font-size="19" font-weight="700" fill="#824116">After rebase</text>
+<text x="200" y="398" font-size="18" font-weight="400" fill="#102837">Merge only with green CI. Hold anything else.</text>
 </g></svg>

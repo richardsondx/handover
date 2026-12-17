@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380" role="img" aria-label="What counts toward the goal?">
-<rect width="760" height="380" rx="18" fill="#fafbfd"/>
-<g font-family="Arial, Helvetica, sans-serif">
-<text x="24" y="42" font-size="26" font-weight="700" fill="#233957">What counts toward the goal?</text>
-<rect x="20" y="65" width="720" height="61" rx="13" fill="#edf1f7"/>
-<text x="38" y="102" font-size="19" font-weight="700" fill="#233957">01   Fix the goal</text>
-<text x="218" y="102" font-size="18" font-weight="400" fill="#233957">List the claims that must be settled.</text>
-<rect x="20" y="139" width="720" height="61" rx="13" fill="#e9f2ff"/>
-<text x="38" y="176" font-size="19" font-weight="700" fill="#164b98">02   Test a claim</text>
-<text x="218" y="176" font-size="18" font-weight="400" fill="#233957">Record what each outcome would mean in advance.</text>
-<rect x="20" y="213" width="720" height="61" rx="13" fill="#fff1d9"/>
-<text x="38" y="250" font-size="19" font-weight="700" fill="#8b460a">03   Keep apart</text>
-<text x="218" y="250" font-size="18" font-weight="400" fill="#233957">Track side results separately from required claims.</text>
-<rect x="20" y="287" width="720" height="61" rx="13" fill="#dcf7e9"/>
-<text x="38" y="324" font-size="19" font-weight="700" fill="#10613f">04   Close</text>
-<text x="218" y="324" font-size="18" font-weight="400" fill="#233957">Every required claim needs a proof or a refutation.</text>
+<rect width="760" height="380" rx="18" fill="#fff7e6"/>
+<g font-family="Manrope, Arial, Helvetica, sans-serif">
+<text x="24" y="42" font-size="26" font-weight="700" fill="#102837">What counts toward the goal?</text>
+<rect x="20" y="65" width="720" height="61" rx="13" fill="#f3e5ca"/>
+<text x="38" y="102" font-size="19" font-weight="700" fill="#102837">01   Fix the goal</text>
+<text x="218" y="102" font-size="18" font-weight="400" fill="#102837">List the claims that must be settled.</text>
+<rect x="20" y="139" width="720" height="61" rx="13" fill="#e0ebec"/>
+<text x="38" y="176" font-size="19" font-weight="700" fill="#123f56">02   Test a claim</text>
+<text x="218" y="176" font-size="18" font-weight="400" fill="#102837">Record what each outcome would mean in advance.</text>
+<rect x="20" y="213" width="720" height="61" rx="13" fill="#ffebbd"/>
+<text x="38" y="250" font-size="19" font-weight="700" fill="#824116">03   Keep apart</text>
+<text x="218" y="250" font-size="18" font-weight="400" fill="#102837">Track side results separately from required claims.</text>
+<rect x="20" y="287" width="720" height="61" rx="13" fill="#d8eee3"/>
+<text x="38" y="324" font-size="19" font-weight="700" fill="#095842">04   Close</text>
+<text x="218" y="324" font-size="18" font-weight="400" fill="#102837">Every required claim needs a proof or a refutation.</text>
 </g></svg>
