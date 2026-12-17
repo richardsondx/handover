@@ -59,11 +59,44 @@
           </p>
           <h3>04 / Verify independently</h3>
           <p>
-            A separate verifier checks the charge count and the test trace. If
-            the same key produced two charges, key regeneration is ruled out for
-            this run. The bug remains open.
+            The author tests the fix. A separate verifier repeats the approved
+            check on a fresh copy and compares the retry trace with the fake
+            provider’s payment records.
           </p>
-          <a href="/#discovery">Browse reasoning skills →</a>
+          <a href="#verification">Compare the three outcomes ↓</a>
+        </div>
+      </section>
+      <section class="spread" id="verification">
+        <div>
+          <small>Example / Independent verification</small>
+          <h2>Did the fix work?</h2>
+          <p>Checkout says “Paid” in all three cases. Open each result to see
+            why the payment records matter.</p>
+        </div>
+        <div>
+          <details name="outcome" open>
+            <summary>One charge · Pass</summary>
+            <p>The trace shows a retry and the provider recorded one charge
+              for this order. The verifier passes this case. By default, a
+              separate judge checks whether the evidence covers the goal.</p>
+          </details>
+          <details name="outcome">
+            <summary>Two charges · Fail</summary>
+            <p>The verifier sends the failed check and payment records back
+              to the author. Within the approved limits, the author repairs
+              the fix and the verifier repeats the same test.</p>
+          </details>
+          <details name="outcome">
+            <summary>No records · Inconclusive</summary>
+            <p>A screenshot cannot count charges. The coordinator needs another
+              way to check the provider’s records. A change to the approved
+              scope requires your permission.</p>
+          </details>
+          <h3>What you get</h3>
+          <p>The final report links to the evidence and a sealed verification
+            receipt. If the files or evidence change before release, Handover
+            blocks the success report.</p>
+          <a href="https://github.com/richardsondx/handover/blob/main/docs/independent-verification.md">Set up the verification runner ↗</a>
         </div>
       </section>
       <section id="review" class="spread">

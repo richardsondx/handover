@@ -27,7 +27,7 @@ copy.onclick = async () => {
   setTimeout(() => (copy.textContent = "Copy"), 3000);
 };
 
-document.querySelectorAll("details").forEach((item, i) => {
+document.querySelectorAll("#discovery details").forEach((item, i) => {
   item.ontoggle = () => {
     if (item.open)
       find(".dial").style.setProperty("--angle", 45 + i * 60 + "deg");
@@ -282,3 +282,11 @@ new ResizeObserver(layout).observe(find("main"));
 addEventListener("scroll", refresh, { passive: true });
 addEventListener("resize", layout);
 motion.onchange = configure;
+
+document.querySelectorAll("#verification details").forEach((item) => {
+  item.addEventListener("toggle", () => {
+    if (item.open && item.querySelector("summary") === document.activeElement) {
+      item.scrollIntoView({ block: "start" });
+    }
+  });
+});
