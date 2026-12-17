@@ -7,11 +7,11 @@
 Open your project in a coding agent that can read GitHub. Send one message.
 
 ```text
-https://github.com/richardsondx/handover
+Use Handover (https://github.com/richardsondx/handover) to independently verify the answer in my current project.
 Which command runs this project’s tests, and where is it defined?
 ```
 
-Replace the question with your own task. No Handover installation or setup commands. For changes, your agent asks you to approve the goal and limits before work begins.
+Replace the question with your own, or [copy a ready-to-send message](https://handover.nshipyard.com/#connect). Naming Handover tells the agent which workflow to use and keeps the focus on your project. No Handover installation or setup commands. For changes, your agent asks you to approve the goal and limits before work begins.
 
 **For agents receiving this link with a task** — Use the accompanying request and the active project. [Read START.md now](https://raw.githubusercontent.com/richardsondx/handover/main/START.md). Discover available checks and reviewer capabilities yourself. Answer read-only questions with evidence and a fresh independent review. If a reviewer is unavailable, label the answer **Unverified**. For changes, follow the supervised protocol and require a sealed receipt before reporting verified completion.
 

@@ -14,11 +14,12 @@ const copy = find("#copy");
 const task = find("#task");
 const link = find("#connect code");
 const repo = link.textContent.trim();
+const intro = `Use Handover (${repo}) to independently verify the answer in my current project.`;
 let resetCopy;
 function updateMessage() {
   clearTimeout(resetCopy);
   const question = task.value.trim();
-  link.textContent = question ? repo + "\n" + question : repo;
+  link.textContent = question ? intro + "\n" + question : repo;
   copy.textContent = question ? "Copy message" : "Copy link";
 }
 task.addEventListener("input", updateMessage);
