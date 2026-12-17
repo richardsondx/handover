@@ -704,3 +704,262 @@ footer {
     gap: 12px;
   }
 }
+
+/* A single camera behind the document. Keep the original illustrations
+   and unpinned layout when motion is reduced or scripting is unavailable. */
+.horizon,
+.airspace {
+  position: fixed;
+  inset: var(--bar) 0 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.horizon {
+  background: #ffedce;
+}
+.airspace {
+  z-index: 3;
+}
+.horizon > div,
+.airspace > div {
+  position: absolute;
+}
+.range,
+.dusk {
+  inset: -6%;
+  background: url(/assets/alpine.webp) center/cover;
+  will-change: transform;
+}
+.dusk {
+  background:
+    linear-gradient(90deg, #01173299, transparent 70%),
+    linear-gradient(transparent 56%, #01162eda),
+    url(/assets/night.webp) center/cover;
+}
+.haze {
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    #ffefd4 1%,
+    #ffefd4ed 39%,
+    transparent 65%
+  );
+}
+.cloud {
+  width: 47vw;
+  aspect-ratio: 3;
+  background: url(/assets/cloud.webp) center/contain no-repeat;
+  will-change: transform;
+}
+.flyer {
+  left: 0;
+  top: 0;
+  width: 50vw;
+  aspect-ratio: 2;
+  will-change: transform;
+}
+.flyer img {
+  display: block;
+  width: 100%;
+}
+.tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font: 12px Plex;
+  background: #062139ed;
+  color: white;
+  border-radius: 4px;
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+.tag.hold {
+  background: #a02c0f;
+}
+.flying main,
+.flying footer {
+  position: relative;
+}
+.flying :is(.sky, .night, .formation) {
+  display: none;
+}
+.flying main section {
+  background: none;
+}
+.flying main section:not(#fleet) {
+  display: block;
+  padding-right: 51vw;
+  position: relative;
+}
+.flying main .hero {
+  display: flex !important;
+  min-height: calc(100svh - var(--bar) - 55px);
+}
+.flying .steps {
+  grid-template-columns: 1fr;
+  gap: 0;
+  padding-top: 2em;
+  margin-top: 2em;
+}
+.flying .steps article {
+  padding-left: 6em;
+  position: relative;
+}
+.flying .steps small {
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  font-size: 10px;
+  gap: 0;
+}
+.flying .steps small:before {
+  display: none;
+}
+.flying .steps h3 {
+  margin-top: 0;
+}
+.flying .strip {
+  position: relative;
+  z-index: 4;
+}
+.flying .dial {
+  position: absolute;
+  left: 58%;
+  top: 22%;
+  width: 33vw;
+  opacity: 0.7;
+}
+.flying .research {
+  min-height: 95svh;
+}
+.flying .chapter h1 {
+  font-size: 7vw;
+}
+.flying #pilot {
+  padding-top: 32svh;
+}
+.flying #connect {
+  padding-bottom: 19svh;
+}
+.flying .command {
+  margin-top: 30px;
+  gap: 1vw;
+}
+.flying #fleet {
+  height: 340svh;
+}
+.flying .stage {
+  overflow: visible;
+}
+.flying .fleetCopy,
+.flying .controls {
+  text-shadow: 0 1px 5px #011a31;
+}
+.flying #connect h2 {
+  font-size: 4.35vw;
+}
+@media (max-width: 760px) {
+  .flying {
+    --window: min(28svh, 60vw);
+  }
+  .flying main {
+    padding-top: var(--window);
+  }
+  .flying main section:not(#fleet) {
+    padding: 48px var(--pad);
+    scroll-margin-top: calc(var(--bar) + var(--window));
+  }
+  .flying main .hero {
+    min-height: calc(100svh - var(--window) - var(--bar) - 45px);
+    padding: 16px var(--pad) 32px;
+  }
+  .flying .strip {
+    z-index: auto;
+  }
+  .flying .chapter h1,
+  .flying #connect h2 {
+    font-size: 12vw;
+  }
+  .flying .steps article {
+    padding-left: 0;
+  }
+  .flying .steps small {
+    position: static;
+    margin-bottom: 10px;
+  }
+  .flying .research {
+    min-height: 85svh;
+  }
+  .flying main #pilot {
+    padding-top: 40svh;
+  }
+  .flying main #connect {
+    padding-bottom: 15svh;
+  }
+  .window {
+    inset: 0 0 auto;
+    height: var(--window);
+    background: url(/assets/alpine.webp) bottom/cover;
+    mask: linear-gradient(black 79%, transparent);
+  }
+  .haze {
+    background: linear-gradient(90deg, #ffefd4f5, #ffefd4ca);
+  }
+  .tag {
+    font-size: 10px;
+  }
+  .cloud {
+    width: 80vw;
+  }
+}
+.flying main :is(#fleet, #discovery, #review) {
+  background: transparent;
+}
+.flying .dial strong,
+.flying .dial small {
+  visibility: hidden;
+}
+.flying .dial {
+  top: 14%;
+  width: 34vw;
+  left: 57%;
+  border: 1px dashed var(--ink);
+}
+.flying .stage {
+  background: none;
+}
+.flying .range,
+.flying .dusk {
+  background-position: center bottom;
+}
+@media (max-width: 760px) {
+  .flying .window {
+    mask: linear-gradient(black 66%, transparent 100%);
+  }
+  .flying #connect .command {
+    scroll-margin-top: calc(var(--window) + var(--bar));
+  }
+  .flying .controls {
+    text-shadow: 0 1px 4px #000;
+  }
+}
+.sunset {
+  inset: 0;
+  background: linear-gradient(#5e4989, #eb7656 64%, #ffc460 77%, transparent);
+}
+.crossing {
+  width: 65vw;
+  filter: brightness(0.83) sepia(0.12);
+}
+.flying .strip {
+  z-index: auto;
+}
+.flying .fleetCopy,
+.flying .controls {
+  z-index: 1;
+}
+@media (max-width: 760px) {
+  .crossing {
+    width: 108vw;
+  }
+}
