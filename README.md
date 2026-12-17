@@ -10,9 +10,15 @@ After you approve both, it runs with autonomy inside the approved envelope. A se
 
 It works in Muse, Codex, and Claude Code.
 
+| Where are you starting? | Try |
+| --- | --- |
+| “We can reproduce the failure, but we can’t explain it.” | [**Handover Discovery**](#discovery-skills) · Rank possible causes and design a test that can rule one out. |
+| “We have 30 small fixes waiting for review.” | [**Handover Fleet**](#fleet) · Split maintenance into parallel PRs and decide which ones can merge. |
+
 [![Handover v8 draft](https://img.shields.io/badge/Core-v8%20draft-yellow)](skills/handover/SKILL.md)
 [![Last proven: v8](https://img.shields.io/badge/Last%20proven-v8-blue)](#version-history)
 [![Discovery: 19 skills](https://img.shields.io/badge/Discovery-19%20skills-orange)](#discovery-skills)
+[![Fleet pilot: 5 PRs](https://img.shields.io/badge/Fleet-5%20PR%20pilot-6253ce)](#fleet)
 [![Research-mode evals: 31 of 31](https://img.shields.io/badge/Research%20mode%20evals-31%20of%2031-green)](#the-checkers-and-their-counts)
 [![Status: Supervised only](https://img.shields.io/badge/Status-Supervised%20only-yellow)](docs/verification-gap.md)
 
@@ -272,61 +278,77 @@ Finished Dec 1, 2026. Each of 6 tasks (T1 to T6) ran under both arms, Handover w
 
 ## Discovery skills
 
-Handover ships 19 Discovery skills: 18 reasoning engines plus 1 umbrella router skill, Discovery, which routes a problem to the right engines in order. The core loop is Anomaly Hunting, then Abduction, then Falsification, with First Principles underneath.
+![Handover Discovery — Follow the anomaly. Find the test.](docs/images/discovery-route.svg)
+
+[**Discovery**](skills/discovery/SKILL.md) is the router. Give it a question and it picks from **18 reasoning skills** based on what you need to do next. You can also use any skill on its own.
+
+> Use Discovery to investigate why checkout sometimes charges twice after a timeout. Rank the explanations and give me the smallest local test that separates them. Use a fake payment provider. Leave production untouched.
+
+**How the Core 4 would tackle it**
+
+| Skill | What it hands to the next step |
+| --- | --- |
+| First Principles | One order should produce at most one charge, even when the client retries. |
+| Anomaly Hunting | Look for a first charge that succeeded even though the client saw a timeout. |
+| Abduction | Perhaps the retry generates a new payment key. Or the provider ignores a repeated key. |
+| Falsification | Simulate a lost response after a successful charge. If the retry sends the same key, rule out key regeneration for that run. |
+
+The last step gives you a decision you can make from the trace. If the key stays the same, check how the provider handles duplicates before changing the retry code.
+
+### Pick a skill by question
+
+| Question | Skills | What you get |
+| --- | --- | --- |
+| What’s surprising here? | [Anomaly hunting](skills/anomaly-hunting/SKILL.md) · [Induction](skills/induction/SKILL.md) · [Serendipity](skills/serendipity/SKILL.md) | A ranked mismatch, a tentative pattern, or a lead worth following. |
+| What could explain it? | [Abduction](skills/abduction/SKILL.md) · [Analysis synthesis](skills/analysis-synthesis/SKILL.md) · [Counterfactual](skills/counterfactual/SKILL.md) | Competing causes and predictions for what changes if you remove one factor. |
+| What has to be true? | [First principles questions](skills/first-principles-questions/SKILL.md) · [Deduction](skills/deduction/SKILL.md) · [Consilience](skills/consilience/SKILL.md) | Explicit assumptions, their consequences, and where independent evidence disagrees. |
+| What would break the claim? | [Falsification](skills/falsification/SKILL.md) · [Thought experiments](skills/thought-experiments/SKILL.md) · [Executable referee](skills/executable-referee/SKILL.md) | A failure condition, a revealing edge case, or a check you can run. |
+| How do we get unstuck? | [Inversion](skills/inversion/SKILL.md) · [Analogy transfer](skills/analogy-transfer/SKILL.md) · [Structural probe](skills/structural-probe/SKILL.md) | A way to prevent failure or a borrowed test that distinguishes two lookalike cases. |
+| Which design should we try? | [Possibility space](skills/possibility-space/SKILL.md) · [Constraint discovery](skills/constraint-discovery/SKILL.md) · [Evolutionary search](skills/evolutionary-search/SKILL.md) | A shortlist of feasible designs and a small change to test next. |
+
+Discovery works in four phases. **Research** separates knowns from unknowns. **Proof** challenges a claim. **Stuck** changes the approach. **Search** compares candidates. For questions that span runs, [Research mode](#research-mode) tracks the evidence and open obligations.
+
+Inside Handover, the coordinator records why it called each skill and what the skill handed back. The [routing rules](skills/handover/router/router-rules-v02.md) also cover when to skip a call or park a surprise outside the approved scope.
 
 <details>
-<summary>All 19 skill folders under <code>skills/</code></summary>
-
-| | | |
-| --- | --- | --- |
-| `abduction` | `analogy-transfer` | `analysis-synthesis` |
-| `anomaly-hunting` | `consilience` | `constraint-discovery` |
-| `counterfactual` | `deduction` | `discovery` |
-| `evolutionary-search` | `executable-referee` | `falsification` |
-| `first-principles-questions` | `induction` | `inversion` |
-| `possibility-space` | `serendipity` | `structural-probe` |
-| `thought-experiments` | | |
-
-</details>
-
-Routing is a required step in the skill text since v6 (Nov 15, 2026). The coordinator writes a call line before each engine call, and each engine returns a handoff record. Router files: `skills/handover/router/router-registry.md` and `skills/handover/router/router-rules-v02.md`.
+<summary>Evidence and limits · 5 of 19 skills tested end to end through the router</summary>
 
 **Recorded proofs** (from the run records, not re-run on Dec 1):
 
 - The original 17 skills passed their own proofs in supervised runs on sealed tests, Nov 12 to Nov 14, 2026.
 - Structural Probe and Executable Referee passed the research eval suite on Nov 30, 2026: 4 of 4 evals on blind tasks. That suite was re-run on Dec 1 and still passes 4 of 4.
 - Router proof run 3, Nov 14, 2026: both fresh blind trials passed both test situations, 5 of 5 repeats each, at $0 of a $4 cap.
-- Sealed wiring proofs cover 5 of 19 skills across all five phases: Anomaly Hunting, Abduction, Falsification, Inversion, and Constraint-Based Discovery. They include a negative routing test, where no engine is called, and a Stage 2 envelope test, where Serendipity parks an out-of-scope surprise. Files: `skills/handover/examples/router-proofs-p3/`, validated by `scripts/check-handover.sh`.
+- Sealed wiring proofs cover 5 of 19 skills across all five phases: Anomaly Hunting, Abduction, Falsification, Inversion, and Constraint-Based Discovery. They include a negative routing test, where no engine is called, and a Stage 2 envelope test, where Serendipity parks an out-of-scope surprise. Files: [router proof fixtures](skills/handover/examples/router-proofs-p3/), validated by `scripts/check-handover.sh`.
 
 The other 14 skills have their own skill proofs but no router wiring proof yet.
 
+</details>
+
 ## Fleet
 
-Fleet is a fourth effort level for gardening and bug fixes across many small pull requests at once.
+![Handover Fleet — One backlog. Parallel pull requests.](docs/images/fleet-route.svg)
 
-| Fleet does | Fleet never does |
+**Fleet is Handover’s effort level for routine maintenance.** Give it independent fixes that can land separately. Each gets its own author, branch, and checks. A failing test can hold one PR while the rest move through review.
+
+> Plan a five-PR Fleet pilot. Pick two stale docs examples, two lint failures, and one unused helper. Show me the files and checks for each PR before starting. Keep merging manual.
+
+### What belongs in a batch?
+
+| Include | Set aside for a separate run |
 | --- | --- |
-| Delete dead code | New features |
-| Remove duplicate patterns | Security work |
-| Rename for clarity | Schema changes |
-| Fix lint, type, or test failures | Large refactors |
-| Bump a dependency with green tests | |
-| Sync docs with code | |
+| Remove dead code, deduplicate patterns, clarify names | Large refactors or new features |
+| Fix lint, type, or test failures | Security work or schema changes |
+| Sync docs with code or bump a dependency with passing tests | Changes that need several PRs to land together |
 
-<p align="center">
-  <img src="docs/images/fleet-flow.svg" alt="Fleet workflow: batch of small PRs, scripted checks first, verifier on fail or sample, judge sample, auto merge gate" width="800">
-</p>
+### From pilot to merge
 
-How a batch runs:
+1. **Split the work.** Start with **5 PRs** for a pilot. A standard batch covers **20–50**. The coordinator gives each author a separate Git worktree. Authors work in parallel and cannot spawn more agents. If worktrees are unavailable, the batch runs serially.
+2. **Check every PR.** Run lint, type checks, and tests first. A verifier examines failures and sampled PRs. At Stage 1 you can enable a judge to sample **1 in 10** PRs or turn judging off.
+3. **Decide per PR.** If auto-merge is authorized, the changed paths must be allowlisted, CI must pass on the rebased branch, and every required reviewer must agree. Otherwise hold the PR for review.
 
-1. A batch holds 20 to 50 small PRs. A pilot batch is 5.
-2. One author agent per PR, each in its own git worktree, created with `scripts/fleet-worktree.sh`. Depth max 1: authors do not spawn agents.
-3. Scripted checks run first on every PR.
-4. A verifier runs only on a PR that failed a check or was sampled.
-5. A judge samples 1 in 10 PRs. It is optional: run it on a free model or turn it off.
-6. Auto merge needs all three: an allowlisted path, green CI on the rebased head, and a unanimous pass.
+**Supervised pilot · draft kit.** On Nov 20, 2026, five PRs in Handover passed 15 of 15 scripted checks. The judge passed all five evaluation criteria. A second proof run is still pending.
 
-**Recorded proof:** first proof run on Nov 20, 2026, 5 PRs on Handover itself, 15 of 15 scripted checks pass, judge PASS on 5 of 5 predicate items. The Fleet kit is a draft until a second proof run covers it fully.
+The [Fleet rules](skills/handover/SKILL.md#fleet) are advisory. The [worktree helper](scripts/fleet-worktree.sh) creates a temporary checkout, runs this repository’s three checks, and cleans up. Batch coordination and merge decisions remain with the supervised workflow.
 
 ## Field kits
 
@@ -472,7 +494,7 @@ The two "Example entries" in that index show the format only and are not coverag
 - `verification-gap.md`: the 8 open gaps and the tests that would close them.
 - `browser-study-reconciliation.md`: corrections against outside sources.
 - `field-kit-and-graph-diagram.html`: interactive diagram of the field kit and task graph.
-- `images/` (10 files): hero, logo, icon, `fleet-flow.svg`, and Muse, Codex, and Claude Code screenshots.
+- `images/` (12 files): hero, logo, icon, Discovery and Fleet diagrams, and Muse, Codex, and Claude Code screenshots.
 - `runs/`: `erdos-job2-detector-2026-11-28`, `erdos-job3-chokepoint-2026-11-28`, `erdos-job4-no-degraded-2026-11-28`.
 
 **Website** (`website/`): `Dockerfile`, `nginx.conf`, `netlify-source-manifest.json`, and `public/` (`index.html`, `guide.html`, `field-kit.html`, `script.js`, `styles.css`, `assets/`).

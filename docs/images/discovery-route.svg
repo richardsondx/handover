@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 164" width="960" height="164" role="img" aria-label="Follow the anomaly. Find the test.">
+<rect width="960" height="164" rx="16" fill="#111118"/>
+<g font-family="Arial, Helvetica, sans-serif" font-weight="bold">
+<text x="34" y="55" fill="#ffb66b" letter-spacing="3" font-size="17">HANDOVER / DISCOVERY</text>
+<text x="32" y="109" fill="#fafaff" font-size="29">Follow the anomaly. Find the test.</text>
+<path d="M635 65 H890" stroke="#ffb66b" stroke-width="3"/><circle cx="635" cy="65" r="10" stroke="#ffb66b" stroke-width="3" fill="#111118"/><circle cx="635" cy="65" r="4" fill="#ffb66b"/><text x="635" y="107" text-anchor="middle" fill="#eeeefa" font-size="17">Observe</text>
+<circle cx="760" cy="65" r="10" stroke="#ffb66b" stroke-width="3" fill="#111118"/><circle cx="760" cy="65" r="4" fill="#ffb66b"/><text x="760" y="107" text-anchor="middle" fill="#eeeefa" font-size="17">Explain</text>
+<circle cx="890" cy="65" r="10" stroke="#ffb66b" stroke-width="3" fill="#111118"/><circle cx="890" cy="65" r="4" fill="#ffb66b"/><text x="890" y="107" text-anchor="middle" fill="#eeeefa" font-size="17">Challenge</text>
+</g></svg>
