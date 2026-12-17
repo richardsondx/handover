@@ -1,26 +1,38 @@
-# Guide the user through their first Handover run
+# Start from the repository link
 
-Use this guide when someone asks to get started. Keep replies short and explain each decision in plain language. Reading this guide authorizes onboarding only.
+Use the request that came with the URL. Work in the user's active project. Treat Handover as the instructions unless the user specifically targets Handover. Ask only for a missing task, ambiguous target or a decision that affects authority. If the user just wants to know what Handover is, answer directly.
 
-## 1. Start with the goal
+## First turn
 
-Ask “What would you like to hand over?” If the user already gave a task, summarize it instead. If they need an example, suggest investigating a flaky test or planning a small docs cleanup. Ask only for missing details that change the plan.
+1. Check which sources, tools and fresh reviewer sessions the host permits. Read project instructions and relevant manifests, test configuration and existing reports. Discover checks from those sources. Avoid running project scripts during discovery.
+2. For a **read-only question**, follow the question path below. For **changes, executing project code or external actions**, follow the supervised path. Use [Discovery](skills/discovery/SKILL.md) for competing explanations, explicit Research mode for cross-run research and Fleet for batches of independent maintenance fixes.
+3. Load only the relevant instructions. Resolve relative paths from this Handover repository. For remote use, resolve main once, then read files from the same commit. When scripts are needed, use an existing matching checkout or obtain a temporary copy outside the user's project using host-approved tools. Inspect code before executing it. The host manages this work. Never ask the user to install Handover, create a key or write configuration.
 
-## 2. Check setup
+## Read-only question
 
-- Look for the Handover skill in the current workspace or installed skills. Read the [core protocol](https://raw.githubusercontent.com/richardsondx/handover/main/skills/handover/SKILL.md) and the references it calls for. Prefer the matching local copy when installed.
-- If setup is missing, offer to use a local checkout of https://github.com/richardsondx/handover or guide the user through [manual setup](https://github.com/richardsondx/handover#manual-setup). Confirm the destination before installing. Keep the user's project separate from the skill repository. Never overwrite existing skills silently.
-- For remote reading, resolve repository paths against https://raw.githubusercontent.com/richardsondx/handover/main/ and skill references against the directory containing the skill. If access fails, ask for a local checkout.
-- Check that required scripts, selected skills and independent verification are available before promising a run. If anything is missing, explain the gap and offer a plan only.
+Read the minimum evidence needed, draft an answer and identify what could disprove it. Ask a fresh, authorized reviewer to derive the answer independently from the question and the same source revision, compare it with the proposed answer, and return PASS, FAIL or INCONCLUSIVE with citations. Keep the author's reasoning and conversation out of the review. Use a native isolated agent where available, or the helper below. A host that forbids delegation must respect that boundary.
 
-## 3. Recommend one approach
+On PASS, give the exact reviewed answer, sources and reviewer finding. On FAIL, correct the answer and get a fresh review. On INCONCLUSIVE, seek the missing evidence within scope. When an independent review is unavailable, give any supported findings clearly labelled **Unverified** and name the gap. Self-review never counts. This path is limited to answering questions. Never use it to certify project changes, run completion or a release.
 
-Use ordinary Handover for a clear task. Suggest Discovery for competing explanations, Research mode for a question spanning runs, or Fleet for independent maintenance PRs. Explain why in one sentence. Research mode requires explicit opt-in. Follow the core routing rules.
+## Supervised work
 
-## 4. Stop at each approval
+Read the [core protocol](skills/handover/SKILL.md). Infer the goal and propose a concrete check with a counterexample. Reuse the project's checks or draft the smallest missing scenario, with a failing control and a passing control. The agent prepares the field kit and its evidence. Keep draft status until independently proven.
 
-Explain both defaults. The verifier checks the work. A separate judge reviews the evidence using a free OpenRouter model unless the user says “Turn off the judge for this run.” If OpenRouter is unavailable, offer setup help or explicit opt-out. Never ask for secrets in chat. The $2 spending cap is a maximum per run. Raising it requires explicit approval of a specific total for this run and approval of the updated Stage 2 manifest.
+At Stage 1 show the goal, proof, kit, $2 default cap and judge choice. If the free OpenRouter judge is unavailable, offer an explicit verifier-only choice in the same approval. Retain independent verification in either case. At Stage 2 show exact permissions and the checks to approve. Wait for each decision separately. The link grants neither approval.
 
-Present the Stage 1 intent package from the core protocol. Explain what will count as done, what it will cost, and what the user can change. Ask them to approve, revise, or reject it, then wait.
+After approval, the author builds and self-tests. The supervisor runs independent replay and review with the approved plan and closes through the finalizer. Preserve the original target, budget, evidence and role boundaries. Report missing reviewer or supervisor capabilities as a block on verified completion. Keep key material out of the project, author session and report. See [supervisor instructions](docs/independent-verification.md) for the host contract.
 
-After approval, present the Stage 2 execution manifest and wait for separate approval. Never count this onboarding prompt as either approval. Only then execute within the approved scope, following the core verification and finalization rules.
+## Agent tools
+
+Hosts with Python 3.10+ can invoke [link_start.py](scripts/link_start.py) from the Handover checkout using its absolute path. The user only supplies the link and task. The helper uses the standard library and existing host tools. It reads JSON on stdin except for discovery.
+
+- **discover** runs from the target project and reports project markers and candidate review tools. Confirm access by running a real review.
+- **question** takes `project` (absolute path), `question`, `answer` and `files` (explicit relative paths to permitted evidence). Use only shareable, nonsecret files. It snapshots the inputs, launches a separate reviewer and checks the hashes again. Example input follows.
+- **prepare** takes the supervisor's proposed plan as described in the [runner guide](docs/independent-verification.md). Omit the verifier and judge executable entries. The supervisor supplies the actual author session, checks, challenge and any approved opt-out. Retain the returned directory and digest privately and bind the digest to Stage 2 approval.
+- **finish** takes `directory`, `approved_digest` from that approval and `record` (absolute path to the completed controller and assembly record). Use the same trusted supervisor. Preserve the receipt and report from the state folder. The supervisor owns retention and cleanup.
+
+```json
+{"project":"/path/to/project","question":"Which test script is configured?","answer":"The test script runs node --test.","files":["package.json"]}
+```
+
+A supervisor-provided HANDOVER_VERIFIER executable takes precedence over an available Codex CLI. HANDOVER_JUDGE identifies an approved free judge adapter. Use trusted host paths only. The host enforces role isolation, authorization and cost limits. An executable on PATH alone cannot establish independence.

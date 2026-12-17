@@ -69,6 +69,39 @@ print(json.dumps(dict(verdict='{verdict}', reason='fixture {name}')))
         if code:
             self.assertFalse((self.state / "final-report.md").exists())
 
+    def link(self, action, data, expected=0, **env):
+        proc = subprocess.run([sys.executable, HERE / "link_start.py", action],
+                              input=json.dumps(data), text=True, capture_output=True,
+                              cwd=self.artifact, env=dict(os.environ, **env))
+        self.assertEqual(proc.returncode, expected, proc.stderr + proc.stdout)
+        return json.loads(proc.stdout.splitlines()[-1])
+
+    def test_link_to_sealed_report(self):
+        verifier = self.plan.pop("verifier")
+        judge = self.plan.pop("judge")
+        run = self.link("prepare", self.plan, HANDOVER_VERIFIER=verifier["path"],
+                        HANDOVER_JUDGE=judge["path"], TMPDIR=str(self.root))
+        directory = Path(run["directory"])
+        self.assertEqual((directory / "key").stat().st_mode & 0o777, 0o600)
+        args = dict(record=str(self.record), directory=str(directory), approved_digest="changed")
+        self.link("finish", args, 2)
+        args["approved_digest"] = run["digest"]
+        self.assertEqual(self.link("finish", args)["outcome"], "final")
+        self.assertTrue((directory / "state/verification.json").exists())
+
+    def test_link_refuses_missing_verifier_or_escaped_input(self):
+        data = dict(project=str(self.artifact), question="How many charges?",
+                    answer="One", files=["ledger.json"])
+        result = self.link("question", data, 2, HANDOVER_VERIFIER="", PATH="")
+        self.assertEqual(result["verdict"], "INCONCLUSIVE")
+        data["files"] = ["../key"]
+        result = self.link("question", data, 2, HANDOVER_VERIFIER=self.plan["verifier"]["path"])
+        self.assertIn("invalid evidence", result["reason"])
+
+    def test_link_judge_needs_explicit_opt_out(self):
+        self.link("prepare", self.plan, 2, HANDOVER_VERIFIER=self.plan["verifier"]["path"],
+                  HANDOVER_JUDGE="")
+
     def test_no_receipt(self):
         self.finish()
 

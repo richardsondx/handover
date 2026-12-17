@@ -10,6 +10,12 @@ A menu should close when someone presses Escape. A verifier can check that direc
 
 Before work starts, the coordinator asks what could go wrong even if every planned check passes. Record that challenge and identify the evidence that distinguishes success from failure. A required check belongs in the initial list. Reserve additional checks for uncertainty discovered during review.
 
+## Start from a link
+
+The user can paste the repository URL and their task. The agent follows [START.md](../START.md) and discovers local capabilities. For a read-only question, a fresh host reviewer or the question helper checks the proposed answer against the selected files. This gives an answer with a review finding. A verified execution report requires the full process below.
+
+On a supported host the supervisor calls [link_start.py](../scripts/link_start.py) with the prepare and finish actions. These handle executable discovery, hashing, private key creation and invocation of both runners. Use a supervisor-controlled environment and keep the returned digest with the approved plan. Codex requires an existing authenticated CLI. The optional judge needs the host’s approved adapter or an explicit opt-out. The manual equivalents below document what the host does.
+
 ## Prepare the run
 
 1. Use a private state directory and a fresh supervisor key per run. Keep keys and trusted executables outside the delivered directory. Use Python 3.10 or later. For browser checks install [the inspection dependencies](../skills/handover/app-inspection/README.md).

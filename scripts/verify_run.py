@@ -56,6 +56,10 @@ def adapter(plan, role, payload):
         if spec.get("mode") == "codex":
             require(role == "verifier", "Codex mode is verifier-only")
             env["HOME"] = os.environ["HOME"]
+            # npm installs the Codex launcher beside Node outside the system PATH.
+            node = shutil.which("node")
+            if node:
+                env["PATH"] += os.pathsep + str(Path(node).absolute().parent)
             command.extend(["exec", "--ephemeral", "--ignore-user-config", "--skip-git-repo-check",
                             "--sandbox", "read-only", "--output-last-message", "answer.json", "-"])
             stdin = (

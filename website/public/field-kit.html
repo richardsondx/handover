@@ -88,27 +88,21 @@
       <section id="connect">
         <div>
           <small>Quick start</small>
-          <h2>Connect your agent</h2>
-          <p>
-            Paste this line into Muse, Codex or Claude Code. Your agent will
-            check setup, ask about your goal and wait for approval.
-          </p>
+          <h2>Paste the link.<br />Ask your question.</h2>
+          <p>Open your project in a coding agent that can read GitHub. Paste the
+            link and your question together. No Handover installation needed.</p>
+          <p>A fresh reviewer checks the evidence. If your agent can’t run an
+            independent review, it labels the answer unverified. You approve
+            the goal and limits before changes.</p>
         </div>
         <div>
+          <label for="task">Your question or task</label>
+          <textarea id="task" rows="3" placeholder="Which command runs this project’s tests, and where is it defined?"></textarea>
           <div class="command">
-            <code
-              >Read
-              https://raw.githubusercontent.com/richardsondx/handover/main/START.md
-              and guide me through my first Handover run.</code
-            ><button id="copy" aria-live="polite">Copy</button>
+            <code>https://github.com/richardsondx/handover</code>
+            <button id="copy" aria-live="polite">Copy message</button>
           </div>
-          <a href="https://github.com/richardsondx/handover/blob/main/START.md"
-            >Read the starter guide ↗</a
-          >
-          ·
-          <a href="https://github.com/richardsondx/handover#manual-setup"
-            >Manual setup ↗</a
-          >
+          <a href="https://github.com/richardsondx/handover">View Handover on GitHub ↗</a>
         </div>
       </section>
     </main>

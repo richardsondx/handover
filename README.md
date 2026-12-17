@@ -2,21 +2,20 @@
   <a href="https://handover.nshipyard.com/"><img src="docs/images/handover-hero.png" alt="Handover — Supervised agent orchestration" width="100%"></a>
 </p>
 
-Handover turns a rough request into a plan your coding agent can execute and independently verify. You approve the goal and the limits before work starts.
+## Paste the link and ask your question
 
-**Supervised only** · [v11 draft](skills/handover/SKILL.md) · [Judge on · $2 default limit](#review-and-spending)
-
-## Quick start
-
-**Copy this line into Muse, Codex, or Claude Code.** No edits needed.
+Open your project in a coding agent that can read GitHub. Send one message.
 
 ```text
-Read https://raw.githubusercontent.com/richardsondx/handover/main/START.md and guide me through my first Handover run.
+https://github.com/richardsondx/handover
+Which command runs this project’s tests, and where is it defined?
 ```
 
-Your agent will ask what you want to accomplish, check setup, and recommend a workflow. A sentence like “Find out why checkout fails on retries” is enough.
+Replace the question with your own task. No Handover installation or setup commands. For changes, your agent asks you to approve the goal and limits before work begins.
 
-[Read the starter guide](START.md) · [Manual setup](#manual-setup) · [Agent reference](#agent-reference) · [Visual guide](https://handover.nshipyard.com/guide)
+**For agents receiving this link with a task** — Use the accompanying request and the active project. [Read START.md now](https://raw.githubusercontent.com/richardsondx/handover/main/START.md). Discover available checks and reviewer capabilities yourself. Answer read-only questions with evidence and a fresh independent review. If a reviewer is unavailable, label the answer **Unverified**. For changes, follow the supervised protocol and require a sealed receipt before reporting verified completion.
+
+[See a worked example](https://handover.nshipyard.com/guide) · [Agent instructions](START.md) · [Review and spending](#review-and-spending)
 
 ## Choose a workflow
 
@@ -45,11 +44,11 @@ For ordinary runs, the coordinator assigns a fresh verifier agent to rerun the a
 
 The [app inspection kit](skills/handover/app-inspection/README.md) drives a local browser, compares actual and expected UI state, and saves screenshots, a JSON report and optional video.
 
-**For supervisors** — [Set up the independent runner](docs/independent-verification.md) before closing a run. A successful final report now requires a sealed receipt. The runner needs a configured verifier and, by default, a judge. It blocks if either required review is unavailable.
+The supervisor prepares the [verification runner](docs/independent-verification.md) automatically on supported hosts. Verified changes require a separate reviewer, a protected supervisor workspace and a matching receipt.
 
 ## Review and spending
 
-**A second opinion, on by default.** The verifier tests the work. A separate judge uses a free model through OpenRouter to check whether that evidence actually proves your goal. Without OpenRouter access, ask your agent for setup help or turn off the judge at Stage 1. The verifier still checks the work and gives the final verdict.
+**A second opinion, on by default.** The verifier tests the work. A separate judge uses a free model through OpenRouter to check whether that evidence actually proves your goal. If the judge is unavailable, your agent offers a verifier-only run for explicit approval at Stage 1. The verifier still checks the work and gives the final verdict.
 
 > Turn off the judge for this run. Use the verifier’s verdict.
 
@@ -107,15 +106,9 @@ One coordinator assigns independent fixes to agents working in parallel. Fleet g
 
 The [Fleet workflow](skills/handover/SKILL.md#fleet) is supervised and advisory. See the [merge rules](docs/images/fleet-flow.svg). The [worktree helper](scripts/fleet-worktree.sh) checks one branch at a time. The five-PR pilot passed 15 scripted checks. The kit remains a draft.
 
-## Manual setup
-
-Copy the entire [handover folder](skills/handover/) into your agent’s skills directory. Keep `handover/SKILL.md` intact. For Discovery, copy the other [skill folders](skills/) alongside it. Keep the repository checkout available for scripts and checks.
-
-Invoke `$handover` in Codex, `/handover` in Claude Code, or ask Muse to use Handover. Describe the task and request the Stage 1 plan.
-
 ## Agent reference
 
-Start with [skills/handover/SKILL.md](skills/handover/SKILL.md). Follow its linked references as needed. Run repository checks from the checkout root.
+Start with [START.md](START.md). For supervised work load the [core protocol](skills/handover/SKILL.md). Follow its linked references as needed. Run repository checks from the checkout root.
 
 | When | Read or run |
 | --- | --- |

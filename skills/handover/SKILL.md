@@ -13,6 +13,10 @@ Change Dec 2, 2026: run controller added after the Adaptive acceptance gate, wit
 Change Dec 1, 2026: optional Research mode, with route and test records on the existing task graph, a deterministic router, and Lean and biomedical adapters. No safety rule changed. The v8 core proof run passed Dec 1, 2026.
 Default hard cap of $2 per run. Supervised only. A field counts as covered only after its kit passes one real task proof.
 
+## Repository link entry
+
+Start with [the agent entry guide](../../START.md) for URL-plus-task messages. A read-only answer can receive an independent source review without opening an execution run. Actions, edits and completion claims require this full protocol. The supervisor can use [link_start.py](../../scripts/link_start.py) for automatic tool discovery, private state and pinned reviewer paths.
+
 ## How to read this skill
 
 This file is the core protocol. Detail lives in references/ and is part of the skill. Read a reference when the core points to it. A reference never relaxes a core rule.

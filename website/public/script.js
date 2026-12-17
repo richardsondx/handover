@@ -11,20 +11,32 @@ document.addEventListener("keydown", (e) => {
 });
 
 const copy = find("#copy");
+const task = find("#task");
+const link = find("#connect code");
+const repo = link.textContent.trim();
+let resetCopy;
+function updateMessage() {
+  clearTimeout(resetCopy);
+  const question = task.value.trim();
+  link.textContent = question ? repo + "\n" + question : repo;
+  copy.textContent = question ? "Copy message" : "Copy link";
+}
+task.addEventListener("input", updateMessage);
+updateMessage();
 copy.onclick = async () => {
-  const code = find("code");
   try {
-    await navigator.clipboard.writeText(code.innerText);
+    await navigator.clipboard.writeText(link.textContent);
     copy.textContent = "Copied!";
   } catch {
     const range = document.createRange();
-    range.selectNodeContents(code);
+    range.selectNodeContents(link);
     const selection = getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    copy.textContent = "Copy selected text manually";
+    copy.textContent = "Copy selected text";
   }
-  setTimeout(() => (copy.textContent = "Copy"), 3000);
+  clearTimeout(resetCopy);
+  resetCopy = setTimeout(updateMessage, 3000);
 };
 
 document.querySelectorAll("#discovery details").forEach((item, i) => {

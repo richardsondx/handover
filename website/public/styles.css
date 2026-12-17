@@ -977,3 +977,39 @@ footer {
     background-image: linear-gradient(transparent 77%, #ffefd4), url(/assets/alpine.webp);
   }
 }
+#task {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  color: var(--ink);
+  resize: vertical;
+}
+#connect .command {
+  margin-top: 12px;
+  align-items: flex-start;
+  flex-direction: column;
+}
+#connect code {
+  white-space: pre-wrap;
+  max-width: 100%;
+}
+@media (max-width: 760px) {
+  .flying #connect:focus-within,
+  .flying #connect:target {
+    z-index: 4;
+    background: var(--paper);
+  }
+  #connect .command {
+    padding: 14px;
+  }
+  #connect code {
+    font-size: 13px;
+  }
+  .flying #connect h2 {
+    font-size: 38px;
+  }
+}
