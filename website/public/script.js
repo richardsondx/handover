@@ -1,190 +1,152 @@
-/* Handover landing page: multi-angle scroll movie.
-   The hero is a pinned stage with 4 angle layers. Scroll progress drives
-   a camera through 4 stops, each angle dollying toward its own subject
-   while it holds, with a fade through the night sky between angles, so
-   it feels like one camera moving through the space, not a slideshow.
-   Motion is smoothed with a lerp in requestAnimationFrame, transform
-   and opacity only, so it stays smooth on touch scroll. Reduced motion
-   or no JS leaves a plain full-viewport hero with all content visible.
-*/
+const find = (selector) => document.querySelector(selector);
+const menu = find("#menu");
+function setMenu(open) {
+  menu.setAttribute("aria-expanded", open);
+  find("nav").classList.toggle("open", open);
+}
+menu.onclick = () => setMenu(menu.getAttribute("aria-expanded") !== "true");
+find("nav").onclick = () => setMenu(false);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") setMenu(false);
+});
 
-(function () {
-  'use strict';
-
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---- Scroll reveal for sections (skipped under reduced motion) ---- */
-  var revealEls = Array.prototype.slice.call(document.querySelectorAll(
-    '.step, .engine-card, .engine-umbrella, .stat, .gate-card, .guide-card, ' +
-    '.core-four, .engines-chart, .proof-media, .seal-media, .limits-list li'
-  ));
-  if (!reduceMotion && 'IntersectionObserver' in window && revealEls.length) {
-    document.documentElement.classList.add('js-reveal');
-    revealEls.forEach(function (el) { el.classList.add('reveal'); });
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in-view');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-    revealEls.forEach(function (el) { io.observe(el); });
+const copy = find("#copy");
+copy.onclick = async () => {
+  const code = find("code");
+  try {
+    await navigator.clipboard.writeText(code.innerText);
+    copy.textContent = "Copied!";
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    copy.textContent = "Copy selected text manually";
   }
+  setTimeout(() => (copy.textContent = "Copy"), 3000);
+};
 
-/* ---- Multi-angle hero ----
-   The hero is a pinned stage with 4 stacked angle layers (wide, low,
-   scroll close-up, profile). Scroll progress moves through 4 stops
-   (0, 1/3, 2/3, 1); each angle holds at its stop, dollying toward its
-   own subject, and the move passes through the night sky between angles:
-   the outgoing angle fades out before the midpoint and the incoming
-   fades in after it. A straight dissolve was tried first and failed on
-   the frames: two Hermeses at once, a double exposure. Motion is
-   smoothed with a lerp in requestAnimationFrame, transform and opacity
-   only. Reduced motion or no JS leaves a static first angle with all
-   content visible. */
+document.querySelectorAll("details").forEach((item, i) => {
+  item.ontoggle = () => {
+    if (item.open)
+      find(".dial").style.setProperty("--angle", 45 + i * 60 + "deg");
+  };
+});
 
-  var hero = document.querySelector('.hero');
-  var angles = Array.prototype.slice.call(document.querySelectorAll('.hero-angle'));
-  var fg = document.querySelector('.hero-fg');
-  var content = document.querySelector('.hero-content');
-  var cue = document.querySelector('.scroll-cue');
-  var progressBar = document.querySelector('.hero-progress span');
-  if (!hero || !angles.length || reduceMotion) return;
-
-  document.documentElement.classList.add('js-cine');
-
-  var STOPS = [0, 1 / 3, 2 / 3, 1];
-  var MIDS = [1 / 6, 1 / 2, 5 / 6]; /* midpoints between stops */
-  /* Transitions dip through the night sky instead of dissolving straight
-     across: the outgoing angle fades out before the midpoint and the
-     incoming fades in after it, leaving a short dark window where only
-     the night background and mist show. A straight dissolve was tried
-     first and failed on the frames: the scroll close-up is so much larger
-     than the full figure that the midpoint showed two Hermeses at once,
-     a double exposure, not one camera moving. The dip is the same indigo
-     as the sky, so it reads as flying through darkness between
-     viewpoints, and it lets each angle keep its own camera. */
-  var FADE_HALF = 0.11; /* fade out/in half-width around each midpoint */
-  var DIP_HALF = 0.015; /* half-width of the dark window at the midpoint */
-  var ROTATE_TO = 0.25;
-  /* One dolly per angle, toward its own subject, over the window around
-     its stop. The low angle also sits lower in the frame (more on mobile,
-     where the sticky header covers the top of the stage) so the hair
-     clears the header. */
-  var CAM = [
-    { dx: -1.2, dy: -0.6 },
-    { dx: -0.8, dy: -0.8 },
-    { dx: -1.0, dy: -0.5 },
-    { dx: -1.4, dy: -0.4 }
+const fleet = find("#fleet");
+if (fleet) {
+  const stage = find(".stage");
+  const buttons = [...document.querySelectorAll(".controls button")];
+  const ships = [...document.querySelectorAll(".ship")];
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const captions = [
+    find("#caption").textContent,
+    "Lint, types and tests run on every PR. In this example, PR 03 fails a test.",
+    "PR 03 stays on hold for verification. The other four can proceed to individual merge checks.",
   ];
-  var isMobile = window.matchMedia('(max-width: 639px)').matches;
-  var LOW_Y = isMobile ? 8 : 3;
-
-  var heroTop = 0;
-  var runway = 1;
-  var target = 0;   /* raw scroll progress, 0 to 1 */
-  var current = 0;  /* smoothed progress */
-  var lastApplied = -1;
-  var lastTime = 0;
-
-  function easeInOutCubic(t) {
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  }
-
-  function smoothstep(a, b, x) {
-    var t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-    return t * t * (3 - 2 * t);
-  }
-
-  /* Opacity of angle i at progress p: 1 at its stop, 0 at the
-     neighbouring stops, fading out before each midpoint and in after
-     it, so the two angles never overlap on screen. */
-  function angleOpacity(i, p) {
-    var o = 1;
-    if (i > 0) o *= smoothstep(MIDS[i - 1] + DIP_HALF, MIDS[i - 1] + FADE_HALF, p);
-    if (i < 3) o *= 1 - smoothstep(MIDS[i] - FADE_HALF, MIDS[i] - DIP_HALF, p);
-    return o;
-  }
-
-  /* Local dolly progress for angle i: 0 at a quarter before its stop,
-     1 at a quarter after, eased. Each angle dollies 1.00 to 1.08 across
-     its own hold. */
-  function localProgress(i, p) {
-    var t = (p - (STOPS[i] - 0.25)) / 0.5;
-    return easeInOutCubic(Math.min(Math.max(t, 0), 1));
-  }
-
-  function measure() {
-    var rect = hero.getBoundingClientRect();
-    heroTop = rect.top + (window.scrollY || window.pageYOffset || 0);
-    runway = Math.max(hero.offsetHeight - window.innerHeight, 1);
-    isMobile = window.matchMedia('(max-width: 639px)').matches;
-    LOW_Y = isMobile ? 8 : 3;
-  }
-
-  function frame(now) {
-    var y = window.scrollY || window.pageYOffset || 0;
-    target = Math.min(Math.max((y - heroTop) / runway, 0), 1);
-    /* Frame-rate independent smoothing: a 150ms time constant, so the
-       move converges in the same wall-clock time at any frame rate. */
-    var dt = lastTime ? Math.min(now - lastTime, 500) : 16;
-    lastTime = now;
-    current += (target - current) * (1 - Math.exp(-dt / 150));
-    if (Math.abs(target - current) < 0.0004) current = target;
-
-    if (Math.abs(current - lastApplied) > 0.0004) {
-      lastApplied = current;
-      var p = easeInOutCubic(current);
-
-      /* Each angle dollies toward its own subject (zoom centre set per
-         angle in CSS) and drifts a little with it. A shared slow rotation
-         runs over the whole move. */
-      var rot = ROTATE_TO * p;
-      angles.forEach(function (img, i) {
-        var l = localProgress(i, current);
-        var scale = 1.0 + 0.08 * l;
-        var tx = CAM[i].dx * l;
-        var ty = CAM[i].dy * l + (i === 1 ? LOW_Y : 0);
-        img.style.transform = 'translate3d(' + tx.toFixed(2) + '%,' + ty.toFixed(2) +
-          '%,0) scale(' + scale.toFixed(4) + ') rotate(' + rot.toFixed(3) + 'deg)';
-        img.style.opacity = angleOpacity(i, current).toFixed(3);
+  // Positions within the flight area, ordered back to front.
+  const paths = [
+    [
+      [11, 12, 0.55],
+      [21, 9, 0.65],
+      [74, 9, 0.53],
+    ],
+    [
+      [40, 27, 0.72],
+      [72, 23, 0.78],
+      [79, 33, 0.78],
+    ],
+    [
+      [20, 48, 1.05],
+      [26, 47, 0.94],
+      [19, 54, 0.83],
+    ],
+    [
+      [48, 67, 0.8],
+      [71, 66, 0.71],
+      [78, 60, 0.76],
+    ],
+    [
+      [13, 81, 0.55],
+      [24, 86, 0.58],
+      [68, 86, 0.62],
+    ],
+  ];
+  let active = -1;
+  function draw(t) {
+    const step = Math.round(t);
+    if (active !== step) {
+      active = step;
+      buttons.forEach((button, i) =>
+        button.setAttribute("aria-pressed", i === step),
+      );
+      find("#caption").textContent = captions[step];
+      ships.forEach((ship, i) => {
+        ship.classList.toggle("held", i === 2 && step > 0);
+        ship.querySelector("span").textContent =
+          "PR 0" +
+          (i + 1) +
+          (step === 0
+            ? ""
+            : i === 2
+              ? " / HOLD"
+              : step === 1
+                ? " / PASS"
+                : " / REVIEW");
       });
-
-      /* Foreground mist passes the lens: it rises, grows slightly, and
-         thins as the camera pushes past it. */
-      if (fg) {
-        var fgY = -70 * current;
-        var fgScale = 1.05 + 0.07 * p;
-        fg.style.transform =
-          'translate3d(0,' + fgY.toFixed(1) + 'px,0) scale(' + fgScale.toFixed(3) + ')';
-        fg.style.opacity = (0.7 - 0.35 * current).toFixed(3);
-      }
-
-      /* Headline rises and fades by a quarter through the move, so the
-         wide shot carries the words and the low angle arrives clean. */
-      if (content) {
-        var fade = Math.min(current / 0.25, 1);
-        content.style.opacity = (1 - fade).toFixed(3);
-        content.style.transform = 'translate3d(0,' + (-56 * fade).toFixed(1) + 'px,0)';
-      }
-
-      /* Scroll cue fades early. */
-      if (cue) {
-        cue.style.opacity = (1 - Math.min(current / 0.12, 1)).toFixed(3);
-      }
-
-      /* Gold progress hairline tracks the move. */
-      if (progressBar) {
-        progressBar.style.width = (current * 100).toFixed(2) + '%';
-      }
     }
-
-    window.requestAnimationFrame(frame);
+    find(".night").style.setProperty(
+      "--y",
+      (motion.matches ? 0 : 5 - t * 5) + "%",
+    );
+    ships.forEach((ship, i) => {
+      const a = t < 1 ? 0 : 1;
+      const u = t - a;
+      const [x, y, s] = paths[i][a].map(
+        (v, j) => v + (paths[i][a + 1][j] - v) * u,
+      );
+      ship.style.left = x + "%";
+      ship.style.top = y + "%";
+      ship.style.transform = "translate(-50%,-50%)";
+      ship.style.setProperty("--scale", s);
+      ship.style.setProperty(
+        "--depth",
+        motion.matches ? "0px" : Math.sin(t * Math.PI) * (i - 2) * 9 + "px",
+      );
+    });
   }
-
-  measure();
-  window.addEventListener('resize', measure, { passive: true });
-  window.addEventListener('orientationchange', measure, { passive: true });
-  window.requestAnimationFrame(frame);
-})();
+  function update() {
+    if (motion.matches) {
+      find(".sky").style.removeProperty("--drift");
+      draw(Math.max(0, active));
+      return;
+    }
+    const range = fleet.offsetHeight - stage.offsetHeight;
+    const delta =
+      find("header").offsetHeight - fleet.getBoundingClientRect().top;
+    draw(Math.max(0, Math.min(2, (delta / range) * 2)));
+    find(".sky").style.setProperty(
+      "--drift",
+      Math.max(0, Math.min(100, scrollY * 0.16)) + "px",
+    );
+  }
+  buttons.forEach(
+    (button, i) =>
+      (button.onclick = () => {
+        if (motion.matches) draw(i);
+        else
+          scrollTo({
+            top:
+              fleet.offsetTop -
+              find("header").offsetHeight +
+              (i * (fleet.offsetHeight - stage.offsetHeight)) / 2,
+            behavior: "smooth",
+          });
+      }),
+  );
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  motion.onchange = update;
+  update();
+}
