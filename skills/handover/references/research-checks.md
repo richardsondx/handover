@@ -27,3 +27,7 @@ On new or resumed Research-mode runs using these instructions, set `researchChec
 On a decision-changing result, record an `ambiguityAttack` on the affected obligation: `targetVersion`, `evidenceRef`, `inference`, `verdict`, and `basis`. A settled obligation needs `verdict: "resolved"` with the implication or certificate in `basis`. For `open` or `inconclusive`, name the live alternative or missing discriminator in `basis` and record a `nextAction`. If a result changes only a route or narrows a claim without settling it, record the corresponding attack on the obligation, or on the route if it is not tied to an obligation. Retain past decisions in the graph history.
 
 The checker checks structure, references, and closure consistency on versioned graphs. Old graphs can still be read. It cannot verify search completeness, the truth of a cited theorem, or whether the attack eliminated every relevant alternative. Those are reviewer judgments.
+
+### Optional Priority Atlas import
+
+Attach a priority-atlas/1 receipt to the route as priorityAtlas and copy its frontierAudit to the route. Use researchChecksVersion 1 or 2 as appropriate. The checker validates the envelope and matching frontier. Verify the paper digest against the real artifact separately. An unresolved priority assessment never supplies proof of novelty.

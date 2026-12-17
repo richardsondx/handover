@@ -633,6 +633,22 @@ def check_lean(graph, checks):
 
 
 def check_research_checks(graph, obligations, checks):
+    for route in graph.get("routes", []) if isinstance(graph.get("routes"), list) else []:
+        if not isinstance(route, dict) or "priorityAtlas" not in route:
+            continue
+        receipt = route["priorityAtlas"]
+        if (not isinstance(receipt, dict) or "researchChecksVersion" not in graph
+                or receipt.get("schema") != "priority-atlas/1"
+                or receipt.get("priority") != "unresolved"
+                or receipt.get("frontierAudit") != route.get("frontierAudit")
+                or not isinstance(receipt.get("claims"), list) or not receipt["claims"]
+                or not all(isinstance(c, dict) and c.get("status") in
+                           ("classical", "specialization", "unresolved") and c.get("reason")
+                           and c.get("sources") for c in receipt["claims"])
+                or any(not isinstance(receipt.get(k), str) or len(receipt[k]) != 64
+                       or set(receipt[k]) - set("0123456789abcdef")
+                       for k in ("targetSHA256", "searchSHA256"))):
+            fail(checks, "research checks", "invalid Priority Atlas receipt or frontier mismatch")
     if "researchChecksVersion" not in graph:
         return  # Legacy graphs retain their original validation.
     if type(graph["researchChecksVersion"]) is not int or graph["researchChecksVersion"] not in (1, 2):

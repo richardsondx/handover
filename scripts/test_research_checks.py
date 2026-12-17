@@ -30,6 +30,19 @@ class ResearchChecks(unittest.TestCase):
         self.audit = self.graph["routes"][0]["frontierAudit"]
         self.obligation = self.graph["obligations"][0]
 
+    def test_priority_atlas(self):
+        receipt = dict(schema="priority-atlas/1", priority="unresolved",
+                       frontierAudit=copy.deepcopy(self.audit), targetSHA256="a"*64,
+                       searchSHA256="b"*64, claims=[dict(status="unresolved",
+                       reason="Abstract only", sources=["source"])])
+        self.graph["routes"][0]["priorityAtlas"] = receipt
+        self.run_graph(True)
+        receipt["priority"] = "novel"
+        self.run_graph(False, "Priority Atlas")
+        receipt["priority"] = "unresolved"
+        receipt["frontierAudit"]["targetVersion"] = "stale"
+        self.run_graph(False, "Priority Atlas")
+
     def run_graph(self, success, expected=""):
         with tempfile.TemporaryDirectory() as folder:
             file = Path(folder) / "graph.json"
