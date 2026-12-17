@@ -11,7 +11,7 @@ Change Dec 2, 2026: a finalize run section follows the Run controller section. O
 Change in v8: lean core, references, tags, schemas v7. No safety rule changed in meaning. Proof run passed Dec 1, 2026. The record sits in docs/runs/v8-core-proof-2026-12-01/.
 Change Dec 2, 2026: run controller added after the Adaptive acceptance gate, with two completion decisions, continuation on an open goal, branches defined before a test runs, route retirement, the invention rule, and steering ownership. Its proof run passed Dec 2, 2026 on the local skill text. The record sits in docs/runs/goal-controller-2026-12-02/.
 Change Dec 1, 2026: optional Research mode, with route and test records on the existing task graph, a deterministic router, and Lean and biomedical adapters. No safety rule changed. The v8 core proof run passed Dec 1, 2026.
-$2 hard cap per run. Supervised only. A field counts as covered only after its kit passes one real task proof.
+Default hard cap of $2 per run. Supervised only. A field counts as covered only after its kit passes one real task proof.
 
 ## How to read this skill
 
@@ -26,9 +26,11 @@ This file is the core protocol. Detail lives in references/ and is part of the s
 
 ## Hard rules
 
+- Show the per-run spending cap at Stage 1 ($2 by default). Only explicit user approval of a specific higher amount for this run can raise it. Record the approved amount in the Stage 2 limits and budget ledger and recalculate the reserve. Pause before exceeding the approved cap. A mid-run increase requires explicit approval of the new total and a reapproved manifest before resuming. Never infer an increase from permission to continue. [Advisory until Stage 2 harness ships]
+
 - Close the loop: every gap ends Fixed, Queued, or Accepted, with owner and next step. [Advisory until Stage 2 harness ships]
 - Separation of powers: author is never verifier, verifier is never judge. Verifier gets spec plus artifact plus evidence only. Judge cannot convert a gap into a pass. [Harness-enforced: fresh-context spawn]
-- Judge is optional. Stage 1 lets the user turn the judge off, or run it on a free model via OpenRouter instead of a paid model. When the judge is off, the verifier ruling stands as the verdict. When the judge is on, it runs on a free OpenRouter model, never a paid model. [Advisory until Stage 2 harness ships]
+- Judge is on by default. Show the free OpenRouter judge and the option to turn it off at Stage 1. If unavailable, disclose that and ask for setup or an explicit opt-out. Never silently skip judging. When the judge is off, the verifier ruling stands as the verdict. When the judge is on, it runs on a free OpenRouter model, never a paid model. [Advisory until Stage 2 harness ships]
 - Domain match: a cited source verifies a check only if the source's domain matches the unit's domain conditions. Any mismatch means not verified on that citation alone. A claim passes only on a source, a number, or a concrete test on the real artifact. [Advisory until Stage 2 harness ships]
 - No outward action unless listed exactly in the Stage 2 manifest, with action, destination, payload or template, limit, and condition. One-way doors: publish, send, pay, delete, deploy. Unlisted or changed action pauses. [Advisory until Stage 2 harness ships]
 - Predicate amendment needs reapproval and voids old verdicts. [Advisory until Stage 2 harness ships]

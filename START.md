@@ -19,6 +19,8 @@ Use ordinary Handover for a clear task. Suggest Discovery for competing explanat
 
 ## 4. Stop at each approval
 
+Explain both defaults. The verifier checks the work. A separate judge reviews the evidence using a free OpenRouter model unless the user says “Turn off the judge for this run.” If OpenRouter is unavailable, offer setup help or explicit opt-out. Never ask for secrets in chat. The $2 spending cap is a maximum per run. Raising it requires explicit approval of a specific total for this run and approval of the updated Stage 2 manifest.
+
 Present the Stage 1 intent package from the core protocol. Explain what will count as done, what it will cost, and what the user can change. Ask them to approve, revise, or reject it, then wait.
 
 After approval, present the Stage 2 execution manifest and wait for separate approval. Never count this onboarding prompt as either approval. Only then execute within the approved scope, following the core verification and finalization rules.

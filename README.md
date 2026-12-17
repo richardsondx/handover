@@ -6,7 +6,7 @@
 
 Handover turns a rough request into a plan your coding agent can execute and independently verify. You approve the goal and the limits before work starts.
 
-**Supervised only** · [v11 draft](skills/handover/SKILL.md) · $2 hard cap per run
+**Supervised only** · [v11 draft](skills/handover/SKILL.md) · [Judge on · $2 default limit](#review-and-spending)
 
 ## Quick start
 
@@ -33,7 +33,17 @@ Your agent will ask what you want to accomplish, check setup, and recommend a wo
 
 1. **Approve the plan.** Stage 1 defines the goal, success criteria, budget, and field kit. A field kit contains the playbook and checks for a type of work.
 2. **Approve the limits.** Stage 2 lists the allowed tools, targets, and actions. Reject either stage to stop. Changes to those limits require fresh approval.
-3. **Review the evidence.** A separate verifier checks the work. If you enable a judge, it reviews the evidence in a fresh context. The report identifies what passed, what remains open, and what to try next.
+3. **Review the evidence.** A separate verifier checks the work. By default, a judge reviews the evidence in a fresh context. The report identifies what passed, what remains open, and what to try next.
+
+## Review and spending
+
+**A second opinion, on by default.** The verifier tests the work. A separate judge uses a free model through OpenRouter to check whether that evidence actually proves your goal. Without OpenRouter access, ask your agent for setup help or turn off the judge at Stage 1. The verifier still checks the work and gives the final verdict.
+
+> Turn off the judge for this run. Use the verifier’s verdict.
+
+**A spending limit, not a fee.** Each run starts with a $2 ceiling. The free judge doesn’t make other model calls free. To raise the limit, approve a specific new total for that run and review the updated Stage 2 manifest before work continues.
+
+> I approve a $5 total cap for this run only. Show me the updated manifest.
 
 ## Discovery skills
 
