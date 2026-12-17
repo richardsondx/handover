@@ -1,14 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="306" viewBox="0 0 760 306" role="img" aria-label="Why did checkout charge twice?">
-<rect width="760" height="306" rx="18" fill="#fafbfd"/>
-<g font-family="Arial, Helvetica, sans-serif">
-<text x="24" y="42" font-size="26" font-weight="700" fill="#233957">Why did checkout charge twice?</text>
-<rect x="20" y="65" width="720" height="61" rx="13" fill="#edf1f7"/>
-<text x="38" y="102" font-size="19" font-weight="700" fill="#233957">01   Observe</text>
-<text x="218" y="102" font-size="18" font-weight="400" fill="#233957">One retry produced two charges.</text>
-<rect x="20" y="139" width="720" height="61" rx="13" fill="#e9f2ff"/>
-<text x="38" y="176" font-size="19" font-weight="700" fill="#164b98">02   Compare</text>
-<text x="218" y="176" font-size="18" font-weight="400" fill="#233957">Did the key change, or did the provider ignore it?</text>
-<rect x="20" y="213" width="720" height="61" rx="13" fill="#d9f6f0"/>
-<text x="38" y="250" font-size="19" font-weight="700" fill="#006358">03   Test</text>
-<text x="218" y="250" font-size="18" font-weight="400" fill="#233957">Replay a lost response and compare payment keys.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="366" viewBox="0 0 760 366" role="img" aria-label="Four ways Discovery can help">
+<rect width="760" height="366" rx="18" fill="#fafbfd"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#233957">
+<text x="28" y="42" font-size="26" font-weight="700">What are you trying to figure out?</text>
+<rect x="20" y="64" width="354" height="134" fill="#e9f2ff" rx="14"/>
+<text x="38" y="93" font-size="16" fill="#164b98" font-weight="700">RESEARCH</text>
+<text x="38" y="124" font-size="22" font-weight="700">What do we know?</text>
+<text x="38" y="155" font-size="18">Separate facts from open</text>
+<text x="38" y="177" font-size="18">questions.</text>
+<rect x="386" y="64" width="354" height="134" fill="#d9f6f0" rx="14"/>
+<text x="404" y="93" font-size="16" fill="#006358" font-weight="700">PROOF</text>
+<text x="404" y="124" font-size="22" font-weight="700">Is this claim true?</text>
+<text x="404" y="155" font-size="18">Design a test that could prove it</text>
+<text x="404" y="177" font-size="18">wrong.</text>
+<rect x="20" y="210" width="354" height="134" fill="#fff1d9" rx="14"/>
+<text x="38" y="239" font-size="16" fill="#8b460a" font-weight="700">STUCK</text>
+<text x="38" y="270" font-size="22" font-weight="700">Why are we stuck?</text>
+<text x="38" y="301" font-size="18">Question an assumption and try a</text>
+<text x="38" y="323" font-size="18">new angle.</text>
+<rect x="386" y="210" width="354" height="134" fill="#f1eaff" rx="14"/>
+<text x="404" y="239" font-size="16" fill="#59329b" font-weight="700">SEARCH</text>
+<text x="404" y="270" font-size="22" font-weight="700">Which option is best?</text>
+<text x="404" y="301" font-size="18">Compare alternatives against the</text>
+<text x="404" y="323" font-size="18">same criteria.</text>
 </g></svg>

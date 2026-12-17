@@ -25,7 +25,7 @@ Your agent will ask what you want to accomplish, check setup, and recommend a wo
 | Your task | Start with |
 | --- | --- |
 | “Fix this bug and show me the regression test.” | [Handover](#how-a-run-works) |
-| “We can reproduce the bug but can’t explain it.” | [Discovery](#discovery-skills) |
+| “We can reproduce the bug but can’t explain it.” | [Discovery](#when-to-use-discovery) |
 | “Continue yesterday’s investigation without losing the evidence.” | [Research mode](#research-mode) |
 | “Clear a backlog of independent maintenance fixes.” | [Fleet](#fleet) |
 
@@ -59,17 +59,26 @@ The [app inspection kit](skills/handover/app-inspection/README.md) drives a loca
 
 > I approve a $5 total cap for this run only. Show me the updated manifest.
 
-## Discovery skills
+<a id="discovery-skills"></a>
 
-![Handover Discovery — Follow the anomaly. Find the test.](docs/images/discovery-route.svg)
+## When to use Discovery
 
-[Discovery](skills/discovery/SKILL.md) selects from **18 reasoning skills**. You can also use each skill directly.
+Use [Discovery](skills/discovery/SKILL.md) when you know the problem but aren’t sure what to try next. Describe what you’ve observed and what you want to learn. Discovery picks from **18 reasoning skills** to help you investigate, test a claim, get unstuck or compare options.
 
-> Use Discovery to investigate duplicate charges after checkout times out. Give me a test that separates the likely causes using a fake payment provider.
+![Discovery matches your question to one of four approaches. Research identifies unknowns, Proof tests a claim, Stuck finds a new approach, and Search compares options.](docs/images/discovery-route.svg)
 
-**Example** — One order should produce one charge. Simulate a successful payment followed by a lost response. If the retry sends the same payment key, you can rule out key regeneration for that run and check how the provider handles duplicates.
+### Example — Why did checkout charge twice?
 
-### Pick a skill by question
+> Use Discovery to investigate a duplicate charge after a timeout. Did checkout treat the retry as a new payment?
+
+**What Discovery suggests** — Use a fake payment provider. Let it accept the first payment, then drop its response so checkout retries. Compare the **idempotency key** on both requests. Checkout should reuse this key so the provider can recognize a retry.
+
+- **Different keys** — Investigate why checkout created a new key for the retry.
+- **Same key** — Check how the provider handles repeated requests with that key.
+
+### Choose a reasoning skill yourself
+
+If you already know which skill you want, you can use it directly.
 
 | Question | Skills | What you get |
 | --- | --- | --- |
