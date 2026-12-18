@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pattern Gazing"
+  short_description: "Find testable patterns in raw observations"
+  default_prompt: "Use $pattern-gazing to inspect these raw observations and freeze a testable prediction."

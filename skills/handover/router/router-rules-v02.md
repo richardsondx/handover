@@ -58,6 +58,15 @@ Do not carry a guessed cause forward as a fact.
 - Anomaly Hunting breaks a tie by importance first, then by checkability.
 - Abduction breaks a tie by fit first, then by testability, then by simplicity, then by the explanation generated first.
 
+### Pattern Gazing
+
+- Source and split
+- Views tried
+- Observed pattern with locations
+- Rival and control
+- Frozen prediction and breaker
+- Status and next check
+
 ### Anomaly Hunting
 
 - Model

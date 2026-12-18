@@ -52,7 +52,7 @@ Bring these four items before you start.
 - Observations: what you saw, with numbers where you have them, and the source for each one.
 - Goal: what a good result would look like, in plain words.
 
-If you have no model, state one first. If you have no observations, gather some first. Do not start the loop on a guess alone.
+Gather sourced observations first. If you lack both a model and a named surprise, try [Pattern Gazing](../pattern-gazing/SKILL.md). Stop if it returns no lead. Start the loop only with a testable model and sourced observations.
 
 ## Guard: light check or full use
 

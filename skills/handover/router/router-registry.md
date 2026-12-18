@@ -1,6 +1,6 @@
 # Router Registry
 
-This file lists the 19 Discovery skills.
+This file lists the 19 Discovery skills and one experimental entry step.
 The coordinator reads this file before it routes a case.
 Each row holds one skill.
 Use the trigger to pick the skill.
@@ -9,6 +9,7 @@ Research mode has no row: it is a route inside Discovery, with its triggers and 
 
 | Skill | Path | Trigger | Inputs | Outputs | When not to use | Phase |
 | --- | --- | --- | --- | --- | --- | --- |
+| Pattern Gazing | ../pattern-gazing/SKILL.md | Raw observations lack a target pattern or prediction | Sourced observations and budget | Frozen lead or abstention | Known prediction or named surprise | Entry |
 | Anomaly Hunting | ../anomaly-hunting/SKILL.md | What you see breaks what you expected | Stated model, predictions, observations with source | Top ranked anomaly handoff record | No stated model to test | Research |
 | Abduction | ../abduction/SKILL.md | You need the best cause for a surprise | Anomaly handoff record with model, prediction, observation, source, gap | Top 3 explanations with predictions and killer tests | No anomaly to explain | Research |
 | Falsification | ../falsification/SKILL.md | You need a check that can prove a claim wrong | Ranked explanations with predictions and killer tests | Verdicts, ranked survivors, falsifier per survivor | No ranked explanation to test | Proof |

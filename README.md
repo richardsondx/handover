@@ -60,6 +60,10 @@ The supervisor prepares the [verification runner](docs/independent-verification.
 
 ## When to use Discovery
 
+For raw observations with no model or named surprise, try [Pattern Gazing](skills/pattern-gazing/SKILL.md). This experimental entry step can return a prediction or stop without a lead.
+
+In a 100-case synthetic pilot, Pattern Gazing and Mathematical Gazing together matched existing Handover on all 100 decisions. Both setups predicted 76 of 80 structured cases exactly and abstained on all 20 controls. Neither skill has demonstrated a separate gain.
+
 Use [Discovery](skills/discovery/SKILL.md) when you know the problem but aren’t sure what to try next. Describe what you’ve observed and what you want to learn. Discovery picks from **18 reasoning skills** to help you investigate, test a claim, get unstuck or compare options.
 
 ![Discovery matches your question to one of four approaches. Research identifies unknowns, Proof tests a claim, Stuck finds a new approach, and Search compares options.](docs/images/discovery-route.svg)
