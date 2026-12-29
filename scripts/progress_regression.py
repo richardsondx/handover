@@ -101,7 +101,7 @@ def case(
             assert before == led.read_bytes()
         if success and not preflight:
             assert ok(run("status"))["baseline"] == after
-        if success != wanted or "Traceback" in p.stderr:
+        if success != wanted or "Traceback" in p.stderr or (not success and p.stdout):
             raise AssertionError((name, p.stdout, p.stderr))
         print("PASS", name)
 
