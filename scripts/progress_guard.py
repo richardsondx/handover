@@ -215,12 +215,12 @@ def main():
         return
     if action in ("status", "preflight"):
         report = verify(read(path))
-        print(json.dumps(report, ensure_ascii=False))
         if action == "preflight":
             require(
                 not set(map(key, args)).intersection(report["retired"]),
-                "STOP retired route or burden. Review new input before reopening",
+                "retired route or burden. Review new input before reopening",
             )
+        print(json.dumps(report, ensure_ascii=False))
         return
     lock = path.with_name(path.name + ".lock")
     with lock.open("x"):
