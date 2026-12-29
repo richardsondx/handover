@@ -5,7 +5,7 @@ description: Turn a rough prompt into a full plan and orchestration, ask only th
 
 # Handover
 
-Version 11, Dec 3, 2026. Draft pending a new proof run on this text.
+For open research, apply the [progress check](../../PROGRESS.md) before choosing work and before reporting credit. Resume the project history across agents, carry forward open assumptions and stop retired routes. Version 11, Dec 3, 2026. Draft pending a new proof run on this text.
 Change Dec 3, 2026: the finalize launch now runs through the separate runner. The queue record freezes the test spec and its hash. The launch record copies only what scripts/run-test.py prints. The controller checker verifies that record against the sealed log. A hand-written launch record fails.
 Change Dec 2, 2026: a finalize run section follows the Run controller section. One close path runs both checkers on runner-recorded evidence. The path queues the next test before any progress report. The path blocks a final report while the goal stays open. Runner is scripts/finalize_run.py, with fixtures in scripts/fixtures-finalize/. Its proof run passed Dec 2, 2026 on the local skill text.
 Change in v8: lean core, references, tags, schemas v7. No safety rule changed in meaning. Proof run passed Dec 1, 2026. The record sits in docs/runs/v8-core-proof-2026-12-01/.

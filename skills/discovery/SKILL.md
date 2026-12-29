@@ -5,6 +5,8 @@ description: Route a discovery problem to the right engines in order, run them, 
 
 # Discovery
 
+For open research, apply the [progress check](../../PROGRESS.md) before choosing work and before reporting credit. Resume the project history across agents, carry forward open assumptions and stop retired routes.
+
 Change Dec 1, 2026: optional Research mode, with a deterministic router. No engine added. No step removed. Research mode is a route inside this skill, not a 19th engine.
 
 ## What this skill does

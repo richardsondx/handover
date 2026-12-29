@@ -37,6 +37,25 @@ class Graph(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             rows = [sample(root, target=digest(g["target"]))]
+            base = dict(
+                target=g["target"]["statement"],
+                scope=digest(g["target"]),
+                initial="open",
+            )
+            claim = dict(
+                parent=digest(base),
+                author="A",
+                route="wilson",
+                burden="uniform rate",
+                before="open",
+                after="open",
+                kind="unchanged",
+                dependencies={},
+                evidence=digest([rows[0]["campaign"]["evidence"]["sha256"]]),
+                substitution="finite control only",
+                reopen=None,
+            )
+            g["progressHistory"] = [base, dict(claim=claim, review=None)]
             trust = dict(policy(rows), graph=digest(g), basis=snapshot(g))
             ledger = root / "ledger"
             graph = root / "graph"
@@ -66,6 +85,21 @@ class Graph(unittest.TestCase):
             self.assertIn(
                 b"stale dependency", subprocess.run(cmd, capture_output=True).stdout
             )
+            history = g.pop("progressHistory")
+            graph.write_text(json.dumps(g))
+            config.write_text(json.dumps(dict(trust, graph=digest(g))))
+            self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+            g["progressHistory"] = history
+            for key, value in (("route", "unrelated"), ("evidence", "fiction")):
+                old = claim[key]
+                claim[key] = value
+                graph.write_text(json.dumps(g))
+                config.write_text(json.dumps(dict(trust, graph=digest(g))))
+                self.assertIn(
+                    b"progress pass binding",
+                    subprocess.run(cmd, capture_output=True).stdout,
+                )
+                claim[key] = old
             audit = g["routes"][0].pop("frontierAudit")
             graph.write_text(json.dumps(g))
             config.write_text(json.dumps(dict(trust, graph=digest(g))))
