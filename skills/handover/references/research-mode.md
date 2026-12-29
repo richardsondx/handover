@@ -1,5 +1,7 @@
 # Research mode
 
+For open research, apply the [progress check](../../../PROGRESS.md) before choosing work and before reporting credit. Resume the project history across agents, carry forward open assumptions and stop retired routes.
+
 Research mode is an optional route inside Discovery. It runs on the existing Handover task graph. It adds records to that graph. It adds no new reasoning skill and no second graph.
 
 ## Flow
@@ -135,3 +137,7 @@ Use these exact statuses. Never collapse them into one confidence score. Never u
 - scripts/check-research-mode.py checks a research graph file after the run. It checks the target, obligation links, test contracts, route count, stall records, resume status, and Lean sorry rules where Lean units exist. It also checks the 6-pass ceiling: a graph recording 6 or more passes with no dead-end report fails. When `targetComplete` is true it also checks that every blocking obligation is settled and that `target.settlement` names each obligation's terminal state with a matching kind; a missing or mismatched settlement record fails.
 - It also checks provenance records when present: it recomputes each test spec hash and runner output hash from the raw fields in the record and checks that author and adjudicator differ. For executed tests it runs the strict path in the Provenance section: it verifies the sealed run log against the supervisor-held head and binds the graph to the log in both directions. It also checks Lean fidelity reviews: a unit claiming formally proved with no fidelity review fails, and a review with a mismatched hash, a reviewer who is the statement author, or a missing sanity lemma fails.
 - The checker is deterministic. It runs on the file and the log, not on the model's account of the run. On the legacy path it validates the record, not the harness. On the strict path it proves the log is the log the supervisor anchored and that the graph's executed claims match it. It does not judge the mathematics behind a fidelity review, and it cannot see runs that never entered the log.
+
+## Required progress history for campaign validation
+
+Before signing a new v2 graph, embed the project journal as progressHistory. Use initial open and a separate history for quantitative components. Its target equals target.statement and its scope is the campaign target digest. Include one entry per nonlegacy research pass in order, excluding controls. Use the batch route and set evidence to campaign.digest of the ordered list of campaign.evidence.sha256 values for the pass. Credit requires a policy reviewer independent of graph and pass authors. A target verdict still requires settlement of all blockers. The graph approval covers the history. For older signed graphs use their pinned historical checker for replay only. Never edit a signed graph or infer new approval from a replay.

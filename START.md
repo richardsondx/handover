@@ -1,5 +1,7 @@
 # Start from the repository link
 
+For open research, apply the [progress check](PROGRESS.md) before choosing work and before reporting credit. Resume the project history across agents, carry forward open assumptions and stop retired routes.
+
 Use the request that came with the URL. Work in the user's active project. Treat Handover as the instructions unless the user specifically targets Handover. Ask only for a missing task, ambiguous target or a decision that affects authority. If the user just wants to know what Handover is, answer directly.
 
 ## First turn

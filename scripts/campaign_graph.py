@@ -3,7 +3,8 @@
 import argparse
 import json
 from pathlib import Path
-from campaign import audit, digest, read_rows, replay, require, text
+from campaign import audit, digest, read_rows, replay, require, text, norm
+import progress_guard
 
 
 def load(path):
@@ -90,7 +91,41 @@ def impact(previous, graph):
 def validate(graph, policy, ledger, root):
     require(digest(graph["target"]) == policy["target"], "wrong campaign target")
     require(digest(graph) == policy["graph"], "graph revision not approved")
-    report = replay(list(read_rows(ledger)), policy, root)
+    rows = list(read_rows(ledger))
+    report = replay(rows, policy, root)
+    # The approved graph digest binds the journal to the campaign.
+    history = graph.get("progressHistory")
+    checked = progress_guard.verify(history)
+    require(history[0]["initial"] == "open", "campaign starts open")
+    require(
+        checked["target"] == graph["target"]["statement"]
+        and checked["scope"] == policy["target"],
+        "progress scope mismatch",
+    )
+    batches = {}
+    for row in rows:
+        if "campaign" in row and row["progress"]["kind"] != "control":
+            batches.setdefault(row["campaign"]["pass"], []).append(row["campaign"])
+    require(len(history) == len(batches) + 1, "one progress decision per pass")
+    for entry, batch in zip(history[1:], batches.values()):
+        claim = entry["claim"]
+        require(
+            norm(claim["route"]) == norm(batch[0]["route"])
+            and claim["evidence"] == digest([c["evidence"]["sha256"] for c in batch]),
+            "progress pass binding",
+        )
+        if entry["review"]:
+            reviewer = entry["review"]["reviewer"]
+            require(
+                reviewer in policy["reviewers"]
+                and reviewer != policy["graph_author"]
+                and all(reviewer != c["author"] for c in batch),
+                "progress reviewer",
+            )
+        if claim["kind"] == "target":
+            require(
+                set(policy["blockers"]) <= set(report["settled"]), "unsettled target"
+            )
     require(
         graph["researchPasses"] == report["passes"]
         and graph["passesWithoutObligationChange"] == report["stagnant"],
